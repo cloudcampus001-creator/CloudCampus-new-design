@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { translations } from '@/lib/translations';
+import { fr, enGB } from 'date-fns/locale';
 
 const LanguageContext = createContext(undefined);
 
@@ -31,8 +32,33 @@ export const LanguageProvider = ({ children }) => {
     return translations[language][key] || key;
   };
 
+  const locale = language === 'fr' ? 'fr-FR' : 'en-GB';
+  const dateFnsLocale = language === 'fr' ? fr : enGB;
+
+  const toDate = (value) => {
+    if (value === null || value === undefined || value === '') return null;
+    const date = value instanceof Date ? value : new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
+  };
+
+  const formatValue = (method, value, options) => {
+    const date = toDate(value);
+    if (!date) return '—';
+    return date[method](locale, options);
+  };
+
+  const formatDate = (value, options = { day: 'numeric', month: 'short', year: 'numeric' }) =>
+    formatValue('toLocaleDateString', value, options);
+  const formatTime = (value, options) => formatValue('toLocaleTimeString', value, options);
+  const formatDateTime = (value, options) => formatValue('toLocaleString', value, options);
+
+  const value = useMemo(
+    () => ({ language, setLanguage: handleSetLanguage, t, locale, dateFnsLocale, formatDate, formatTime, formatDateTime }),
+    [language, t, locale, dateFnsLocale, formatDate, formatTime, formatDateTime]
+  );
+
   return (
-    <LanguageContext.Provider value={{ language, setLanguage: handleSetLanguage, t }}>
+    <LanguageContext.Provider value={value}>
       {children}
     </LanguageContext.Provider>
   );

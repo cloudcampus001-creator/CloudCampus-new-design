@@ -13,6 +13,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Loader2, Printer, X, AlertCircle, Award, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 /* ──────────────────── helpers ────────────────────────────── */
 const fmt   = (n, d = 2) => (n != null && !isNaN(n)) ? Number(n).toFixed(d) : '—';
@@ -99,6 +100,7 @@ export const ReportCardView = ({
   termId   = null,
   onClose  = null,
 }) => {
+  const { formatDate } = useLanguage();
   const [loading,  setLoading]  = useState(true);
   const [error,    setError]    = useState(null);
   const [cardData, setCardData] = useState(null);
@@ -387,7 +389,7 @@ const TermCard = ({ td, school, student, year, absences }) => {
           <div className="text-right">
             <p className="font-bold text-sm">{student?.name}</p>
             <p className="text-xs text-muted-foreground">Matr. {student?.matricule}</p>
-            {student?.date_of_birth && <p className="text-xs text-muted-foreground">Né(e) le {new Date(student.date_of_birth).toLocaleDateString('fr-FR')}</p>}
+            {student?.date_of_birth && <p className="text-xs text-muted-foreground">Né(e) le {formatDate(student.date_of_birth)}</p>}
           </div>
         </div>
       </div>

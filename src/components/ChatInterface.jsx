@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relatedContext }) => {
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { t, dateFnsLocale } = useLanguage();
   
   // -- VIEW STATE -- yeah
   const [activeConv, setActiveConv] = useState(null);
@@ -414,7 +414,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
     const groups = [];
     let currentDate = null;
     msgs.forEach(msg => {
-      const msgDate = format(new Date(msg.created_at), 'yyyy-MM-dd');
+      const msgDate = format(new Date(msg.created_at), 'yyyy-MM-dd', { locale: dateFnsLocale });
       if (msgDate !== currentDate) {
         currentDate = msgDate;
         groups.push({ type: 'date', date: msg.created_at });
@@ -429,9 +429,9 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
     const today = new Date();
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
-    if (format(date, 'yyyy-MM-dd') === format(today, 'yyyy-MM-dd')) return 'Today';
-    if (format(date, 'yyyy-MM-dd') === format(yesterday, 'yyyy-MM-dd')) return 'Yesterday';
-    return format(date, 'MMMM d, yyyy');
+    if (format(date, 'yyyy-MM-dd', { locale: dateFnsLocale }) === format(today, 'yyyy-MM-dd', { locale: dateFnsLocale })) return 'Today';
+    if (format(date, 'yyyy-MM-dd', { locale: dateFnsLocale }) === format(yesterday, 'yyyy-MM-dd', { locale: dateFnsLocale })) return 'Yesterday';
+    return format(date, 'MMMM d, yyyy', { locale: dateFnsLocale });
   };
 
   // =================================================================================
@@ -543,7 +543,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
                       <h3 className="font-semibold text-sm truncate text-foreground">{conv.display_name}</h3>
                       {conv.last_message_at && (
                         <span className="text-[10px] text-muted-foreground shrink-0 ml-2">
-                          {format(new Date(conv.last_message_at), 'HH:mm')}
+                          {format(new Date(conv.last_message_at), 'HH:mm', { locale: dateFnsLocale })}
                         </span>
                       )}
                     </div>
@@ -701,7 +701,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
 
                             {/* Timestamp + Read receipt */}
                             <div className={`flex items-center justify-end gap-1 mt-1 ${isMe ? 'text-white/50' : 'text-muted-foreground'}`}>
-                              <span className="text-[10px]">{format(new Date(msg.created_at), 'HH:mm')}</span>
+                              <span className="text-[10px]">{format(new Date(msg.created_at), 'HH:mm', { locale: dateFnsLocale })}</span>
                               {isMe && <CheckCheck className="w-3 h-3" />}
                             </div>
                           </div>
