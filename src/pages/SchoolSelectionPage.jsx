@@ -81,7 +81,7 @@ const SchoolSelectionPage = () => {
       </Helmet>
 
       {/* ── Full-bleed background ──────────────────────────────── */}
-      <div className="min-h-screen bg-background font-sans overflow-hidden relative flex flex-col">
+      <div className="min-h-screen min-h-dvh bg-background font-sans overflow-hidden relative flex flex-col">
 
         {/* Gradient orbs */}
         <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">

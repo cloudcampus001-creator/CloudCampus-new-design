@@ -50,9 +50,9 @@ const AdminDashboard = () => {
   const isActive = (p) => p === '/dashboard/administrator' ? location.pathname === p : location.pathname.startsWith(p);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col md:flex-row font-sans selection:bg-indigo-500 selection:text-white">
+    <div className="min-h-screen min-h-dvh bg-background flex flex-col md:flex-row font-sans selection:bg-indigo-500 selection:text-white">
       <motion.aside initial={false} animate={{ width: isSidebarOpen ? 272 : 72 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-        className="hidden md:flex flex-col border-r border-white/10 bg-card/30 backdrop-blur-xl h-screen sticky top-0 z-40 shadow-2xl overflow-visible">
+        className="hidden md:flex flex-col border-r border-white/10 bg-card/30 backdrop-blur-xl h-screen h-dvh sticky top-0 z-40 shadow-2xl overflow-visible">
         <div className="p-5 flex items-center justify-between h-[72px] shrink-0">
           <AnimatePresence>{isSidebarOpen && (<motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} transition={{ duration: 0.2 }}>
             <LogoDropdown><div className={`flex items-center gap-2 font-bold text-xl bg-clip-text text-transparent bg-gradient-to-r ${ACCENT.from} ${ACCENT.to}`}><Cloud className="text-indigo-500 h-6 w-6" /><span>Cloud<span className="text-foreground">Campus</span></span></div></LogoDropdown>
@@ -95,7 +95,7 @@ const AdminDashboard = () => {
         </div>
       </div>
 
-      <main className="flex-1 p-4 md:p-8 pb-28 md:pb-8 overflow-y-auto h-[calc(100vh-56px)] md:h-screen scroll-smooth">
+      <main className="flex-1 p-4 md:p-8 pb-28 md:pb-8 overflow-y-auto h-[calc(100vh-56px)] md:h-screen h-dvh scroll-smooth">
         <Routes>
           <Route index element={!yearLoading && yearIsClosed ? <AdminYearClosedPage closedYear={yearStatus.year} /> : <AdminHome />} />
           <Route path="/users"      element={<AdminUsersPage />} />

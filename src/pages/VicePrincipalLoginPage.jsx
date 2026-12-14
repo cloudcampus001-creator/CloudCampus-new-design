@@ -99,7 +99,7 @@ export default VicePrincipalLoginPage;
 
 function Shell({ from, to, glow, schoolId, navigate, t, title, subtitle, icon, iconBg, children }) {
   return (
-    <div className="min-h-screen bg-background font-sans flex flex-col">
+    <div className="min-h-screen min-h-dvh bg-background font-sans flex flex-col">
       <div className="pointer-events-none fixed inset-0 -z-10">
         <div className="absolute -top-40 -left-40 w-[500px] h-[500px] rounded-full blur-[130px]" style={{ background: `${from}14` }} />
         <div className="absolute -bottom-40 -right-40 w-[500px] h-[500px] rounded-full blur-[130px]" style={{ background: `${to}10` }} />

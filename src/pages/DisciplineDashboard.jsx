@@ -116,14 +116,14 @@ const DisciplineDashboard = () => {
       : location.pathname.startsWith(p);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col md:flex-row font-sans selection:bg-orange-500 selection:text-white">
+    <div className="min-h-screen min-h-dvh bg-background flex flex-col md:flex-row font-sans selection:bg-orange-500 selection:text-white">
 
       {/* ── Desktop sidebar ──────────────────────────────── */}
       <motion.aside
         initial={false}
         animate={{ width: isSidebarOpen ? 272 : 72 }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-        className="hidden md:flex flex-col border-r border-white/10 bg-card/30 backdrop-blur-xl h-screen sticky top-0 z-40 shadow-2xl overflow-visible"
+        className="hidden md:flex flex-col border-r border-white/10 bg-card/30 backdrop-blur-xl h-screen h-dvh sticky top-0 z-40 shadow-2xl overflow-visible"
       >
         <div className="p-5 flex items-center justify-between h-[72px] shrink-0">
           <AnimatePresence>
@@ -248,7 +248,7 @@ const DisciplineDashboard = () => {
       </div>
 
       {/* ── Main content ─────────────────────────────────── */}
-      <main className="flex-1 p-4 md:p-8 pb-28 md:pb-8 overflow-y-auto h-[calc(100vh-56px)] md:h-screen scroll-smooth">
+      <main className="flex-1 p-4 md:p-8 pb-28 md:pb-8 overflow-y-auto h-[calc(100vh-56px)] md:h-screen h-dvh scroll-smooth">
         {!yearLoading && yearIsClosed ? (
           <DisciplineYearClosedPage closedYear={yearStatus.year} />
         ) : (

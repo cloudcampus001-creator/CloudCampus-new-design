@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils"
 
 // Ministry-ledger table: navy header, hairline rows, subtle zebra, tabular numbers.
 const Table = React.forwardRef(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-auto rounded-md">
+  <div className="relative w-full max-w-full overflow-x-auto rounded-md">
     <table
       ref={ref}
       className={cn("w-full caption-bottom text-sm tabular-nums", className)}

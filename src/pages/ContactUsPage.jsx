@@ -71,7 +71,7 @@ const ContactUsPage = () => {
         <meta name="description" content={t('contactDesc')} />
       </Helmet>
 
-      <div className="min-h-screen bg-background flex flex-col relative overflow-hidden">
+      <div className="min-h-screen min-h-dvh bg-background flex flex-col relative overflow-hidden">
         {/* Background */}
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-500/5 rounded-full blur-3xl -z-10" />
         <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-purple-500/5 rounded-full blur-3xl -z-10" />

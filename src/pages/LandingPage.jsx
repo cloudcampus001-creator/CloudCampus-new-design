@@ -230,7 +230,7 @@ const LandingPage = () => {
 
 
         {/* ══════════════ HERO ══════════════ */}
-        <section className="relative min-h-screen flex items-center overflow-hidden pt-16" style={{background:'linear-gradient(135deg,#1e3a8a 0%,#3b82f6 50%,#60a5fa 100%)'}}>
+        <section className="relative min-h-screen min-h-dvh flex items-center overflow-hidden pt-16" style={{background:'linear-gradient(135deg,#1e3a8a 0%,#3b82f6 50%,#60a5fa 100%)'}}>
           <div className="absolute inset-0 cc-hero-grid"></div>
 
           {/* Blobs */}

@@ -299,6 +299,7 @@ export const buildCardHtml = ({
 </div>
 
 <!-- ═══ MARKS TABLE ═══ -->
+<div class="overflow-x-auto max-w-full" style="overflow-x:auto;max-width:100%">
 <table>
   <thead>
     <tr>
@@ -322,6 +323,7 @@ export const buildCardHtml = ({
     </tr>
   </tbody>
 </table>
+</div>
 
 <!-- ═══ COMMENTS ═══ -->
 <div class="cmts">

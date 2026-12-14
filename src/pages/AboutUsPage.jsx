@@ -29,7 +29,7 @@ const AboutUsPage = () => {
         <title>{t('aboutUs')} - CloudCampus</title>
         <meta name="description" content={t('missionText')} />
       </Helmet>
-      <div className="min-h-screen bg-background flex flex-col relative overflow-hidden">
+      <div className="min-h-screen min-h-dvh bg-background flex flex-col relative overflow-hidden">
         {/* Background Blobs */}
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
            <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-indigo-500/10 blur-[100px]" />

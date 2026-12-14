@@ -408,7 +408,7 @@ const TermCard = ({ td, school, student, year, absences }) => {
       </div>
 
       {/* Marks table */}
-      <div className="overflow-x-auto">
+      <div className="max-w-full overflow-x-auto">
         <table className="rc-table w-full text-xs">
           <thead>
             <tr className="border-b border-white/10 bg-white/3 print:border-gray-300">
@@ -539,7 +539,7 @@ const AnnualCard = ({ data, school, student, year, absences, punishments, promot
       </div>
 
       {/* Annual marks table */}
-      <div className="overflow-x-auto">
+      <div className="max-w-full overflow-x-auto">
         <table className="rc-table w-full text-xs">
           <thead>
             <tr className="border-b border-white/10 bg-white/3 print:border-gray-300">

@@ -126,7 +126,7 @@ const AppContent = () => {
   const isLanding   = location.pathname === '/';
 
   return (
-    <div className="min-h-screen bg-background relative selection:bg-primary/30">
+    <div className="min-h-screen min-h-dvh bg-background relative selection:bg-primary/30">
 
       {!isDashboard && !isLanding && (
         <div className="fixed top-4 right-4 z-[100] flex items-center gap-2 md:gap-3 animate-in fade-in slide-in-from-top-4 duration-700 delay-300">

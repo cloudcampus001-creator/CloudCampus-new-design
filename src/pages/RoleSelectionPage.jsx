@@ -74,7 +74,7 @@ const RoleSelectionPage = () => {
         <meta name="description" content={t('selectYourRole')} />
       </Helmet>
 
-      <div className="min-h-screen bg-background font-sans overflow-hidden relative">
+      <div className="min-h-screen min-h-dvh bg-background font-sans overflow-hidden relative">
         {/* Atmospheric background */}
         <div className="pointer-events-none fixed inset-0 -z-10">
           <div className="absolute top-0 left-1/4 w-[700px] h-[700px] rounded-full bg-primary/6 blur-[140px]" />

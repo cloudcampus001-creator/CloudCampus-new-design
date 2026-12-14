@@ -96,8 +96,8 @@ function OrganizedView({ marks, t }) {
                         </div>
                       </button>
                       {subjOpen && (
-                        <div className="mx-4 mb-3 rounded-xl border border-white/8 overflow-hidden">
-                          <table className="w-full text-sm">
+<div className="mx-4 mb-3 max-w-full overflow-x-auto rounded-xl border border-white/8">
+                           <table className="w-full text-sm">
                             <thead><tr className="bg-white/5 border-b border-white/8">{[t('studentLabel'), 'Note', 'Sur 20'].map(h => (<th key={h} className="text-left px-3 py-2 font-medium text-muted-foreground text-xs">{h}</th>))}</tr></thead>
                             <tbody>
                               {rows.map((row, i) => {
@@ -129,7 +129,7 @@ function OrganizedView({ marks, t }) {
 function FlatView({ marks, t }) {
   if (!marks.length) return <p className="text-center py-8 text-muted-foreground text-sm">{t('noMarksYet')}</p>;
   return (
-    <div className="overflow-auto">
+    <div className="max-w-full overflow-x-auto">
       <table className="w-full text-sm text-left">
         <thead><tr className="border-b border-white/8">{[t('studentLabel'), 'Matière', 'Séquence', 'Note', 'Date'].map(h => (<th key={h} className="h-10 px-4 font-medium text-muted-foreground text-xs">{h}</th>))}</tr></thead>
         <tbody>

@@ -1055,7 +1055,7 @@ const CloudAIPage = () => {
         <meta name="description" content="Ask CloudCampus AI about school life, timetables, marks and more." />
       </Helmet>
 
-      <div className="min-h-screen bg-background flex flex-col relative overflow-hidden">
+      <div className="min-h-screen min-h-dvh bg-background flex flex-col relative overflow-hidden">
 
         {/* Atmospheric background */}
         <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
