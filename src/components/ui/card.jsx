@@ -1,12 +1,13 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
-// The sheet: white, hairline border, whisper shadow, 8px corners.
-const Card = React.forwardRef(({ className, ...props }, ref) => (
+// Flat sheet: hairline border and consistent padding.
+const Card = React.forwardRef(({ className, variant = 'default', ...props }, ref) => (
   <div
     ref={ref}
     className={cn(
-      "rounded-lg border border-border bg-card text-card-foreground shadow-paper",
+      "border border-border bg-card p-5 text-card-foreground",
+      variant === 'accent' && 'border-t-2 border-t-primary',
       className
     )}
     {...props} />
@@ -16,7 +17,7 @@ Card.displayName = "Card"
 const CardHeader = React.forwardRef(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex flex-col space-y-1.5 p-5 sm:p-6", className)}
+    className={cn("flex flex-col space-y-1.5", className)}
     {...props} />
 ))
 CardHeader.displayName = "CardHeader"
@@ -24,7 +25,7 @@ CardHeader.displayName = "CardHeader"
 const CardTitle = React.forwardRef(({ className, ...props }, ref) => (
   <h3
     ref={ref}
-    className={cn("text-lg font-semibold leading-tight tracking-tight", className)}
+    className={cn("font-display text-lg font-semibold leading-tight tracking-tight", className)}
     {...props} />
 ))
 CardTitle.displayName = "CardTitle"
@@ -38,14 +39,14 @@ const CardDescription = React.forwardRef(({ className, ...props }, ref) => (
 CardDescription.displayName = "CardDescription"
 
 const CardContent = React.forwardRef(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("p-5 pt-0 sm:p-6 sm:pt-0", className)} {...props} />
+  <div ref={ref} className={cn("", className)} {...props} />
 ))
 CardContent.displayName = "CardContent"
 
 const CardFooter = React.forwardRef(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex items-center p-5 pt-0 sm:p-6 sm:pt-0", className)}
+    className={cn("flex items-center", className)}
     {...props} />
 ))
 CardFooter.displayName = "CardFooter"

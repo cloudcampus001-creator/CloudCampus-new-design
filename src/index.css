@@ -188,20 +188,34 @@
     text-size-adjust: 100%;
   }
 
-  body {
+body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "cv11";
+    line-height: 1.5;
     text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
     transition: background-color 150ms ease, color 150ms ease;
   }
 
-  /* Display type: Fraunces, semi-bold, slightly tightened.
-     Use `font-sans` on a heading to opt out (small list titles, chat names). */
+  /* Display type: Fraunces, semi-bold, tightly tracked. */
   h1,
   h2,
-  h3,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    font-optical-sizing: auto;
+    text-wrap: balance;
+  }
+
+  h3 {
+    letter-spacing: -0.01em;
+  }
+
   h4 {
     font-family: var(--font-display);
     font-weight: 600;
@@ -209,6 +223,15 @@
     line-height: 1.25;
     font-optical-sizing: auto;
     text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  .text-xs,
+  .text-sm {
+    letter-spacing: 0.01em;
   }
 
   code,
@@ -287,6 +310,10 @@
   /* Numbers in tables and stats */
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+
+  .num {
+    @apply text-right tabular-nums;
   }
 
   /* Safe areas (Median APK / iOS PWA). `pb-safe` is already used by GlassPopup. */

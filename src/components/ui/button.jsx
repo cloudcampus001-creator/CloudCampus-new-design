@@ -4,15 +4,15 @@ import { cva } from 'class-variance-authority';
 import React from 'react';
 
 const buttonVariants = cva(
-	'inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-background transition-[background-color,border-color,color,transform] duration-150 ease-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0',
+	'inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-background transition-[color,background-color,border-color,transform] duration-fast ease-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0',
 	{
 		variants: {
 			variant: {
-				// Solid navy. Hover lifts to the lighter navy (light) / softens (dark).
+				// Solid navy.
 				default:
-					'bg-primary text-primary-foreground hover:bg-secondary dark:hover:bg-primary/90',
+					'bg-primary text-primary-foreground hover:bg-secondary',
 				destructive:
-					'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+					'border border-destructive-border bg-destructive-soft text-destructive hover:bg-destructive hover:text-destructive-foreground',
 				// White sheet with a hairline.
 				outline:
 					'border border-input bg-card text-foreground hover:border-border-strong hover:bg-surface',

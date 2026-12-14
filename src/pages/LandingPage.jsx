@@ -135,17 +135,13 @@ const LandingPage = () => {
         .cc-d4 { transition-delay: 0.4s; }
 
         .cc-gradient-text {
-          background: linear-gradient(135deg, #3b82f6, #ec4899);
-          -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+          color: hsl(var(--primary));
         }
         .cc-gradient-text-blue {
-          background: linear-gradient(135deg, #1e3a8a, #60a5fa);
-          -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+          color: hsl(var(--primary));
         }
         .cc-hero-grid {
-          background-image: linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
-          background-size: 50px 50px;
+          background-image: none;
         }
         .cc-blob { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
         .cc-float { animation: ccFloat 6s ease-in-out infinite; }
@@ -157,14 +153,14 @@ const LandingPage = () => {
         .cc-shimmer { position:relative; overflow:hidden; }
         .cc-shimmer::after {
           content:''; position:absolute; top:0; left:-100%; width:60%; height:100%;
-          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+          background: hsl(var(--primary) / 0.06);
           transform: skewX(-20deg); transition: left 0.7s;
         }
         .cc-shimmer:hover::after { left: 150%; }
         nav a.cc-navlink { position:relative; }
         nav a.cc-navlink::after {
           content:''; position:absolute; bottom:-3px; left:0; right:0; height:2px;
-          background: linear-gradient(90deg, #3b82f6, #ec4899);
+          background: hsl(var(--primary));
           transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
         }
         nav a.cc-navlink:hover::after { transform: scaleX(1); }
@@ -172,7 +168,7 @@ const LandingPage = () => {
         .cc-card-hover:hover { transform: translateY(-5px); box-shadow: 0 12px 32px rgba(59,130,246,0.18); }
         .cc-card-hover-pink:hover { box-shadow: 0 12px 32px rgba(236,72,153,0.18); }
         ::-webkit-scrollbar { width: 5px; }
-        ::-webkit-scrollbar-thumb { background: linear-gradient(#3b82f6,#ec4899); border-radius:3px; }
+        ::-webkit-scrollbar-thumb { background: hsl(var(--primary)); border-radius:3px; }
       `}</style>
 
       <div className="bg-white text-gray-800 overflow-x-hidden">
@@ -184,8 +180,8 @@ const LandingPage = () => {
 
               {/* Logo */}
               <a href="#" onClick={e => { e.preventDefault(); window.scrollTo({top:0,behavior:'smooth'}); }} className="flex items-center gap-2.5 group">
-                <div className="w-9 h-9 rounded-xl flex items-center justify-center shadow-md group-hover:scale-110 transition-transform" style={{background:'linear-gradient(135deg,#3b82f6,#60a5fa)'}}>
-                  <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center shadow-md group-hover:scale-110 transition-transform bg-info-soft">
+                  <svg className="w-5 h-5 text-info" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                     <path d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
                   </svg>
                 </div>
@@ -202,7 +198,7 @@ const LandingPage = () => {
               {/* Desktop CTA */}
               <div className="hidden md:flex items-center gap-3">
                 <button onClick={goToSchool} className="text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors">Sign In</button>
-                <button onClick={goToSchool} className="text-white text-sm font-semibold px-5 py-2.5 rounded-lg shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200" style={{background:'linear-gradient(135deg,#3b82f6,#60a5fa)'}}>
+                <button onClick={goToSchool} className="bg-primary text-primary-foreground text-sm font-semibold px-5 py-2.5 rounded-lg shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200">
                   Get Started Free
                 </button>
               </div>
@@ -222,7 +218,7 @@ const LandingPage = () => {
                 {[['features','Features'],['roles','Who It\'s For'],['how','How It Works'],['testimonials','Testimonials']].map(([id, label]) => (
                   <a key={id} href={`#${id}`} onClick={e=>{e.preventDefault();scrollTo(id);}} className="py-2 px-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">{label}</a>
                 ))}
-                <button onClick={goToSchool} className="mt-2 text-white text-sm font-semibold py-3 px-4 rounded-lg text-center shadow-md" style={{background:'linear-gradient(135deg,#3b82f6,#60a5fa)'}}>Get Started Free</button>
+                <button onClick={goToSchool} className="mt-2 bg-primary text-primary-foreground text-sm font-semibold py-3 px-4 rounded-lg text-center shadow-md">Get Started Free</button>
               </div>
             </div>
           </div>
@@ -230,7 +226,7 @@ const LandingPage = () => {
 
 
         {/* ══════════════ HERO ══════════════ */}
-        <section className="relative min-h-screen min-h-dvh flex items-center overflow-hidden pt-16" style={{background:'linear-gradient(135deg,#1e3a8a 0%,#3b82f6 50%,#60a5fa 100%)'}}>
+        <section className="relative min-h-screen min-h-dvh flex items-center overflow-hidden pt-16 bg-primary text-primary-foreground">
           <div className="absolute inset-0 cc-hero-grid"></div>
 
           {/* Blobs */}
@@ -289,8 +285,8 @@ const LandingPage = () => {
                         <p className="text-xs text-gray-400 font-medium">Admin Dashboard</p>
                         <h3 className="text-gray-800 font-bold text-lg">Good Morning, Principal 👋</h3>
                       </div>
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{background:'linear-gradient(135deg,#3b82f6,#60a5fa)'}}>
-                        <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                      <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-info-soft">
+                        <svg className="w-5 h-5 text-info" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                       </div>
                     </div>
                     <div className="grid grid-cols-3 gap-3 mb-5">
@@ -315,7 +311,7 @@ const LandingPage = () => {
                   </div>
 
                   {/* Floating badges */}
-                  <div className="absolute -top-4 -right-4 text-white rounded-2xl px-4 py-2 shadow-lg text-sm font-semibold flex items-center gap-2" style={{background:'linear-gradient(135deg,#ec4899,#f472b6)'}}>
+                  <div className="absolute -top-4 -right-4 bg-primary text-primary-foreground rounded-2xl px-4 py-2 shadow-lg text-sm font-semibold flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-white animate-pulse"></span>
                     Cloud AI Active
                   </div>
@@ -452,13 +448,13 @@ const LandingPage = () => {
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mb-5">
               {[
-                {emoji:'🛡️',bg:'linear-gradient(135deg,#3b82f6,#60a5fa)',name:'Administrator',sub:'Full school control',features:['Manage all users & accounts','Build class timetables','Live analytics dashboard','School-wide notifications'],check:'text-blue-500'},
-                {emoji:'📐',bg:'linear-gradient(135deg,#ec4899,#f472b6)',name:'Vice Principal',sub:'Class oversight',features:['Review e-logbook entries','Generate report cards','Manage subject attribution','Comment on teacher logs'],check:'text-pink-500'},
+                {emoji:'🛡️',bg:'bg-info-soft text-info',name:'Administrator',sub:'Full school control',features:['Manage all users & accounts','Build class timetables','Live analytics dashboard','School-wide notifications'],check:'text-blue-500'},
+                {emoji:'📐',bg:'bg-warning-soft text-warning',name:'Vice Principal',sub:'Class oversight',features:['Review e-logbook entries','Generate report cards','Manage subject attribution','Comment on teacher logs'],check:'text-pink-500'},
                 {emoji:'⚖️',bg:'#f59e0b',name:'Discipline Master',sub:'Behavior & attendance',features:['Review attendance registers','Issue punishments','Approve justifications','Track unjustified absences'],check:'text-amber-500'},
               ].map((r,i) => (
                 <div key={i} className={`bg-white rounded-xl p-7 cc-card-hover cc-shimmer cc-reveal cc-d${i}`} style={{borderRadius:'12px',boxShadow:'0 4px 12px rgba(0,0,0,0.08)'}}>
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="w-12 h-12 rounded-xl flex items-center justify-center text-xl shadow-md hover:scale-110 transition-transform" style={{background:r.bg}}>{r.emoji}</div>
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-xl shadow-md hover:scale-110 transition-transform ${r.bg}`}>{r.emoji}</div>
                     <div><h3 className="font-bold text-gray-800">{r.name}</h3><p className="text-xs text-gray-400">{r.sub}</p></div>
                   </div>
                   <ul className="space-y-2.5 text-sm text-gray-500">
@@ -475,7 +471,7 @@ const LandingPage = () => {
 
             <div className="grid md:grid-cols-2 gap-5">
               {/* Teacher — wider */}
-              <div className="bg-white rounded-xl p-7 cc-card-hover cc-shimmer cc-reveal" style={{borderRadius:'12px',boxShadow:'0 4px 12px rgba(0,0,0,0.08)',background:'linear-gradient(135deg,#eff6ff,#ffffff)'}}>
+              <div className="bg-card rounded-xl p-7 cc-card-hover cc-shimmer cc-reveal" style={{borderRadius:'12px',boxShadow:'0 4px 12px rgba(0,0,0,0.08)'}}>
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-12 h-12 rounded-xl bg-cyan-500 flex items-center justify-center text-xl shadow-md hover:scale-110 transition-transform">📖</div>
                   <div><h3 className="font-bold text-gray-800 text-lg">Teacher</h3><p className="text-xs text-gray-400">Day-to-day classroom management</p></div>
@@ -489,7 +485,7 @@ const LandingPage = () => {
               </div>
 
               {/* Parent */}
-              <div className="bg-white rounded-xl p-7 cc-card-hover cc-reveal cc-d2" style={{borderRadius:'12px',boxShadow:'0 4px 12px rgba(0,0,0,0.08)',background:'linear-gradient(135deg,#fdf2f8,#ffffff)'}}>
+              <div className="bg-card rounded-xl p-7 cc-card-hover cc-reveal cc-d2" style={{borderRadius:'12px',boxShadow:'0 4px 12px rgba(0,0,0,0.08)'}}>
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-12 h-12 rounded-xl bg-emerald-500 flex items-center justify-center text-xl shadow-md hover:scale-110 transition-transform">👨‍👩‍👧</div>
                   <div><h3 className="font-bold text-gray-800">Parent</h3><p className="text-xs text-gray-400">Child monitoring</p></div>
@@ -519,14 +515,14 @@ const LandingPage = () => {
 
             <div className="grid lg:grid-cols-3 gap-8">
               {[
-                {num:'1',bg:'linear-gradient(135deg,#3b82f6,#60a5fa)',emoji:'🏫',title:'Admin Sets Up the School',desc:'Create your school account, add users, define classes & subjects, assign staff, and build the timetable — all in one go.',delay:''},
-                {num:'2',bg:'linear-gradient(135deg,#ec4899,#f472b6)',emoji:'📡',title:'Everyone Gets Their Dashboard',desc:'Each user logs in and sees their tailored workspace — teachers their classes, VPs their logbook, parents their child\'s progress.',delay:'cc-d1'},
+                {num:'1',bg:'bg-info-soft text-info',emoji:'🏫',title:'Admin Sets Up the School',desc:'Create your school account, add users, define classes & subjects, assign staff, and build the timetable — all in one go.',delay:''},
+                {num:'2',bg:'bg-warning-soft text-warning',emoji:'📡',title:'Everyone Gets Their Dashboard',desc:'Each user logs in and sees their tailored workspace — teachers their classes, VPs their logbook, parents their child\'s progress.',delay:'cc-d1'},
                 {num:'3',bg:'#10b981',emoji:'⚡',title:'School Runs Itself',desc:'Lessons logged, marks entered, absences tracked, parents notified, report cards generated — zero paperwork, fully automated.',delay:'cc-d2'},
               ].map((s,i) => (
                 <div key={i} className={`text-center cc-reveal ${s.delay} group`}>
                   <div className="relative inline-flex mb-6">
-                    <div className="w-14 h-14 rounded-2xl text-white flex items-center justify-center text-2xl font-extrabold shadow-lg group-hover:scale-110 group-hover:-rotate-6 transition-all duration-300 relative z-10" style={{background:s.bg}}>{s.num}</div>
-                    <div className="absolute inset-0 rounded-2xl blur-lg opacity-30 group-hover:opacity-50 transition-opacity" style={{background:s.bg}}></div>
+                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-extrabold shadow-lg group-hover:scale-110 group-hover:-rotate-6 transition-all duration-300 relative z-10 ${s.bg}`}>{s.num}</div>
+                    <div className={`absolute inset-0 rounded-2xl blur-lg opacity-30 group-hover:opacity-50 transition-opacity ${s.bg}`}></div>
                   </div>
                   <div className="bg-gray-50 rounded-xl p-8 cc-card-hover" style={{borderRadius:'12px',boxShadow:'0 4px 12px rgba(0,0,0,0.08)'}}>
                     <div className="text-3xl mb-4">{s.emoji}</div>
@@ -553,7 +549,7 @@ const LandingPage = () => {
                 <div className="text-amber-400 text-lg mb-4">★★★★★</div>
                 <p className="text-gray-500 text-sm leading-relaxed mb-6 italic">"The timetable auto-detection is a game changer. I open the app and it already knows which class I'm teaching. Tap absent students, submit — done in 30 seconds."</p>
                 <div className="flex items-center gap-3 pt-5 border-t border-gray-100">
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm" style={{background:'linear-gradient(135deg,#3b82f6,#60a5fa)'}}>JN</div>
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center bg-info-soft text-info font-bold text-sm">JN</div>
                   <div><p className="text-sm font-semibold text-gray-800">Jean Nkamla</p><p className="text-xs text-gray-400">Maths Teacher — GHS Yaoundé</p></div>
                 </div>
               </div>
@@ -565,7 +561,7 @@ const LandingPage = () => {
                   <p className="text-sm leading-relaxed mb-6 italic" style={{color:'rgba(255,255,255,0.8)'}}>
                     "Before CloudCampus, generating report cards took 3 days. Now I select the sequences, hit generate, and the ranked list is ready in seconds."</p>
                   <div className="flex items-center gap-3 pt-5 border-t" style={{borderColor:'rgba(255,255,255,0.15)'}}>
-                    <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm" style={{background:'linear-gradient(135deg,#ec4899,#f472b6)'}}>AT</div>
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center bg-warning-soft text-warning font-bold text-sm">AT</div>
                     <div><p className="text-sm font-semibold text-white">Aminatou Tchoufa</p><p className="text-xs" style={{color:'rgba(255,255,255,0.6)'}}>Vice Principal — Collège Saint-Paul</p></div>
                   </div>
                 </div>
@@ -608,27 +604,27 @@ const LandingPage = () => {
 
               {/* Stats grid */}
               <div className="grid grid-cols-2 gap-4 cc-reveal cc-d1">
-                <div className="rounded-2xl p-6 border cc-card-hover" style={{background:'linear-gradient(135deg,#eff6ff,#dbeafe)',borderColor:'#bfdbfe'}}>
+                <div className="rounded-2xl p-6 border border-info-border bg-info-soft cc-card-hover">
                   <div className="text-4xl font-extrabold cc-gradient-text-blue mb-1"><span className="cc-count" data-target="5">0</span></div>
-                  <div className="text-xs font-medium text-blue-600 uppercase tracking-wide">Connected Roles</div>
+                  <div className="text-xs font-medium text-info uppercase tracking-wide">Connected Roles</div>
                 </div>
-                <div className="rounded-2xl p-6 border cc-card-hover" style={{background:'linear-gradient(135deg,#fdf2f8,#fce7f3)',borderColor:'#fbcfe8'}}>
-                  <div className="text-4xl font-extrabold text-pink-500 mb-1"><span className="cc-count" data-target="6">0</span></div>
-                  <div className="text-xs font-medium text-pink-500 uppercase tracking-wide">Grade Sequences</div>
+                <div className="rounded-2xl p-6 border border-warning-border bg-warning-soft cc-card-hover">
+                  <div className="text-4xl font-extrabold text-warning mb-1"><span className="cc-count" data-target="6">0</span></div>
+                  <div className="text-xs font-medium text-warning uppercase tracking-wide">Grade Sequences</div>
                 </div>
-                <div className="col-span-2 rounded-2xl p-7 cc-card-hover relative overflow-hidden" style={{background:'linear-gradient(135deg,#1e3a8a,#3b82f6)'}}>
+                <div className="col-span-2 rounded-2xl p-7 cc-card-hover relative overflow-hidden bg-primary text-primary-foreground">
                   <div className="absolute inset-0 cc-hero-grid opacity-20 pointer-events-none"></div>
                   <div className="relative z-10">
-                    <div className="text-5xl font-extrabold text-white mb-2">100%</div>
-                    <div className="text-xs font-semibold uppercase tracking-widest mb-3" style={{color:'rgba(255,255,255,0.7)'}}>Free to Get Started</div>
-                    <p className="text-sm" style={{color:'rgba(255,255,255,0.8)'}}>No credit card. No hidden fees. Start managing your school today at zero cost.</p>
+                    <div className="text-5xl font-extrabold text-primary-foreground mb-2">100%</div>
+                    <div className="text-xs font-semibold uppercase tracking-widest mb-3 text-primary-foreground/70">Free to Get Started</div>
+                    <p className="text-sm text-primary-foreground/80">No credit card. No hidden fees. Start managing your school today at zero cost.</p>
                   </div>
                 </div>
-                <div className="rounded-2xl p-6 border cc-card-hover" style={{background:'linear-gradient(135deg,#ecfdf5,#d1fae5)',borderColor:'#a7f3d0'}}>
-                  <div className="text-4xl font-extrabold text-emerald-600 mb-1">∞</div>
-                  <div className="text-xs font-medium text-emerald-600 uppercase tracking-wide">Schools Supported</div>
+                <div className="rounded-2xl p-6 border border-success-border bg-success-soft cc-card-hover">
+                  <div className="text-4xl font-extrabold text-success mb-1">∞</div>
+                  <div className="text-xs font-medium text-success uppercase tracking-wide">Schools Supported</div>
                 </div>
-                <div className="rounded-2xl p-6 border cc-card-hover" style={{background:'linear-gradient(135deg,#fffbeb,#fef3c7)',borderColor:'#fde68a'}}>
+                <div className="rounded-2xl p-6 border border-warning-border bg-warning-soft cc-card-hover">
                   <div className="text-4xl font-extrabold text-amber-600 mb-1"><span className="cc-count" data-target="2">0</span></div>
                   <div className="text-xs font-medium text-amber-600 uppercase tracking-wide">Languages</div>
                 </div>
@@ -639,7 +635,7 @@ const LandingPage = () => {
 
 
         {/* ══════════════ CTA ══════════════ */}
-        <section className="py-24 relative overflow-hidden" style={{background:'linear-gradient(135deg,#eff6ff,#ffffff,#fdf2f8)'}}>
+        <section className="py-24 relative overflow-hidden bg-surface">
           <div className="absolute top-0 left-0 w-72 h-72 cc-blob opacity-30" style={{background:'rgba(59,130,246,0.1)',transform:'translate(-50%,-50%)'}}></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 cc-blob opacity-20" style={{background:'rgba(236,72,153,0.1)',transform:'translate(50%,50%)'}}></div>
 
@@ -652,7 +648,7 @@ const LandingPage = () => {
               No credit card. No complicated setup. Works on web, mobile and Android APK. Available in English and French. Your school up and running in minutes.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button onClick={goToSchool} className="cc-pulse-cta inline-flex items-center justify-center gap-2 text-white font-bold text-lg px-10 py-5 rounded-xl shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-200" style={{background:'linear-gradient(135deg,#3b82f6,#60a5fa)'}}>
+              <button onClick={goToSchool} className="cc-pulse-cta inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-bold text-lg px-10 py-5 rounded-xl shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-200">
                 Get Started Free →
               </button>
               <button onClick={goToSchool} className="inline-flex items-center justify-center gap-2 bg-white border-2 border-gray-200 text-gray-800 font-semibold text-lg px-10 py-5 rounded-xl hover:border-blue-500 hover:text-blue-600 transition-all duration-200">
@@ -760,8 +756,7 @@ const LandingPage = () => {
                       <button
                         onClick={handleContactSubmit}
                         disabled={contactSending || !contactForm.name || !contactForm.email || !contactForm.message}
-                        className="w-full text-white font-bold py-3.5 rounded-xl transition-all hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-60 disabled:cursor-not-allowed disabled:translate-y-0 flex items-center justify-center gap-2"
-                        style={{background:'linear-gradient(135deg,#3b82f6,#60a5fa)'}}
+                        className="w-full bg-primary text-primary-foreground font-bold py-3.5 rounded-xl transition-all hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-60 disabled:cursor-not-allowed disabled:translate-y-0 flex items-center justify-center gap-2"
                       >
                         {contactSending ? (
                           <>
@@ -829,8 +824,7 @@ const LandingPage = () => {
         {/* Back to top */}
         <button
           onClick={() => window.scrollTo({top:0,behavior:'smooth'})}
-          className={`fixed bottom-6 right-6 w-11 h-11 rounded-xl shadow-lg flex items-center justify-center text-white hover:scale-110 transition-all z-50 ${showBtt ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'}`}
-          style={{background:'linear-gradient(135deg,#3b82f6,#60a5fa)'}}
+          className={`fixed bottom-6 right-6 w-11 h-11 rounded-xl shadow-lg flex items-center justify-center bg-primary text-primary-foreground hover:scale-110 transition-all z-50 ${showBtt ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'}`}
           aria-label="Back to top"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 15l7-7 7 7"/></svg>
