@@ -64,6 +64,14 @@ module.exports = {
 		},
 
 		extend: {
+			transitionDuration: {
+				fast: '150ms',
+				panel: '220ms',
+			},
+			transitionTimingFunction: {
+				// Gentle deceleration — "turning a page", no bounce.
+				page: 'cubic-bezier(0.25, 1, 0.5, 1)',
+			},
 			fontFamily: {
 				sans: ['var(--font-sans)'],
 				display: ['var(--font-display)'],
@@ -150,10 +158,6 @@ module.exports = {
 				full: '0px',
 			},
 
-			transitionTimingFunction: {
-				// Gentle deceleration — "turning a page", no bounce.
-				page: 'cubic-bezier(0.25, 1, 0.5, 1)',
-			},
 			keyframes: {
 				'accordion-down': {
 					from: { height: 0 },

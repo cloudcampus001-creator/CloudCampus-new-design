@@ -206,8 +206,14 @@
     font-family: var(--font-display);
     font-weight: 600;
     letter-spacing: -0.01em;
+    line-height: 1.25;
     font-optical-sizing: auto;
     text-wrap: balance;
+  }
+
+  code,
+  pre {
+    font-feature-settings: "zero";
   }
 
   ::selection {
