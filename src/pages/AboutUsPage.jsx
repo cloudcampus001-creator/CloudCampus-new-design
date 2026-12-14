@@ -52,10 +52,10 @@ const AboutUsPage = () => {
           >
             {/* Hero Section */}
             <motion.div variants={itemVariants} className="text-center space-y-4">
-              <div className="inline-flex items-center justify-center p-4 bg-gradient-to-br from-indigo-500/20 to-purple-500/20 rounded-2xl mb-4 backdrop-blur-sm border border-indigo-500/20">
-                <Cloud className="w-16 h-16 text-indigo-500" />
+              <div className="inline-flex items-center justify-center p-4 bg-info-soft rounded-2xl mb-4 backdrop-blur-sm border border-info-border">
+                <Cloud className="w-16 h-16 text-info" />
               </div>
-              <h1 className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 to-purple-500">
+              <h1 className="text-4xl md:text-5xl font-bold text-primary">
                 CloudCampus
               </h1>
               <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -87,7 +87,7 @@ const AboutUsPage = () => {
 
             {/* Contact CTA */}
             <motion.div variants={itemVariants} className="text-center">
-              <div className="p-8 rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-2xl">
+              <div className="p-8 rounded-3xl bg-primary text-primary-foreground shadow-2xl">
                 <h2 className="text-2xl font-bold mb-4">{t('getInTouch')}</h2>
                 <p className="mb-6 opacity-90">Ready to transform your school experience? Contact our team today.</p>
                 <Button 

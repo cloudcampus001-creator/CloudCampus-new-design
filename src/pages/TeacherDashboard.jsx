@@ -27,7 +27,6 @@ const getInitials = (name = '') =>
   name.split(' ').filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'T';
 
 const ACCENT = {
-  from: 'from-emerald-500', to: 'to-teal-400',
   glow: 'shadow-emerald-500/40', text: 'text-emerald-400',
   ring: 'ring-emerald-500/30', mobileActive: 'bg-emerald-500/15',
   iconGlow: 'drop-shadow-[0_0_8px_rgba(16,185,129,0.9)]',
@@ -125,7 +124,7 @@ const TeacherDashboard = () => {
           <AnimatePresence>{isSidebarOpen && (
             <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }}>
               <LogoDropdown>
-                <div className={`flex items-center gap-2 font-bold text-xl bg-clip-text text-transparent bg-gradient-to-r ${ACCENT.from} ${ACCENT.to}`}>
+                <div className={`flex items-center gap-2 font-bold text-xl text-primary`}>
                   <Cloud className="text-emerald-500 h-6 w-6" />
                   <span>Cloud<span className="text-foreground">Campus</span></span>
                 </div>
@@ -152,7 +151,7 @@ const TeacherDashboard = () => {
                     'flex items-center rounded-xl transition-all duration-200 relative overflow-visible',
                     isSidebarOpen ? 'px-3 py-2.5' : 'px-0 py-2.5 justify-center',
                     active
-                      ? `bg-gradient-to-r ${ACCENT.from} ${ACCENT.to} text-white shadow-lg ${ACCENT.glow}`
+                      ? `bg-primary text-primary-foreground shadow-lg ${ACCENT.glow}`
                       : 'text-muted-foreground hover:text-foreground hover:bg-white/5'
                   )}>
                     {active && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-r-full bg-white/60" />}
@@ -180,7 +179,7 @@ const TeacherDashboard = () => {
             {isSidebarOpen ? (
               <button onClick={() => setProfileOpen(true)}
                 className={`ml-auto flex items-center gap-2.5 ring-1 ${ACCENT.ring} rounded-xl px-2.5 py-1.5 hover:bg-white/5 transition-all active:scale-95`}>
-                <div className={`h-7 w-7 rounded-full bg-gradient-to-tr ${ACCENT.from} ${ACCENT.to} flex items-center justify-center text-white text-xs font-bold shrink-0`}>
+                <div className={`h-7 w-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-primary-foreground text-xs font-bold shrink-0`}>
                   {getInitials(userName)}
                 </div>
                 <div className="text-sm overflow-hidden text-left">
@@ -190,7 +189,7 @@ const TeacherDashboard = () => {
               </button>
             ) : (
               <button onClick={() => setProfileOpen(true)}
-                className={`h-9 w-9 rounded-full bg-gradient-to-tr ${ACCENT.from} ${ACCENT.to} flex items-center justify-center text-white text-xs font-bold hover:opacity-80 active:scale-95`}>
+                className={`h-9 w-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-primary-foreground text-xs font-bold hover:opacity-80 active:scale-95`}>
                 {getInitials(userName)}
               </button>
             )}
@@ -207,7 +206,7 @@ const TeacherDashboard = () => {
       {/* ── Mobile Header ───────────────────────────────── */}
       <div className="md:hidden flex items-center justify-between px-4 h-14 border-b border-white/10 bg-card/80 backdrop-blur-xl sticky top-0 z-50">
         <LogoDropdown>
-          <div className={`flex items-center gap-2 font-bold text-base bg-clip-text text-transparent bg-gradient-to-r ${ACCENT.from} ${ACCENT.to}`}>
+          <div className={`flex items-center gap-2 font-bold text-base text-primary`}>
             <Cloud className="text-emerald-500 h-5 w-5" />
             <span>CloudCampus</span>
           </div>
@@ -216,7 +215,7 @@ const TeacherDashboard = () => {
           <LanguageSwitcher /><ThemeToggle />
           <button onClick={() => setProfileOpen(true)}
             className="relative">
-            <div className={`h-8 w-8 rounded-full bg-gradient-to-tr ${ACCENT.from} ${ACCENT.to} flex items-center justify-center text-white text-xs font-bold`}>
+            <div className={`h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-primary-foreground text-xs font-bold`}>
               {getInitials(userName)}
             </div>
             <UnreadDot count={unreadCount} />

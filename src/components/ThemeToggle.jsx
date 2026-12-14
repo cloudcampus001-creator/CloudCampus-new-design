@@ -38,7 +38,6 @@ export function ThemeToggle() {
           </motion.div>
         )}
       </AnimatePresence>
-      <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-transparent to-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
     </motion.button>
   );
 }

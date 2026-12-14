@@ -10,8 +10,7 @@
  *     onClose={() => setOpen(false)}
  *     userName="John Doe"
  *     role="Teacher"            ← display string
- *     accentFrom="from-emerald-500"
- *     accentTo="to-teal-400"
+ *     roleLabel="Teacher"
  *     onSignOut={handleSignOut}
  *   />
  *
@@ -35,11 +34,11 @@ const QuickLink = ({ icon: Icon, label, onClick, accent = false }) => (
     onClick={onClick}
     className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-200 text-left
       ${accent
-        ? 'bg-gradient-to-r from-indigo-500/20 to-purple-500/20 border border-indigo-500/30 text-indigo-400 hover:from-indigo-500/30 hover:to-purple-500/30'
+        ? 'bg-info-soft border border-info-border text-info hover:bg-info-soft/70'
         : 'hover:bg-white/8 text-foreground/80 hover:text-foreground border border-transparent hover:border-white/10'
       }`}
   >
-    <span className={`p-2 rounded-xl ${accent ? 'bg-indigo-500/20' : 'bg-white/8'}`}>
+    <span className={`p-2 rounded-xl ${accent ? 'bg-info/10' : 'bg-white/8'}`}>
       <Icon className="h-4 w-4" />
     </span>
     <span className="text-sm font-medium">{label}</span>
@@ -53,8 +52,6 @@ const ProfileSheet = ({
   userName = '',
   role = '',
   roleLabel = '',           // e.g. "Administrator", "Teacher"
-  accentFrom = 'from-indigo-500',
-  accentTo = 'to-violet-500',
   onSignOut,
   /* parent-only */
   isParent = false,
@@ -116,8 +113,8 @@ const ProfileSheet = ({
                 <div className="flex flex-col items-center pt-3 pb-6 px-6">
                   {/* Avatar */}
                   <div className="relative mb-4">
-                    <div className={`h-20 w-20 rounded-3xl bg-gradient-to-br ${accentFrom} ${accentTo} flex items-center justify-center shadow-2xl`}>
-                      <span className="text-white text-2xl font-bold tracking-tight">
+                    <div className="h-20 w-20 rounded-3xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xl">
+                      <span className="text-2xl font-bold tracking-tight">
                         {getInitials(displayName)}
                       </span>
                     </div>
@@ -131,7 +128,7 @@ const ProfileSheet = ({
                   </h2>
 
                   {/* Role / Class badge */}
-                  <div className={`mt-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r ${accentFrom} ${accentTo} text-white shadow`}>
+                  <div className="mt-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary shadow">
                     {subtitle}
                   </div>
 

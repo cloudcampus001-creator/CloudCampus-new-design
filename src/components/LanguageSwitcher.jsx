@@ -23,7 +23,6 @@ export const LanguageSwitcher = () => {
           aria-label="Change language"
         >
           <Languages className="h-5 w-5 md:h-6 md:w-6 text-primary drop-shadow-[0_0_8px_rgba(var(--primary),0.5)]" />
-          <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-transparent to-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
         </motion.button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="bg-background/90 backdrop-blur-xl border-primary/20 min-w-[150px]">

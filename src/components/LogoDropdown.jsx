@@ -25,7 +25,7 @@ export const LogoDropdown = ({ children }) => {
       <DropdownMenuContent align="start" className="w-56 z-[60]">
         <DropdownMenuLabel>CloudCampus Platform</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => navigate('/cloud-ai')} className="cursor-pointer bg-gradient-to-r from-indigo-500/10 to-purple-500/10 text-indigo-500 font-medium">
+        <DropdownMenuItem onClick={() => navigate('/cloud-ai')} className="cursor-pointer bg-info-soft text-info font-medium">
           <Bot className="mr-2 h-4 w-4" />
           <span>{t('cloudAI') || 'Cloud AI'}</span>
         </DropdownMenuItem>

@@ -396,14 +396,14 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
     return map[role] || 'User';
   };
 
-  const getAvatarGradient = (name = '') => {
+  const getAvatarColor = (name = '') => {
     const colors = [
-      'from-violet-500 to-purple-600',
-      'from-blue-500 to-cyan-500',
-      'from-green-500 to-teal-600',
-      'from-orange-500 to-amber-500',
-      'from-rose-500 to-pink-600',
-      'from-indigo-500 to-blue-600',
+      'bg-info-soft text-info',
+      'bg-success-soft text-success',
+      'bg-warning-soft text-warning',
+      'bg-destructive-soft text-destructive',
+      'bg-primary/10 text-primary',
+      'bg-accent text-accent-foreground',
     ];
     const idx = (name.charCodeAt(0) || 0) % colors.length;
     return colors[idx];
@@ -533,7 +533,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
                   )}
                   
                   <Avatar className="h-12 w-12 shrink-0 border border-white/10">
-                    <AvatarFallback className={`bg-gradient-to-br ${getAvatarGradient(conv.display_name)} text-white font-bold text-base`}>
+                    <AvatarFallback className={`${getAvatarColor(conv.display_name)} font-bold text-base`}>
                       {conv.initial}
                     </AvatarFallback>
                   </Avatar>
@@ -580,7 +580,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
                 </Button>
 
                 <Avatar className="h-9 w-9 shrink-0">
-                  <AvatarFallback className={`bg-gradient-to-br ${getAvatarGradient(activeConv.display_name)} text-white font-bold text-sm`}>
+                  <AvatarFallback className={`${getAvatarColor(activeConv.display_name)} font-bold text-sm`}>
                     {activeConv.initial}
                   </AvatarFallback>
                 </Avatar>
@@ -891,7 +891,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
                             disabled={startingChat}
                             className="w-full text-left flex items-center gap-3 p-3 hover:bg-primary/10 active:bg-primary/15 transition-colors border-b border-white/5 last:border-0 disabled:opacity-50 disabled:cursor-not-allowed"
                           >
-                            <div className={`h-10 w-10 min-w-[2.5rem] rounded-full bg-gradient-to-tr ${getAvatarGradient(contact.display_name)} flex items-center justify-center text-white font-bold text-sm shrink-0`}>
+                            <div className={`h-10 w-10 min-w-[2.5rem] rounded-full ${getAvatarColor(contact.display_name)} flex items-center justify-center font-bold text-sm shrink-0`}>
                               {contact.display_name[0]}
                             </div>
                             <div className="flex-1 min-w-0">

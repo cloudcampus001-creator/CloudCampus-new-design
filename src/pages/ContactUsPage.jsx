@@ -89,7 +89,7 @@ const ContactUsPage = () => {
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }}
             className="space-y-8">
             <div>
-              <h1 className="text-4xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 to-purple-600">
+              <h1 className="text-4xl font-bold mb-4 text-primary">
                 {t('getInTouch')}
               </h1>
               <p className="text-muted-foreground text-lg">{t('contactDesc')}</p>
@@ -205,8 +205,7 @@ const ContactUsPage = () => {
                 <button
                   type="submit"
                   disabled={sending || !form.name || !form.email || !form.message}
-                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl font-bold text-sm text-white transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
-                  style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)', boxShadow: '0 6px 20px rgba(99,102,241,0.3)' }}
+                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl font-bold text-sm bg-primary text-primary-foreground transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {sending
                     ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending…</>
