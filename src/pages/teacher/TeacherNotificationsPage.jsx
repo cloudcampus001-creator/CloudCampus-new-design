@@ -104,7 +104,10 @@ const TeacherNotificationsPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('adminNotifications')} — CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('adminNotifications')} — CloudCampus</title>
+        <meta name="description" content={t('adminNotificationsDesc')} />
+      </Helmet>
       <PageTransition>
         <div className="max-w-3xl mx-auto space-y-6">
 

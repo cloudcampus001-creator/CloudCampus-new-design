@@ -133,7 +133,10 @@ const AttributeSubjectsPage = ({ selectedClass }) => {
 
   return (
     <>
-      <Helmet><title>{t('attributeSubjectsTitle')} · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('attributeSubjectsTitle')} · CloudCampus</title>
+        <meta name="description" content={t('attributeSubjectsDesc')} />
+      </Helmet>
       <PageTransition>
         <div className="max-w-3xl mx-auto space-y-6">
 

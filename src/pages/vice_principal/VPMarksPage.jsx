@@ -183,7 +183,10 @@ const VPMarksPage = ({ selectedClass }) => {
 
   return (
     <>
-      <Helmet><title>Feuille de Notes · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>Feuille de Notes · CloudCampus</title>
+        <meta name="description" content={t('marksReportDesc')} />
+      </Helmet>
       <PageTransition>
         <div className="max-w-5xl mx-auto space-y-6">
           <div className="flex items-center gap-4 flex-wrap">

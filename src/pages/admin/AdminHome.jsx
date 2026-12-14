@@ -174,7 +174,10 @@ const AdminHome = () => {
 
   return (
     <>
-      <Helmet><title>{t('administratorLabel')} · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('administratorLabel')} · CloudCampus</title>
+        <meta name="description" content={t('adminHomeDesc')} />
+      </Helmet>
 
       <motion.div variants={stagger} initial="hidden" animate="visible" className="space-y-8 pb-6">
 

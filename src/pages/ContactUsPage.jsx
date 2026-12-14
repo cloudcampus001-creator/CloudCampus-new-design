@@ -68,6 +68,7 @@ const ContactUsPage = () => {
     <>
       <Helmet>
         <title>{t('contactUs')} - CloudCampus</title>
+        <meta name="description" content={t('contactDesc')} />
       </Helmet>
 
       <div className="min-h-screen bg-background flex flex-col relative overflow-hidden">

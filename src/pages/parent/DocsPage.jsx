@@ -56,7 +56,10 @@ const DocsPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('documents')} — CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('documents')} — CloudCampus</title>
+        <meta name="description" content={t('accessDocuments')} />
+      </Helmet>
       <PageTransition>
         <div className="max-w-5xl mx-auto space-y-6">
 

@@ -232,7 +232,10 @@ const ParentReportCardPage = () => {
 
   return (
     <PageTransition>
-      <Helmet><title>Mes Bulletins · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>Mes Bulletins · CloudCampus</title>
+        <meta name="description" content="View and download your child's report cards and academic results." />
+      </Helmet>
       <div className="max-w-3xl mx-auto space-y-6">
 
         <motion.div variants={fadeUp} initial="hidden" animate="visible" className="flex items-center gap-3">

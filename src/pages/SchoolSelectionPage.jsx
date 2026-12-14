@@ -75,7 +75,10 @@ const SchoolSelectionPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('selectSchool')} · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('selectSchool')} · CloudCampus</title>
+        <meta name="description" content={t('selectSchoolSub')} />
+      </Helmet>
 
       {/* ── Full-bleed background ──────────────────────────────── */}
       <div className="min-h-screen bg-background font-sans overflow-hidden relative flex flex-col">

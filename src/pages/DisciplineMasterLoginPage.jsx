@@ -71,7 +71,10 @@ const DisciplineMasterLoginPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('role_discipline')} Login · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('role_discipline')} Login · CloudCampus</title>
+        <meta name="description" content={t('portalTagDiscipline')} />
+      </Helmet>
       <Shell from={FROM} to={TO} glow={GLOW} schoolId={schoolId} navigate={navigate} t={t}
         title={t('role_discipline')} subtitle={t('portalTagDiscipline')} iconBg="bg-orange-500/15"
         icon={<Shield className="h-7 w-7 text-orange-400" />}>

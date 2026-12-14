@@ -87,7 +87,10 @@ const AdministratorLoginPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('role_admin')} Login · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('role_admin')} Login · CloudCampus</title>
+        <meta name="description" content={t('portalTagAdmin')} />
+      </Helmet>
       <Shell from={FROM} to={TO} glow={GLOW} schoolId={schoolId} navigate={navigate} t={t}
         title={t('role_admin')} subtitle={t('portalTagAdmin')} iconBg="bg-indigo-500/15"
         icon={<Key className="h-7 w-7 text-indigo-400" />}>

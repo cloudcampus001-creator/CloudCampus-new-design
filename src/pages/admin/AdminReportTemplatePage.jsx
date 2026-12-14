@@ -225,7 +225,10 @@ const AdminReportTemplatePage = () => {
 
   return (
     <PageTransition>
-      <Helmet><title>Report Card Template · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>Report Card Template · CloudCampus</title>
+        <meta name="description" content="Design and distribute official school report card templates." />
+      </Helmet>
       <div className="max-w-3xl mx-auto space-y-6">
 
         {/* Header */}

@@ -167,6 +167,7 @@ const DisciplineNotificationsPage = () => {
     <>
       <Helmet>
         <title>{t('notifications')} · Discipline · CloudCampus</title>
+        <meta name="description" content={t('dmReceivedNotifsDesc')} />
       </Helmet>
 
       <PageTransition>

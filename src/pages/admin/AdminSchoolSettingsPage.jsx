@@ -178,7 +178,10 @@ const AdminSchoolSettingsPage = () => {
 
   return (
     <PageTransition>
-      <Helmet><title>{t('schoolSettings') || 'School Settings'} — CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('schoolSettings') || 'School Settings'} — CloudCampus</title>
+        <meta name="description" content={t('schoolSettingsDesc')} />
+      </Helmet>
       <div className="p-4 md:p-6 space-y-6 max-w-2xl mx-auto">
         <div className="space-y-1">
           <h1 className="text-2xl font-black flex items-center gap-3">

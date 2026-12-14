@@ -143,7 +143,10 @@ const OverviewPage = ({ unreadCount = 0 }) => {
 
   return (
     <>
-      <Helmet><title>{t('overview')} — {studentName || t('role_parent')} · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('overview')} — {studentName || t('role_parent')} · CloudCampus</title>
+        <meta name="description" content={t('hereIsWhat')} />
+      </Helmet>
       <PageTransition>
         <div className="max-w-5xl mx-auto space-y-8">
 

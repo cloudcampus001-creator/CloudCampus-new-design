@@ -136,7 +136,10 @@ const NotifyPage = () => {
 
   return (
     <>
-      <Helmet><title>Notify Parents - Teacher Dashboard</title></Helmet>
+      <Helmet>
+        <title>Notify Parents - Teacher Dashboard</title>
+        <meta name="description" content="Send notifications to parents and students in your classes." />
+      </Helmet>
 
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="max-w-2xl mx-auto space-y-6">
         <Card>

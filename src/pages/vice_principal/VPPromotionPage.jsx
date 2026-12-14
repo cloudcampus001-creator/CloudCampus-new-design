@@ -369,7 +369,10 @@ const VPPromotionPage = () => {
 
   return (
     <PageTransition>
-      <Helmet><title>Promotion Engine — CloudCampus</title></Helmet>
+      <Helmet>
+        <title>Promotion Engine — CloudCampus</title>
+        <meta name="description" content="Review student averages and promote classes to the next academic year." />
+      </Helmet>
       <div className="p-4 md:p-6 space-y-6 max-w-5xl mx-auto">
 
         {/* Header */}

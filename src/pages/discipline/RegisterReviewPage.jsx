@@ -122,7 +122,10 @@ const RegisterReviewPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('registerTitle')} · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('registerTitle')} · CloudCampus</title>
+        <meta name="description" content={t('registerSub')} />
+      </Helmet>
       <div className="space-y-5 pb-6">
 
         {/* Header */}

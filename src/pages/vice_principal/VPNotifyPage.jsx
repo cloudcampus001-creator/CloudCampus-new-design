@@ -49,7 +49,10 @@ const VPNotifyPage = ({ selectedClass }) => {
 
   return (
     <>
-      <Helmet><title>{t('vpNotifyTitle')} · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('vpNotifyTitle')} · CloudCampus</title>
+        <meta name="description" content={t('vpNotifyDesc')} />
+      </Helmet>
       <PageTransition>
         <div className="max-w-2xl mx-auto space-y-6">
 

@@ -148,7 +148,10 @@ const AdminClassesPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('classManagement')} · Admin</title></Helmet>
+      <Helmet>
+        <title>{t('classManagement')} · Admin</title>
+        <meta name="description" content={t('classManagementDesc')} />
+      </Helmet>
 
       <div className="space-y-7 pb-6">
 

@@ -69,7 +69,10 @@ const RoleSelectionPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('whoAreYou')} · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('whoAreYou')} · CloudCampus</title>
+        <meta name="description" content={t('selectYourRole')} />
+      </Helmet>
 
       <div className="min-h-screen bg-background font-sans overflow-hidden relative">
         {/* Atmospheric background */}

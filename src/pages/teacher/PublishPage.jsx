@@ -174,7 +174,10 @@ const PublishPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('publishCenter')} — CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('publishCenter')} — CloudCampus</title>
+        <meta name="description" content={t('publishCenterDesc')} />
+      </Helmet>
       <PageTransition>
         <div className="max-w-3xl mx-auto space-y-8">
 

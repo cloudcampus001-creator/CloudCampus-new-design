@@ -126,7 +126,10 @@ const ParentNotificationsPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('notifications')} — CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('notifications')} — CloudCampus</title>
+        <meta name="description" content={t('viewAllNotifications')} />
+      </Helmet>
       <PageTransition>
         <div className="max-w-2xl mx-auto space-y-6">
 

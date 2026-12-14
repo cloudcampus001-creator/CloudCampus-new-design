@@ -94,7 +94,10 @@ const TeacherHomePage = ({ unreadCount = 0 }) => {
 
   return (
     <>
-      <Helmet><title>{t('teacherDashboard')} · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('teacherDashboard')} · CloudCampus</title>
+        <meta name="description" content={t('portalTagTeacher')} />
+      </Helmet>
       <PageTransition>
         <div className="max-w-5xl mx-auto space-y-8">
 

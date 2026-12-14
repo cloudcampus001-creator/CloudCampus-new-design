@@ -301,7 +301,10 @@ const MarksPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('enterMarks')} — CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('enterMarks')} — CloudCampus</title>
+        <meta name="description" content={t('enterMarks')} />
+      </Helmet>
 
       {/* Overwrite dialog */}
       <AlertDialog open={showWarning} onOpenChange={setShowWarning}>

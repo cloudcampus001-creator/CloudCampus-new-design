@@ -830,7 +830,10 @@ const AdminAcademicYearPage = () => {
 
   return (
     <>
-      <Helmet><title>Academic Year Engine — CloudCampus</title></Helmet>
+      <Helmet>
+        <title>Academic Year Engine — CloudCampus</title>
+        <meta name="description" content="Manage academic years, terms and school-wide year transitions." />
+      </Helmet>
       <div className="p-4 md:p-6 space-y-6 max-w-4xl mx-auto">
 
         {/* Header */}

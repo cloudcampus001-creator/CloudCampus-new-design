@@ -496,7 +496,10 @@ const AdminUsersPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('userManagementTitle')} · Admin</title></Helmet>
+      <Helmet>
+        <title>{t('userManagementTitle')} · Admin</title>
+        <meta name="description" content={t('userManagementDesc')} />
+      </Helmet>
       <div className="space-y-7 pb-6">
 
         {/* Header */}

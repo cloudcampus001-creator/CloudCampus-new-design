@@ -1052,6 +1052,7 @@ const CloudAIPage = () => {
     <>
       <Helmet>
         <title>Cloud AI — Axion Enterprise</title>
+        <meta name="description" content="Ask CloudCampus AI about school life, timetables, marks and more." />
       </Helmet>
 
       <div className="min-h-screen bg-background flex flex-col relative overflow-hidden">

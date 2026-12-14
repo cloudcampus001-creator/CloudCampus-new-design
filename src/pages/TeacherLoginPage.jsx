@@ -79,7 +79,10 @@ const TeacherLoginPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('role_teacher')} Login · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('role_teacher')} Login · CloudCampus</title>
+        <meta name="description" content={t('portalTagTeacher')} />
+      </Helmet>
       <Shell from={FROM} to={TO} glow={GLOW} schoolId={schoolId} navigate={navigate} t={t}
         title={t('role_teacher')} subtitle={t('portalTagTeacher')} iconBg="bg-emerald-500/15"
         icon={<GraduationCap className="h-7 w-7 text-emerald-400" />}>

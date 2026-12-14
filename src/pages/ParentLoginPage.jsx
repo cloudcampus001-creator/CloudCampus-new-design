@@ -76,7 +76,10 @@ const ParentLoginPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('role_parent')} Login · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('role_parent')} Login · CloudCampus</title>
+        <meta name="description" content={t('portalTagParent')} />
+      </Helmet>
       <Shell from={FROM} to={TO} glow={GLOW} schoolId={schoolId} navigate={navigate} t={t}
         title={t('role_parent')} subtitle={t('portalTagParent')} iconBg="bg-blue-500/15"
         icon={<User className="h-7 w-7 text-blue-400" />}>

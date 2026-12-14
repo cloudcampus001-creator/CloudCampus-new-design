@@ -178,7 +178,10 @@ const VPLogbookPage = ({ selectedClass }) => {
 
   return (
     <>
-      <Helmet><title>{t('eLogbookReview')} · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('eLogbookReview')} · CloudCampus</title>
+        <meta name="description" content={t('vpLogbookSub')} />
+      </Helmet>
       <PageTransition>
         <div className="max-w-4xl mx-auto space-y-6">
 

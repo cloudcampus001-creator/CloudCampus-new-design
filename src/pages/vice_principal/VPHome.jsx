@@ -70,7 +70,10 @@ const VPHome = ({ selectedClass, unreadCount = 0 }) => {
 
   return (
     <>
-      <Helmet><title>{t('vpDashboard')} · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('vpDashboard')} · CloudCampus</title>
+        <meta name="description" content={t('vpDashboard')} />
+      </Helmet>
       <PageTransition>
         <div className="max-w-5xl mx-auto space-y-8">
 

@@ -320,7 +320,10 @@ const AdminSubjectsLibraryPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('subjectsLibraryTitle')} · Admin</title></Helmet>
+      <Helmet>
+        <title>{t('subjectsLibraryTitle')} · Admin</title>
+        <meta name="description" content={t('subjectsLibraryDesc')} />
+      </Helmet>
       <motion.div variants={stagger} initial="hidden" animate="visible" className="space-y-8 pb-6 max-w-4xl">
 
         <motion.div variants={fadeUp}>

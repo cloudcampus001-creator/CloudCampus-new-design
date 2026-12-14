@@ -106,7 +106,10 @@ const DisciplineHome = ({ unreadCount = 0 }) => {
 
   return (
     <>
-      <Helmet><title>{t('dmDashboard')} · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('dmDashboard')} · CloudCampus</title>
+        <meta name="description" content={t('dmDashboardDesc')} />
+      </Helmet>
 
       <motion.div variants={stagger} initial="hidden" animate="visible" className="space-y-8 pb-4">
 

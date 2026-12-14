@@ -160,7 +160,10 @@ const AdminTimetablePage = () => {
 
   return (
     <>
-      <Helmet><title>{t('timetables')} · Admin</title></Helmet>
+      <Helmet>
+        <title>{t('timetables')} · Admin</title>
+        <meta name="description" content={t('timetableDesc')} />
+      </Helmet>
 
       <div className="space-y-6 h-full flex flex-col">
         {/* Header */}

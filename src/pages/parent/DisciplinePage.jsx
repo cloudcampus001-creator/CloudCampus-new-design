@@ -94,7 +94,10 @@ const DisciplinePage = () => {
 
   return (
     <>
-      <Helmet><title>{t('disciplineCentre')} — CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('disciplineCentre')} — CloudCampus</title>
+        <meta name="description" content={t('disciplineDesc')} />
+      </Helmet>
       <PageTransition>
         <div className="max-w-5xl mx-auto space-y-8">
 

@@ -125,7 +125,10 @@ const JustificationsPage = () => {
   /* ── render ── */
   return (
     <>
-      <Helmet><title>{t('justificationsTitle')} · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('justificationsTitle')} · CloudCampus</title>
+        <meta name="description" content={t('justificationsSub')} />
+      </Helmet>
 
       <div className="space-y-7 pb-6">
 

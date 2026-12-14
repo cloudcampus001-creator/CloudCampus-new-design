@@ -542,7 +542,10 @@ const VPReportCardsPage = () => {
 
   return (
     <PageTransition>
-      <Helmet><title>Bulletins de Notes · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>Bulletins de Notes · CloudCampus</title>
+        <meta name="description" content="Generate and review student report cards." />
+      </Helmet>
       <div className="max-w-5xl mx-auto space-y-6">
 
         {/* Header */}

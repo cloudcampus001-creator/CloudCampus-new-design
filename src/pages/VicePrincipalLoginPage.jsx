@@ -71,7 +71,10 @@ const VicePrincipalLoginPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('role_vp')} Login · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('role_vp')} Login · CloudCampus</title>
+        <meta name="description" content={t('portalTagVP')} />
+      </Helmet>
       <Shell from={FROM} to={TO} glow={GLOW} schoolId={schoolId} navigate={navigate} t={t}
         title={t('role_vp')} subtitle={t('portalTagVP')} iconBg="bg-purple-500/15"
         icon={<UserCheck className="h-7 w-7 text-purple-400" />}>

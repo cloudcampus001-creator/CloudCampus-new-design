@@ -112,7 +112,10 @@ const PunishPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('punishTitle')} · CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('punishTitle')} · CloudCampus</title>
+        <meta name="description" content={t('punishSub')} />
+      </Helmet>
 
       <div className="max-w-2xl mx-auto space-y-7 pb-6">
 

@@ -48,6 +48,7 @@ const TeacherChatPage = () => {
     <>
       <Helmet>
         <title>{t('chat')} - {t('role_teacher')}</title>
+        <meta name="description" content={t('chatWelcomeDesc')} />
       </Helmet>
       <div
         className="-mx-4 -mt-4 -mb-24 md:-mx-8 md:-mt-8 md:-mb-8 overflow-hidden md:h-screen"

@@ -358,7 +358,10 @@ const ActivityPage = () => {
   /* ── main ───────────────────────────────────────────── */
   return (
     <>
-      <Helmet><title>{t('liveActivityTitle')} — CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('liveActivityTitle')} — CloudCampus</title>
+        <meta name="description" content={t('liveActivityTitle')} />
+      </Helmet>
       <PageTransition>
         <div className="max-w-3xl mx-auto space-y-6">
 

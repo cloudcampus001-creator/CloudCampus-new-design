@@ -220,7 +220,10 @@ const LibraryPage = () => {
   /* ── render ──────────────────────────────────────────── */
   return (
     <>
-      <Helmet><title>{t('schoolLibrary')} — CloudCampus</title></Helmet>
+      <Helmet>
+        <title>{t('schoolLibrary')} — CloudCampus</title>
+        <meta name="description" content={t('studyMaterials')} />
+      </Helmet>
 
       {/* Full-screen PDF viewer */}
       <AnimatePresence>
