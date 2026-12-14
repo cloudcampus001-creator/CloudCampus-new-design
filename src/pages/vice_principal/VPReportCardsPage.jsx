@@ -174,7 +174,7 @@ const CommentModal = ({ open, onClose, student, yearId, termId, schoolId, onSave
                   value={val}
                   onChange={e => set(e.target.value)}
                   rows={3}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-foreground resize-none focus:outline-none focus:border-indigo-500/50 transition-colors"
+                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-foreground resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-indigo-500/50 transition-colors"
                 />
               </div>
             ))}

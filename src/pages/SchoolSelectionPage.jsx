@@ -209,7 +209,7 @@ const SchoolSelectionPage = () => {
                     value={query}
                     onChange={e => setQuery(e.target.value)}
                     placeholder={t('searchSchoolPlaceholder')}
-                    className="w-full pl-10 pr-4 h-12 rounded-xl bg-white/5 border border-white/10 focus:border-blue-500/50 focus:bg-white/8 focus:outline-none text-sm transition-all placeholder:text-muted-foreground/60"
+                    className="w-full pl-10 pr-4 h-12 rounded-xl bg-white/5 border border-white/10 focus:border-blue-500/50 focus:bg-white/8 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring text-sm transition-all placeholder:text-muted-foreground/60"
                   />
                 </div>
 

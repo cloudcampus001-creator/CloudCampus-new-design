@@ -1186,7 +1186,7 @@ const CloudAIPage = () => {
                 onChange={e => setInputValue(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Ask anything — math, code, chemistry, platform help, generate images…"
-                className="flex-1 bg-transparent resize-none border-none outline-none text-sm placeholder:text-muted-foreground/50 py-2 pr-1 min-h-[40px] max-h-[160px] leading-relaxed"
+                className="flex-1 bg-transparent resize-none border-none outline-none focus-visible:ring-2 focus-visible:ring-ring text-sm placeholder:text-muted-foreground/50 py-2 pr-1 min-h-[40px] max-h-[160px] leading-relaxed"
                 disabled={isLoading}
                 rows={1}
                 autoComplete="off"

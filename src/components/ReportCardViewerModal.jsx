@@ -73,7 +73,7 @@ export function ReportCardViewerModal({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent
-        className="max-w-5xl w-[96vw] h-[92vh] p-0 flex flex-col bg-slate-950 border-slate-800 text-slate-100 gap-0 shadow-2xl overflow-hidden outline-none"
+        className="max-w-5xl w-[96vw] h-[92vh] p-0 flex flex-col bg-slate-950 border-slate-800 text-slate-100 gap-0 shadow-2xl overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         onInteractOutside={(e) => e.preventDefault()}
       >
         {/* ── Toolbar ── */}

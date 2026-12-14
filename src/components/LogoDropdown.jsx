@@ -19,7 +19,7 @@ export const LogoDropdown = ({ children }) => {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild className="cursor-pointer select-none hover:opacity-80 transition-opacity outline-none">
+      <DropdownMenuTrigger asChild className="cursor-pointer select-none hover:opacity-80 transition-opacity outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
         {children}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-56 z-[60]">

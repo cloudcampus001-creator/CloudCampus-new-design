@@ -595,7 +595,7 @@ const VPPromotionPage = () => {
                                   onChange={e => setNote(s.matricule, e.target.value)}
                                   placeholder="Add a deliberation note for this student's permanent record..."
                                   rows={2}
-                                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm resize-none focus:outline-none focus:border-purple-500/40 transition-colors placeholder:text-muted-foreground/40"
+                                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-purple-500/40 transition-colors placeholder:text-muted-foreground/40"
                                 />
                               </div>
 

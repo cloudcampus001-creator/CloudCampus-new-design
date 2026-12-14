@@ -53,7 +53,7 @@ export function DocumentViewerModal({ isOpen, onClose, doc }) {
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-6xl w-[95vw] h-[90vh] p-0 flex flex-col bg-slate-950 border-slate-800 text-slate-100 gap-0 shadow-2xl overflow-hidden outline-none">
+      <DialogContent className="max-w-6xl w-[95vw] h-[90vh] p-0 flex flex-col bg-slate-950 border-slate-800 text-slate-100 gap-0 shadow-2xl overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
         
         {/* Header - Internal Toolbar */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900/80 backdrop-blur-md z-10">

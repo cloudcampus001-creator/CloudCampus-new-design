@@ -143,7 +143,7 @@ const SearchableStudentSelect = ({
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder="Search by name or matricule…"
-              className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+              className="flex-1 bg-transparent text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring placeholder:text-muted-foreground"
             />
             {query && (
               <button type="button" onClick={() => setQuery('')}>
