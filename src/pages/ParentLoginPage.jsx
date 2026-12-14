@@ -111,17 +111,17 @@ function Shell({ from, to, glow, schoolId, navigate, t, title, subtitle, icon, i
       </div>
       <header className="flex items-center justify-between px-6 pt-6">
         <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate("/")}>
-          <div className="h-9 w-9 rounded-xl flex items-center justify-center shadow-lg" style={{ background: `linear-gradient(135deg,${from},${to})`, boxShadow: `0 4px 16px ${glow}` }}>
-            <Cloud className="h-5 w-5 text-white" />
+          <div className="h-9 w-9 rounded-xl flex items-center justify-center shadow-lg bg-primary" style={{ boxShadow: `0 4px 16px ${glow}` }}>
+            <Cloud className="h-5 w-5 text-primary-foreground" />
           </div>
-          <span className="font-black text-lg tracking-tight">Cloud<span className="bg-clip-text text-transparent" style={{ backgroundImage: `linear-gradient(135deg,${from},${to})` }}>Campus</span></span>
+          <span className="font-black text-lg tracking-tight">Cloud<span className="text-primary">Campus</span></span>
         </div>
         <div className="flex items-center gap-2"><LanguageSwitcher /><ThemeToggle /></div>
       </header>
       <div className="flex-1 flex items-center justify-center p-4">
         <motion.div initial={{ opacity: 0, y: 20, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.45, ease: "easeOut" }} className="w-full max-w-md">
           <div className="relative glass rounded-3xl p-8 shadow-2xl border border-white/10 overflow-hidden" style={{ boxShadow: `0 24px 64px ${glow}` }}>
-            <div className="absolute top-0 left-0 right-0 h-0.5 rounded-t-3xl" style={{ background: `linear-gradient(90deg,${from},${to})` }} />
+            <div className="absolute top-0 left-0 right-0 h-0.5 rounded-t-3xl bg-primary" />
             <div className="mb-8 text-center space-y-3">
               <div className={"inline-flex p-4 rounded-2xl ring-1 ring-white/10 mb-1 " + iconBg}>{icon}</div>
               <h2 className="text-3xl font-black tracking-tight">{title}</h2>
@@ -153,8 +153,8 @@ function Field({ label, icon, children }) {
 function Btn({ loading, label, loadingLabel, from, to, glow }) {
   return (
     <button type="submit" disabled={loading}
-      className="w-full py-3.5 rounded-2xl font-black text-base text-white flex items-center justify-center gap-2.5 transition-all active:scale-[0.98] disabled:opacity-60 mt-2"
-      style={{ background: `linear-gradient(135deg,${from},${to})`, boxShadow: `0 8px 32px ${glow}` }}>
+      className="w-full py-3.5 rounded-2xl font-black text-base bg-primary text-primary-foreground flex items-center justify-center gap-2.5 transition-all active:scale-[0.98] disabled:opacity-60 mt-2"
+      style={{ boxShadow: `0 8px 32px ${glow}` }}>
       {loading ? <><Loader2 className="h-5 w-5 animate-spin" />{loadingLabel}</> : label}
     </button>
   );

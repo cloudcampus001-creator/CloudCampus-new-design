@@ -87,11 +87,11 @@ const RoleSelectionPage = () => {
         <header className="flex items-center justify-between px-6 pt-6 pb-2 relative z-10">
           <motion.div initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }}
             className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate('/')}>
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center shadow-lg shadow-primary/30">
-              <Cloud className="h-5 w-5 text-white" />
+            <div className="h-9 w-9 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/30">
+              <Cloud className="h-5 w-5 text-primary-foreground" />
             </div>
             <span className="font-black text-lg tracking-tight">
-              Cloud<span className="bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-500">Campus</span>
+              Cloud<span className="text-primary">Campus</span>
             </span>
           </motion.div>
           <motion.div initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} className="flex items-center gap-2">
@@ -155,8 +155,7 @@ const RoleSelectionPage = () => {
                       </div>
 
                       {/* Top accent line */}
-                      <div className="absolute top-0 left-0 right-0 h-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-t-3xl"
-                        style={{ background: `linear-gradient(90deg, ${role.from}, ${role.to})` }} />
+                      <div className="absolute top-0 left-0 right-0 h-0.5 bg-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-t-3xl" />
                     </div>
                   </Link>
                 </motion.div>

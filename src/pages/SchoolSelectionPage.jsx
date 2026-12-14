@@ -17,6 +17,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Helmet } from 'react-helmet';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { cn } from '@/lib/utils';
 
 /* ── helpers ────────────────────────────────────────────────── */
 const stagger = {
@@ -33,8 +34,7 @@ const SchoolAvatar = ({ name }) => {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
   return (
     <div
-      className="h-8 w-8 rounded-xl flex items-center justify-center shrink-0 font-bold text-white text-xs shadow-sm"
-      style={{ background: 'linear-gradient(135deg,#3b82f6,#06b6d4)' }}
+      className="h-8 w-8 rounded-xl flex items-center justify-center shrink-0 font-bold bg-primary text-primary-foreground text-xs shadow-sm"
     >
       {initials || <School className="h-4 w-4" />}
     </div>
@@ -97,11 +97,11 @@ const SchoolSelectionPage = () => {
         <header className="flex items-center justify-between px-6 pt-6 pb-2 relative z-10">
           <motion.div initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4 }}
             className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate('/')}>
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/30">
-              <Cloud className="h-5 w-5 text-white" />
+            <div className="h-9 w-9 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/30">
+              <Cloud className="h-5 w-5 text-primary-foreground" />
             </div>
             <span className="font-black text-lg tracking-tight">
-              Cloud<span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-cyan-400">Campus</span>
+              Cloud<span className="text-primary">Campus</span>
             </span>
           </motion.div>
           <motion.div initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4 }}
@@ -129,7 +129,7 @@ const SchoolSelectionPage = () => {
               <div className="space-y-4">
                 <h1 className="text-5xl font-black leading-[1.1] tracking-tight">
                   Your school,<br />
-                  <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-500">
+                  <span className="text-primary">
                     one tap away.
                   </span>
                 </h1>
@@ -142,8 +142,8 @@ const SchoolSelectionPage = () => {
               <div className="relative mt-2">
                 <div className="glass rounded-2xl p-5 border border-white/10 shadow-2xl max-w-xs">
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center">
-                      <School className="h-4 w-4 text-white" />
+                    <div className="h-9 w-9 rounded-xl bg-primary flex items-center justify-center">
+                      <School className="h-4 w-4 text-primary-foreground" />
                     </div>
                     <div>
                       <p className="font-bold text-sm">Collège Saint-Paul</p>
@@ -163,8 +163,8 @@ const SchoolSelectionPage = () => {
                   </div>
                 </div>
                 {/* Floating badge */}
-                <div className="absolute -bottom-3 -right-3 bg-gradient-to-r from-blue-500 to-cyan-400 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg shadow-blue-500/30 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                <div className="absolute -bottom-3 -right-3 bg-primary text-primary-foreground text-xs font-bold px-3 py-1.5 rounded-full shadow-lg shadow-primary/30 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary-foreground animate-pulse" />
                   Cloud AI Active
                 </div>
               </div>
@@ -176,13 +176,13 @@ const SchoolSelectionPage = () => {
 
               <div className="glass rounded-3xl p-8 shadow-2xl border border-white/10 border-t-2 border-t-blue-500/70 relative overflow-hidden">
                 {/* Subtle inner glow */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-px bg-gradient-to-r from-transparent via-blue-400/60 to-transparent" />
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-px bg-primary/40" />
 
                 {/* Header */}
                 <div className="mb-7">
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-blue-500/20 to-cyan-400/15 border border-blue-500/25 flex items-center justify-center">
-                      <School className="h-6 w-6 text-blue-400" />
+                    <div className="h-12 w-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                      <School className="h-6 w-6 text-primary" />
                     </div>
                     <div>
                       <h2 className="text-2xl font-black tracking-tight">{t('selectSchool')}</h2>
@@ -298,11 +298,11 @@ const SchoolSelectionPage = () => {
                   whileHover={{ scale: selectedSchool ? 1.01 : 1 }}
                   whileTap={{ scale: selectedSchool ? 0.98 : 1 }}
                   disabled={!selectedSchool}
-                  className="w-full h-14 rounded-2xl font-black text-base flex items-center justify-center gap-2.5 transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className={cn(
+                    'w-full h-14 rounded-2xl font-black text-base flex items-center justify-center gap-2.5 transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed',
+                    selectedSchool && 'bg-primary text-primary-foreground',
+                  )}
                   style={{
-                    background: selectedSchool
-                      ? 'linear-gradient(135deg, #3b82f6, #06b6d4)'
-                      : undefined,
                     boxShadow: selectedSchool ? '0 8px 32px rgba(59,130,246,0.35)' : undefined,
                   }}
                 >
