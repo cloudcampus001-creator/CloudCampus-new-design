@@ -58,7 +58,7 @@ const VPNotifyPage = ({ selectedClass }) => {
 
           {/* Header */}
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-            <h1 className="text-3xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">
+ <h1 className="text-3xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r ">
               {t('vpNotifyTitle')}
             </h1>
             <p className="text-sm text-muted-foreground mt-1">{t('vpNotifyDesc')}</p>
@@ -68,8 +68,8 @@ const VPNotifyPage = ({ selectedClass }) => {
           {!selectedClass ? (
             <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}>
               <div className="glass rounded-2xl p-16 flex flex-col items-center text-center gap-4">
-                <div className="p-5 rounded-3xl bg-purple-500/10">
-                  <Bell className="h-10 w-10 text-purple-400 opacity-50" />
+ <div className="p-5 rounded-3xl bg-primary/10">
+ <Bell className="h-10 w-10 text-primary opacity-50" />
                 </div>
                 <div>
                   <p className="font-semibold text-base">{t('vpNotifyNoClass')}</p>
@@ -83,8 +83,8 @@ const VPNotifyPage = ({ selectedClass }) => {
 
                 {/* Form header */}
                 <div className="flex items-center gap-3">
-                  <div className="p-3 rounded-xl bg-purple-500/15">
-                    <Bell className="h-5 w-5 text-purple-400" />
+ <div className="p-3 rounded-xl bg-primary/10">
+ <Bell className="h-5 w-5 text-primary" />
                   </div>
                   <div>
                     <h2 className="font-bold text-lg">{t('vpNotifyCompose')}</h2>
@@ -96,10 +96,10 @@ const VPNotifyPage = ({ selectedClass }) => {
                   {/* Audience pill (read-only) */}
                   <div className="space-y-1.5">
                     <Label className="text-sm font-medium">{t('vpNotifyAudience')}</Label>
-                    <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-white/4 border border-white/10 text-sm text-muted-foreground">
-                      <Bell className="h-4 w-4 text-purple-400 shrink-0" />
+ <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-white/4 border border-border text-sm text-muted-foreground">
+ <Bell className="h-4 w-4 text-primary shrink-0" />
                       {t('vpNotifyAudienceValue')}
-                      <span className="ml-auto px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-400 text-[10px] font-bold border border-purple-500/25">
+ <span className="ml-auto px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold border border-primary/30">
                         {t('wholeClass')}
                       </span>
                     </div>
@@ -112,7 +112,7 @@ const VPNotifyPage = ({ selectedClass }) => {
                       value={title}
                       onChange={e => setTitle(e.target.value)}
                       placeholder="e.g. Upcoming Exam Schedule"
-                      className="bg-white/5 border-white/10 focus:border-purple-500/50 rounded-xl h-11"
+ className="bg-surface border-border focus:border-primary/30 rounded-xl h-11"
                       required
                     />
                   </div>
@@ -124,7 +124,7 @@ const VPNotifyPage = ({ selectedClass }) => {
                       value={content}
                       onChange={e => setContent(e.target.value)}
                       placeholder={t('vpNotifyContentPlaceholder')}
-                      className="bg-white/5 border-white/10 focus:border-purple-500/50 min-h-[150px] resize-none rounded-xl"
+ className="bg-surface border-border focus:border-primary/30 min-h-[150px] resize-none rounded-xl"
                       required
                     />
                   </div>
@@ -134,7 +134,7 @@ const VPNotifyPage = ({ selectedClass }) => {
 
                   <button
                     type="submit" disabled={loading}
-                    className="w-full flex items-center justify-center gap-2 py-4 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold text-base shadow-xl shadow-purple-500/25 transition-all active:scale-[0.98] disabled:opacity-60"
+ className="w-full flex items-center justify-center gap-2 py-4 rounded-xl bg-gradient-to-r text-white font-bold text-base shadow-xl transition-all active:scale-[0.98] disabled:opacity-60"
                   >
                     {loading
                       ? <><Loader2 className="h-5 w-5 animate-spin" /> {t('submitting')}</>

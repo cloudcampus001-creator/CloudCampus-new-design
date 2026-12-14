@@ -42,12 +42,12 @@ const generateFormatted = (fmt) => `${fmt.prefix}${randomDigits(fmt.digits)}`;
 const Stepper = ({ value, onChange, min = 1, max = 10 }) => (
   <div className="flex items-center gap-2">
     <button type="button" onClick={() => onChange(Math.max(min, value - 1))}
-      className="h-9 w-9 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all font-bold text-lg flex items-center justify-center">−</button>
-    <div className="h-9 px-4 rounded-xl bg-white/5 border border-white/10 flex items-center font-mono font-bold text-sm min-w-[52px] justify-center">
+ className="h-9 w-9 rounded-xl bg-surface border border-border hover:bg-muted transition-all font-bold text-lg flex items-center justify-center">−</button>
+ <div className="h-9 px-4 rounded-xl bg-surface border border-border flex items-center font-mono font-bold text-sm min-w-[52px] justify-center">
       {value}
     </div>
     <button type="button" onClick={() => onChange(Math.min(max, value + 1))}
-      className="h-9 w-9 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all font-bold text-lg flex items-center justify-center">+</button>
+ className="h-9 w-9 rounded-xl bg-surface border border-border hover:bg-muted transition-all font-bold text-lg flex items-center justify-center">+</button>
   </div>
 );
 
@@ -58,7 +58,7 @@ const MultiCheckbox = ({ items, selected, onChange, placeholder }) => {
   return (
     <div className="relative">
       <button type="button" onClick={() => setOpen(v => !v)}
-        className="w-full h-11 px-3 flex items-center justify-between rounded-xl bg-white/5 border border-white/10 text-sm hover:bg-white/8 transition-all">
+ className="w-full h-11 px-3 flex items-center justify-between rounded-xl bg-surface border border-border text-sm hover:bg-muted transition-all">
         <span className={selectedArr.length === 0 ? 'text-muted-foreground' : ''}>
           {selectedArr.length === 0 ? placeholder : `${selectedArr.length} selected`}
         </span>
@@ -78,9 +78,9 @@ const MultiCheckbox = ({ items, selected, onChange, placeholder }) => {
                     onChange(next);
                   }}
                   className={cn('w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-left transition-all',
-                    checked ? 'bg-indigo-500/15 text-indigo-300' : 'hover:bg-white/5 text-muted-foreground')}>
+ checked ? 'bg-primary/10 text-primary' : 'hover:bg-muted text-muted-foreground')}>
                   <div className={cn('h-4 w-4 rounded border-2 flex items-center justify-center shrink-0',
-                    checked ? 'bg-indigo-500 border-indigo-500' : 'border-white/20')}>
+ checked ? 'bg-primary border-primary/30' : 'border-border')}>
                     {checked && <span className="text-white text-[9px] font-black">✓</span>}
                   </div>
                   {item.label}
@@ -108,13 +108,13 @@ const FormatSettingsPanel = ({ tab, fmt, onSave, saving }) => {
     <div className="rounded-2xl border border-white/8 bg-white/3 overflow-hidden">
       {/* Header toggle */}
       <button type="button" onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center justify-between px-4 py-3 hover:bg-white/4 transition-all">
+ className="w-full flex items-center justify-between px-4 py-3 hover:bg-muted transition-all">
         <div className="flex items-center gap-2.5">
-          <div className="h-7 w-7 rounded-lg bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center">
-            <Hash className="h-3.5 w-3.5 text-indigo-400" />
+ <div className="h-7 w-7 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center">
+ <Hash className="h-3.5 w-3.5 text-primary" />
           </div>
           <span className="text-sm font-bold">ID Format</span>
-          <span className="font-mono text-xs px-2.5 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-300">
+ <span className="font-mono text-xs px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/30 text-primary">
             {fmt.prefix}{'#'.repeat(fmt.digits)}
           </span>
         </div>
@@ -141,7 +141,7 @@ const FormatSettingsPanel = ({ tab, fmt, onSave, saving }) => {
                     onChange={e => setDraft(p => ({ ...p, prefix: e.target.value.toUpperCase().replace(/\s/g, '') }))}
                     placeholder="e.g. STU"
                     maxLength={6}
-                    className="bg-white/5 border-white/10 font-mono uppercase h-10"
+ className="bg-surface border-border font-mono uppercase h-10"
                   />
                 </div>
 
@@ -158,11 +158,11 @@ const FormatSettingsPanel = ({ tab, fmt, onSave, saving }) => {
                 <div className="flex flex-wrap items-center gap-4">
                   <div>
                     <p className="text-[10px] text-muted-foreground mb-1">Format template</p>
-                    <span className="font-mono text-sm font-bold text-indigo-300">
+ <span className="font-mono text-sm font-bold text-primary">
                       {draft.prefix || '—'}<span className="text-muted-foreground">{'#'.repeat(draft.digits)}</span>
                     </span>
                   </div>
-                  <div className="h-6 w-px bg-white/10" />
+ <div className="h-6 w-px bg-surface" />
                   <div>
                     <p className="text-[10px] text-muted-foreground mb-1">Example generated ID</p>
                     <span className="font-mono text-sm font-bold text-emerald-400">{exampleId}</span>
@@ -174,13 +174,13 @@ const FormatSettingsPanel = ({ tab, fmt, onSave, saving }) => {
               <div className="flex justify-end gap-2">
                 <button type="button"
                   onClick={() => { setDraft(fmt); setOpen(false); }}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 hover:bg-white/10 transition-all">
+ className="px-4 py-2 rounded-xl text-xs font-semibold border border-border bg-surface hover:bg-muted transition-all">
                   Cancel
                 </button>
                 <button type="button"
                   disabled={!hasChanges || saving}
                   onClick={() => onSave(draft)}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-indigo-500 hover:bg-indigo-600 text-white transition-all disabled:opacity-40">
+ className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary text-white transition-all disabled:opacity-40">
                   {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
                   Save Format
                 </button>
@@ -403,7 +403,7 @@ const AdminUsersPage = () => {
           </Field>
           <Field label={t('classLabel')} hint={t('classForStudent')}>
             <Select value={formData.class_id?.toString() || ''} onValueChange={v => setFormData({ ...formData, class_id: parseInt(v) })}>
-              <SelectTrigger className="h-11 bg-white/5 border-white/10 rounded-xl">
+ <SelectTrigger className="h-11 bg-surface border-border rounded-xl">
                 <SelectValue placeholder={t('selectClassToManage')} />
               </SelectTrigger>
               <SelectContent>
@@ -525,8 +525,8 @@ const AdminUsersPage = () => {
               <button key={tab.key} onClick={() => { setActiveTab(tab.key); setSearchQuery(''); }}
                 className={cn('flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border whitespace-nowrap transition-all shrink-0',
                   active
-                    ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-300'
-                    : 'bg-white/4 border-white/10 text-muted-foreground hover:bg-white/8')}>
+ ? 'bg-primary/10 border-primary/30 text-primary'
+ : 'bg-white/4 border-border text-muted-foreground hover:bg-muted')}>
                 <Icon className="h-3.5 w-3.5" />
                 {tab.label}
               </button>
@@ -550,7 +550,7 @@ const AdminUsersPage = () => {
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
           <Input
             placeholder={`${t('search')} ${currentTab?.label.toLowerCase()}…`}
-            className="pl-10 h-11 bg-white/5 border-white/10 rounded-xl"
+ className="pl-10 h-11 bg-surface border-border rounded-xl"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
           />
@@ -559,7 +559,7 @@ const AdminUsersPage = () => {
         {/* User list */}
         {loading ? (
           <div className="space-y-2">
-            {[1,2,3,4].map(i => <div key={i} className="animate-pulse h-16 rounded-2xl bg-white/5" />)}
+ {[1,2,3,4].map(i => <div key={i} className="animate-pulse h-16 rounded-2xl bg-surface" />)}
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 glass rounded-2xl border border-white/8 gap-3 text-muted-foreground">
@@ -570,7 +570,7 @@ const AdminUsersPage = () => {
           <motion.div variants={stagger} initial="hidden" animate="visible" className="space-y-2">
             {filtered.map(user => (
               <motion.div key={user.id || user.matricule} variants={fadeUp}
-                className="group glass rounded-2xl px-5 py-4 border border-white/8 hover:border-indigo-500/25 flex items-center gap-4 transition-all">
+ className="group glass rounded-2xl px-5 py-4 border border-white/8 hover:border-primary/30 flex items-center gap-4 transition-all">
                 <div className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0 font-black text-sm"
                   style={{ background: 'linear-gradient(135deg,#6366f115,#8b5cf615)', border: '1px solid #6366f128', color: '#818cf8' }}>
                   {(user.name || '?').charAt(0).toUpperCase()}
@@ -581,8 +581,8 @@ const AdminUsersPage = () => {
                 </div>
                 <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                   <button onClick={() => openSheet(user)}
-                    className="h-8 w-8 rounded-lg hover:bg-indigo-500/15 flex items-center justify-center transition-all">
-                    <Pencil className="h-3.5 w-3.5 text-indigo-400" />
+ className="h-8 w-8 rounded-lg hover:bg-primary/10 flex items-center justify-center transition-all">
+ <Pencil className="h-3.5 w-3.5 text-primary" />
                   </button>
                   <button onClick={() => setDeleteTarget(activeTab === 'students' ? user.matricule : user.id)}
                     className="h-8 w-8 rounded-lg hover:bg-red-500/15 flex items-center justify-center transition-all">
@@ -600,23 +600,23 @@ const AdminUsersPage = () => {
         {sheetOpen && (
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-white/4 backdrop-blur-sm z-50" onClick={() => setSheetOpen(false)} />
+ className="fixed inset-0 bg-white/4 z-50" onClick={() => setSheetOpen(false)} />
             <motion.div initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
               className="fixed bottom-0 left-0 right-0 z-50 max-w-lg mx-auto">
-              <div className="glass rounded-t-3xl p-6 border border-white/15 border-b-0"
+ <div className="glass rounded-t-3xl p-6 border border-border border-b-0"
                 style={{ boxShadow: '0 -12px 50px rgba(99,102,241,0.15)', maxHeight: '92vh', overflowY: 'auto' }}>
                 <div className="absolute top-0 left-0 right-0 h-0.5 rounded-t-3xl"
                   style={{ background: 'linear-gradient(90deg,#6366f1,#8b5cf6)' }} />
                 <div className="flex justify-center mb-4">
-                  <div className="h-1 w-10 bg-white/20 rounded-full" />
+ <div className="h-1 w-10 bg-muted rounded-full" />
                 </div>
                 <div className="flex items-center justify-between mb-5">
                   <h2 className="text-xl font-black">
                     {editingUser ? t('editUser') : `${t('new')} ${currentTab?.label.slice(0,-1) || ''}`}
                   </h2>
                   {!editingUser && showFormatPanel && (
-                    <span className="flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
+ <span className="flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full bg-primary/10 border border-primary/30 text-primary">
                       <Sparkles className="h-2.5 w-2.5" /> ID auto-generates if blank
                     </span>
                   )}
@@ -625,7 +625,7 @@ const AdminUsersPage = () => {
                   {renderFormFields()}
                   <div className="grid grid-cols-2 gap-3 pt-2">
                     <button type="button" onClick={() => setSheetOpen(false)}
-                      className="py-3.5 rounded-2xl font-bold text-sm border border-white/15 bg-white/5 hover:bg-white/10 transition-all">
+ className="py-3.5 rounded-2xl font-bold text-sm border border-border bg-surface hover:bg-muted transition-all">
                       {t('cancel')}
                     </button>
                     <button type="submit" disabled={formLoading}
@@ -650,12 +650,12 @@ const AdminUsersPage = () => {
               className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50" onClick={() => setDeleteTarget(null)} />
             <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.92 }}
               className="fixed inset-0 z-50 flex items-center justify-center p-4">
-              <div className="glass rounded-3xl p-7 border border-white/15 max-w-sm w-full">
+ <div className="glass rounded-3xl p-7 border border-border max-w-sm w-full">
                 <h2 className="text-xl font-black mb-2">{t('deleteUserTitle')}</h2>
                 <p className="text-sm text-muted-foreground mb-6">{t('deleteUserDesc')}</p>
                 <div className="grid grid-cols-2 gap-3">
                   <button onClick={() => setDeleteTarget(null)}
-                    className="py-3.5 rounded-2xl font-bold text-sm border border-white/15 bg-white/5 hover:bg-white/10 transition-all">
+ className="py-3.5 rounded-2xl font-bold text-sm border border-border bg-surface hover:bg-muted transition-all">
                     {t('cancel')}
                   </button>
                   <button onClick={confirmDelete}

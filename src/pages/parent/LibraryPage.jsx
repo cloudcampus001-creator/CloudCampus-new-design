@@ -42,10 +42,10 @@ const fmtSize = (bytes) => {
 
 /* ── Skeleton for list view ──────────────────────────────── */
 const RowSkeleton = () => (
-  <div className="animate-pulse flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/5">
-    <div className="w-10 h-14 rounded-xl bg-white/10 shrink-0" />
+ <div className="animate-pulse flex items-center gap-4 p-4 rounded-2xl bg-surface border border-border">
+ <div className="w-10 h-14 rounded-xl bg-surface shrink-0" />
     <div className="flex-1 space-y-2">
-      <div className="h-3.5 bg-white/10 rounded-full w-1/2" />
+ <div className="h-3.5 bg-surface rounded-full w-1/2" />
       <div className="h-2.5 bg-white/6 rounded-full w-1/4" />
     </div>
     <div className="w-20 h-8 rounded-xl bg-white/8 shrink-0" />
@@ -92,12 +92,12 @@ const PDFViewer = ({ book, onClose }) => {
       onContextMenu={e => e.preventDefault()}
     >
       {/* ── Top bar ── */}
-      <div className="h-14 flex items-center justify-between px-4 shrink-0 border-b border-white/10"
+ <div className="h-14 flex items-center justify-between px-4 shrink-0 border-b border-border"
         style={{ background: `linear-gradient(135deg, ${c1}20, ${c2}10)` }}>
 
         <div className="flex items-center gap-3 min-w-0">
           <button onClick={onClose}
-            className="h-9 w-9 rounded-xl flex items-center justify-center bg-white/10 hover:bg-white/20 transition-all shrink-0">
+ className="h-9 w-9 rounded-xl flex items-center justify-center bg-surface hover:bg-muted transition-all shrink-0">
             <ChevronLeft className="h-5 w-5" />
           </button>
           <div className="min-w-0">
@@ -110,19 +110,19 @@ const PDFViewer = ({ book, onClose }) => {
 
         {/* Zoom controls */}
         <div className="flex items-center gap-2 shrink-0">
-          <div className="flex items-center gap-1 bg-white/10 rounded-xl p-1">
+ <div className="flex items-center gap-1 bg-surface rounded-xl p-1">
             <button onClick={() => setZoom(z => Math.max(50, z - 10))}
-              className="h-7 w-7 rounded-lg flex items-center justify-center hover:bg-white/15 transition-all">
+ className="h-7 w-7 rounded-lg flex items-center justify-center hover:bg-muted transition-all">
               <ZoomOut className="h-3.5 w-3.5" />
             </button>
             <span className="text-xs font-bold w-10 text-center">{zoom}%</span>
             <button onClick={() => setZoom(z => Math.min(200, z + 10))}
-              className="h-7 w-7 rounded-lg flex items-center justify-center hover:bg-white/15 transition-all">
+ className="h-7 w-7 rounded-lg flex items-center justify-center hover:bg-muted transition-all">
               <ZoomIn className="h-3.5 w-3.5" />
             </button>
           </div>
           <button onClick={onClose}
-            className="h-9 w-9 rounded-xl flex items-center justify-center bg-white/10 hover:bg-red-500/30 hover:text-red-400 transition-all">
+ className="h-9 w-9 rounded-xl flex items-center justify-center bg-surface hover:bg-red-500/30 hover:text-red-400 transition-all">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -250,7 +250,7 @@ const LibraryPage = () => {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                 <Input value={search} onChange={e => setSearch(e.target.value)}
                   placeholder={t('searchBooksAuthors')}
-                  className="pl-9 bg-white/5 border-white/10 focus:border-blue-500/40 rounded-xl h-10" />
+ className="pl-9 bg-surface border-border focus:border-blue-500/40 rounded-xl h-10" />
                 {search && (
                   <button onClick={() => setSearch('')}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
@@ -259,7 +259,7 @@ const LibraryPage = () => {
                 )}
               </div>
               {/* View toggle */}
-              <div className="flex items-center p-1 bg-white/5 border border-white/10 rounded-xl gap-0.5 shrink-0">
+ <div className="flex items-center p-1 bg-surface border border-border rounded-xl gap-0.5 shrink-0">
                 {[['grid', LayoutGrid], ['list', List]].map(([id, Icon]) => (
                   <button key={id} onClick={() => setViewMode(id)}
                     className={cn('p-1.5 rounded-lg transition-all',
@@ -281,7 +281,7 @@ const LibraryPage = () => {
                     'flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold border transition-all duration-200',
                     subject === s
                       ? 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white border-transparent shadow-md shadow-blue-500/25'
-                      : 'bg-white/4 border-white/10 text-muted-foreground hover:text-foreground hover:bg-white/8',
+ : 'bg-white/4 border-border text-muted-foreground hover:text-foreground hover:bg-muted',
                   )}>
                   {s !== 'all' && <Tag className="h-3 w-3" />}
                   {s === 'all' ? t('all') : s}
@@ -422,12 +422,12 @@ const LibraryPage = () => {
                 const [c1, c2] = colorsFor(book.title);
                 return (
                   <motion.div key={book.id} variants={fadeUp}
-                    className="group flex items-center gap-4 p-4 rounded-2xl border border-white/8 hover:border-blue-500/25 bg-white/3 hover:bg-white/5 transition-all duration-200 cursor-pointer"
+ className="group flex items-center gap-4 p-4 rounded-2xl border border-white/8 hover:border-blue-500/25 bg-white/3 hover:bg-muted transition-all duration-200 cursor-pointer"
                     onClick={() => setViewing(book)}>
 
                     {book.cover_image_url ? (
                       <img src={book.cover_image_url} alt={book.title}
-                        className="w-10 h-14 object-cover rounded-xl shrink-0 border border-white/10"
+ className="w-10 h-14 object-cover rounded-xl shrink-0 border border-border"
                         draggable={false} />
                     ) : (
                       <div className="w-10 h-14 rounded-xl flex items-center justify-center shrink-0"

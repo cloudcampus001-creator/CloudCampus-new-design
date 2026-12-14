@@ -22,8 +22,10 @@
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { WifiOff, Wifi } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function OfflineBanner() {
+  const { t } = useLanguage();
   const isOnline = useOnlineStatus();
   const [showReconnected, setShowReconnected] = useState(false);
   const [wasOffline, setWasOffline] = useState(false);
@@ -34,11 +36,11 @@ export default function OfflineBanner() {
     }
     if (isOnline && wasOffline) {
       setShowReconnected(true);
-      const t = setTimeout(() => {
+      const timer = setTimeout(() => {
         setShowReconnected(false);
         setWasOffline(false);
       }, 3000); // hide "reconnected" after 3s
-      return () => clearTimeout(t);
+      return () => clearTimeout(timer);
     }
   }, [isOnline, wasOffline]);
 
@@ -56,12 +58,12 @@ export default function OfflineBanner() {
       {isOnline ? (
         <>
           <Wifi size={15} />
-          <span>Back online</span>
+          <span>{t('offlineBannerBackOnline')}</span>
         </>
       ) : (
         <>
           <WifiOff size={15} />
-          <span>No internet connection — some features may be unavailable</span>
+          <span>{t('offlineBannerOffline')}</span>
         </>
       )}
     </div>

@@ -39,11 +39,11 @@ const Skel = () => (
   <div className="animate-pulse glass rounded-2xl p-5 space-y-3 border border-white/8">
     <div className="flex justify-between">
       <div className="h-5 w-20 bg-white/8 rounded-lg" />
-      <div className="h-4 w-16 bg-white/5 rounded-lg" />
+ <div className="h-4 w-16 bg-surface rounded-lg" />
     </div>
     <div className="h-5 w-40 bg-white/8 rounded-lg" />
-    <div className="h-4 w-28 bg-white/5 rounded-lg" />
-    <div className="h-16 w-full bg-white/5 rounded-xl" />
+ <div className="h-4 w-28 bg-surface rounded-lg" />
+ <div className="h-16 w-full bg-surface rounded-xl" />
     <div className="h-9 w-full bg-white/8 rounded-xl" />
   </div>
 );
@@ -147,12 +147,12 @@ const JustificationsPage = () => {
                 'flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 border',
                 filter === pill.key
                   ? 'bg-orange-500/15 border-orange-500/40 text-orange-300'
-                  : 'bg-white/5 border-white/10 text-muted-foreground hover:border-white/20 hover:text-foreground'
+ : 'bg-surface border-border text-muted-foreground hover:border-border hover:text-foreground'
               )}>
               {t(pill.labelKey)}
               <span className={cn(
                 'text-[11px] font-black px-1.5 py-0.5 rounded-full',
-                filter === pill.key ? 'bg-orange-500/25 text-orange-300' : 'bg-white/10 text-muted-foreground'
+ filter === pill.key ? 'bg-orange-500/25 text-orange-300' : 'bg-surface text-muted-foreground'
               )}>
                 {counts[pill.key]}
               </span>
@@ -214,7 +214,7 @@ const JustificationsPage = () => {
                   {/* Attachment */}
                   {item.file_url && (
                     <button onClick={e => { e.stopPropagation(); window.open(item.file_url, '_blank'); }}
-                      className="flex items-center justify-center gap-2 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-sm font-medium transition-all">
+ className="flex items-center justify-center gap-2 py-2.5 rounded-xl border border-border bg-surface hover:bg-muted text-sm font-medium transition-all">
                       <ExternalLink className="h-4 w-4" />
                       {t('viewAttachment')}
                     </button>
@@ -252,12 +252,12 @@ const JustificationsPage = () => {
               transition={{ type: 'spring', stiffness: 340, damping: 34 }}
               className="fixed bottom-0 left-0 right-0 z-50 max-w-lg mx-auto"
             >
-              <div className="glass rounded-t-3xl p-6 border border-white/15 border-b-0 shadow-2xl"
+ <div className="glass rounded-t-3xl p-6 border border-border border-b-0 shadow-2xl"
                 style={{ boxShadow: '0 -16px 60px rgba(249,115,22,0.12)' }}>
 
                 {/* Drag handle */}
                 <div className="flex justify-center mb-5">
-                  <div className="h-1 w-10 bg-white/20 rounded-full" />
+ <div className="h-1 w-10 bg-muted rounded-full" />
                 </div>
 
                 {/* Top accent */}
@@ -268,7 +268,7 @@ const JustificationsPage = () => {
 
                 <div className="space-y-4 mb-6">
                   {/* Student */}
-                  <div className="flex items-center gap-3 p-4 rounded-2xl bg-white/5 border border-white/8">
+ <div className="flex items-center gap-3 p-4 rounded-2xl bg-surface border border-white/8">
                     <div className="h-12 w-12 rounded-2xl bg-orange-500/15 border border-orange-500/20 flex items-center justify-center font-black text-xl text-orange-400">
                       {(selectedJust.students?.name || 'S').charAt(0).toUpperCase()}
                     </div>
@@ -288,7 +288,7 @@ const JustificationsPage = () => {
                   {/* Attachment */}
                   {selectedJust.file_url && (
                     <button onClick={() => window.open(selectedJust.file_url, '_blank')}
-                      className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-sm font-medium transition-all">
+ className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-border bg-surface hover:bg-muted text-sm font-medium transition-all">
                       <ExternalLink className="h-4 w-4" />
                       {t('viewAttachment')}
                     </button>

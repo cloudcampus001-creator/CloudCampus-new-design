@@ -250,8 +250,8 @@ const ParentReportCardPage = () => {
 
         {!publications.length ? (
           <motion.div variants={fadeUp} initial="hidden" animate="visible"
-            className="glass rounded-3xl border border-white/10 p-12 text-center space-y-4">
-            <div className="h-16 w-16 rounded-3xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto">
+ className="glass rounded-3xl border border-border p-12 text-center space-y-4">
+ <div className="h-16 w-16 rounded-3xl bg-surface border border-border flex items-center justify-center mx-auto">
               <Lock className="h-8 w-8 text-muted-foreground/40" />
             </div>
             <div>
@@ -275,7 +275,7 @@ const ParentReportCardPage = () => {
               const isGen  = generatingId === pub.id;
               return (
                 <motion.div key={pub.id} variants={fadeUp}
-                  className="glass rounded-2xl border border-white/10 hover:border-white/20 transition-all overflow-hidden">
+ className="glass rounded-2xl border border-border hover:border-border transition-all overflow-hidden">
                   <div className="flex items-center gap-4 p-5">
                     <div className="h-12 w-12 rounded-2xl bg-blue-500/15 border border-blue-500/25 flex items-center justify-center shrink-0">
                       <FileText className="h-5 w-5 text-blue-400" />
@@ -288,8 +288,8 @@ const ParentReportCardPage = () => {
                         </span>
                         <span className={cn('px-2 py-0.5 rounded-full text-[10px] font-bold border',
                           pub.period_type === 'sequence'
-                            ? 'bg-purple-500/15 border-purple-500/25 text-purple-300'
-                            : 'bg-indigo-500/15 border-indigo-500/25 text-indigo-300')}>
+ ? 'bg-primary/10 border-primary/30 text-primary'
+ : 'bg-primary/10 border-primary/30 text-primary')}>
                           {pub.period_type === 'sequence' ? 'Séquence' : 'Trimestre'}
                         </span>
                       </div>

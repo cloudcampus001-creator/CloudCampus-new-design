@@ -18,17 +18,17 @@ import { cn } from '@/lib/utils';
 
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.06 } } };
 const fadeUp  = { hidden: { opacity: 0, y: 14 }, visible: { opacity: 1, y: 0, transition: { duration: 0.3 } } };
-const Skel    = () => <div className="animate-pulse h-36 rounded-2xl bg-white/5 border border-white/6" />;
+const Skel = () => <div className="animate-pulse h-36 rounded-2xl bg-surface border border-white/6" />;
 
 /* ── Checkbox pill ─── */
 const SubjectPill = ({ name, checked, onToggle }) => (
   <button type="button" onClick={onToggle}
     className={cn('flex items-center gap-2 px-3 py-2 rounded-xl text-sm border transition-all',
       checked
-        ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-300'
-        : 'bg-white/4 border-white/10 text-muted-foreground hover:bg-white/8')}>
+ ? 'bg-primary/10 border-primary/30 text-primary'
+ : 'bg-white/4 border-border text-muted-foreground hover:bg-muted')}>
     <div className={cn('h-4 w-4 rounded border-2 flex items-center justify-center shrink-0',
-      checked ? 'bg-indigo-500 border-indigo-500' : 'border-muted-foreground/30')}>
+ checked ? 'bg-primary border-primary/30' : 'border-muted-foreground/30')}>
       {checked && <span className="text-white text-[9px] font-black leading-none">✓</span>}
     </div>
     <span className="truncate">{name}</span>
@@ -172,7 +172,7 @@ const AdminClassesPage = () => {
         {/* Search */}
         <div className="relative">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-          <Input placeholder={t('searchClassesPlaceholder')} className="pl-10 h-11 bg-white/5 border-white/10 rounded-xl"
+ <Input placeholder={t('searchClassesPlaceholder')} className="pl-10 h-11 bg-surface border-border rounded-xl"
             value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
         </div>
 
@@ -191,14 +191,14 @@ const AdminClassesPage = () => {
             className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {filtered.map(cls => (
               <motion.div key={cls.id} variants={fadeUp}
-                className="group glass rounded-2xl p-5 border border-white/8 hover:border-indigo-500/30 hover:-translate-y-0.5 transition-all"
+ className="group glass rounded-2xl p-5 border border-white/8 hover:border-primary/30 hover:-translate-y-0.5 transition-all"
                 onMouseEnter={e => e.currentTarget.style.boxShadow = '0 8px 32px rgba(99,102,241,0.12)'}
                 onMouseLeave={e => e.currentTarget.style.boxShadow = ''}>
                 <div className="flex items-start justify-between mb-3">
                   <div>
                     <h3 className="font-black text-lg">{cls.name}</h3>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/12 border border-indigo-500/20 text-indigo-400 font-semibold">
+ <span className="text-[11px] px-2 py-0.5 rounded-full bg-primary/10 border border-primary/30 text-primary font-semibold">
                         {cls.sector || t('generalSector')}
                       </span>
                       <span className="text-[11px] text-muted-foreground">ID: {cls.id}</span>
@@ -206,18 +206,18 @@ const AdminClassesPage = () => {
                   </div>
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     <button onClick={() => openSheet(cls)}
-                      className="h-8 w-8 rounded-lg bg-white/5 hover:bg-indigo-500/15 flex items-center justify-center transition-all">
-                      <Pencil className="h-3.5 w-3.5 text-indigo-400" />
+ className="h-8 w-8 rounded-lg bg-surface hover:bg-primary/10 flex items-center justify-center transition-all">
+ <Pencil className="h-3.5 w-3.5 text-primary" />
                     </button>
                     <button onClick={() => setDeleteTarget(cls.id)}
-                      className="h-8 w-8 rounded-lg bg-white/5 hover:bg-red-500/15 flex items-center justify-center transition-all">
+ className="h-8 w-8 rounded-lg bg-surface hover:bg-red-500/15 flex items-center justify-center transition-all">
                       <Trash2 className="h-3.5 w-3.5 text-red-400" />
                     </button>
                   </div>
                 </div>
                 <div className="space-y-1.5 text-sm text-muted-foreground">
                   <div className="flex items-center gap-2">
-                    <UserCheck className="h-3.5 w-3.5 text-pink-400 shrink-0" />
+ <UserCheck className="h-3.5 w-3.5 text-primary shrink-0" />
                     <span className="truncate">{t('vpPrefix')} {cls.vice_principals?.name || t('unassigned')}</span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -236,18 +236,18 @@ const AdminClassesPage = () => {
         {sheetOpen && (
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-white/4 backdrop-blur-sm z-50"
+ className="fixed inset-0 bg-white/4 z-50"
               onClick={() => setSheetOpen(false)} />
             <motion.div
               initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
               className="fixed bottom-0 left-0 right-0 z-50 max-w-xl mx-auto">
-              <div className="glass rounded-t-3xl p-6 border border-white/15 border-b-0"
+ <div className="glass rounded-t-3xl p-6 border border-border border-b-0"
                 style={{ boxShadow: '0 -12px 50px rgba(99,102,241,0.15)', maxHeight: '90vh', overflowY: 'auto' }}>
                 <div className="absolute top-0 left-0 right-0 h-0.5 rounded-t-3xl"
                   style={{ background: 'linear-gradient(90deg,#6366f1,#8b5cf6)' }} />
                 <div className="flex justify-center mb-4">
-                  <div className="h-1 w-10 bg-white/20 rounded-full" />
+ <div className="h-1 w-10 bg-muted rounded-full" />
                 </div>
                 <h2 className="text-xl font-black mb-5">{editingClass ? t('editClass') : t('createNewClass')}</h2>
 
@@ -260,7 +260,7 @@ const AdminClassesPage = () => {
                         {t('classIdLabel')} <span className="text-red-400">*</span>
                       </Label>
                       <Input type="number" placeholder="e.g. 101 (must be unique)"
-                        className="h-11 bg-white/5 border-white/10 rounded-xl focus:border-indigo-500/50"
+ className="h-11 bg-surface border-border rounded-xl focus:border-primary/30"
                         value={formData.id || ''} onChange={e => setFormData({ ...formData, id: e.target.value })} required />
                       <p className="text-[11px] text-muted-foreground">{t('classIdHint')}</p>
                     </div>
@@ -269,14 +269,14 @@ const AdminClassesPage = () => {
                   <div className="space-y-1.5">
                     <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t('classNameLabel')}</Label>
                     <Input placeholder="e.g. Form 5 Science A"
-                      className="h-11 bg-white/5 border-white/10 rounded-xl focus:border-indigo-500/50"
+ className="h-11 bg-surface border-border rounded-xl focus:border-primary/30"
                       value={formData.name || ''} onChange={e => setFormData({ ...formData, name: e.target.value })} required />
                   </div>
 
                   <div className="space-y-1.5">
                     <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t('sectorStream')}</Label>
                     <Input placeholder="e.g. Science, Arts"
-                      className="h-11 bg-white/5 border-white/10 rounded-xl focus:border-indigo-500/50"
+ className="h-11 bg-surface border-border rounded-xl focus:border-primary/30"
                       value={formData.sector || ''} onChange={e => setFormData({ ...formData, sector: e.target.value })} />
                   </div>
 
@@ -284,7 +284,7 @@ const AdminClassesPage = () => {
                     <div className="space-y-1.5">
                       <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t('vicePrincipalLabel')}</Label>
                       <Select value={formData.vp_id || ''} onValueChange={v => setFormData({ ...formData, vp_id: v })}>
-                        <SelectTrigger className="h-11 bg-white/5 border-white/10 rounded-xl">
+ <SelectTrigger className="h-11 bg-surface border-border rounded-xl">
                           <SelectValue placeholder={t('selectVP')} />
                         </SelectTrigger>
                         <SelectContent>
@@ -296,7 +296,7 @@ const AdminClassesPage = () => {
                     <div className="space-y-1.5">
                       <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t('disciplineMasterLabel')}</Label>
                       <Select value={formData.dm_id || ''} onValueChange={v => setFormData({ ...formData, dm_id: v })}>
-                        <SelectTrigger className="h-11 bg-white/5 border-white/10 rounded-xl">
+ <SelectTrigger className="h-11 bg-surface border-border rounded-xl">
                           <SelectValue placeholder={t('selectDM')} />
                         </SelectTrigger>
                         <SelectContent>
@@ -311,12 +311,12 @@ const AdminClassesPage = () => {
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
-                        <BookOpen className="h-3.5 w-3.5 text-indigo-400" /> {t('subjectsLabel')}
+ <BookOpen className="h-3.5 w-3.5 text-primary" /> {t('subjectsLabel')}
                       </Label>
                       <span className="text-xs text-muted-foreground">{selectedSubjects.size} {t('selectedCountLabel')}</span>
                     </div>
                     {schoolSubjects.length === 0 ? (
-                      <p className="text-xs text-muted-foreground p-3 rounded-xl bg-white/5 border border-white/10">
+ <p className="text-xs text-muted-foreground p-3 rounded-xl bg-surface border border-border">
                         {t('noSubjectsInCatalogue')}
                       </p>
                     ) : (
@@ -336,7 +336,7 @@ const AdminClassesPage = () => {
 
                   <div className="grid grid-cols-2 gap-3 pt-2">
                     <button type="button" onClick={() => setSheetOpen(false)}
-                      className="py-3.5 rounded-2xl font-bold text-sm border border-white/15 bg-white/5 hover:bg-white/10 transition-all">
+ className="py-3.5 rounded-2xl font-bold text-sm border border-border bg-surface hover:bg-muted transition-all">
                       {t('cancel')}
                     </button>
                     <button type="submit" disabled={formLoading}
@@ -363,13 +363,13 @@ const AdminClassesPage = () => {
               onClick={() => setDeleteTarget(null)} />
             <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.92 }}
               className="fixed inset-0 z-50 flex items-center justify-center p-4">
-              <div className="glass rounded-3xl p-7 border border-white/15 max-w-sm w-full"
+ <div className="glass rounded-3xl p-7 border border-border max-w-sm w-full"
                 style={{ boxShadow: '0 16px 60px rgba(239,68,68,0.15)' }}>
                 <h2 className="text-xl font-black mb-2">{t('deleteClassTitle')}</h2>
                 <p className="text-sm text-muted-foreground mb-6">{t('deleteClassDesc')}</p>
                 <div className="grid grid-cols-2 gap-3">
                   <button onClick={() => setDeleteTarget(null)}
-                    className="py-3.5 rounded-2xl font-bold text-sm border border-white/15 bg-white/5 hover:bg-white/10 transition-all">
+ className="py-3.5 rounded-2xl font-bold text-sm border border-border bg-surface hover:bg-muted transition-all">
                     {t('cancel')}
                   </button>
                   <button onClick={confirmDelete}

@@ -193,11 +193,11 @@ const DisciplineNotificationsPage = () => {
                     'flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold border transition-all duration-200',
                     filter === f.id
                       ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white border-transparent shadow-md shadow-orange-500/25'
-                      : 'bg-white/4 border-white/10 text-muted-foreground hover:text-foreground hover:bg-white/8',
+ : 'bg-white/4 border-border text-muted-foreground hover:text-foreground hover:bg-muted',
                   )}>
                   {f.label}
                   <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded-full',
-                    filter === f.id ? 'bg-white/25' : 'bg-white/10'
+ filter === f.id ? 'bg-white/25' : 'bg-surface'
                   )}>{f.count}</span>
                 </button>
               ))}
@@ -215,7 +215,7 @@ const DisciplineNotificationsPage = () => {
           {!loading && visible.length === 0 && (
             <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
               className="glass rounded-2xl p-16 flex flex-col items-center text-center gap-4">
-              <div className="p-5 rounded-3xl bg-white/5">
+ <div className="p-5 rounded-3xl bg-surface">
                 <Bell className="h-10 w-10 text-muted-foreground opacity-30" />
               </div>
               <div>
@@ -252,7 +252,7 @@ const DisciplineNotificationsPage = () => {
                           st.dot, st.ring,
                         )} />
 
-                        <div className="glass rounded-2xl p-4 border border-white/8 hover:border-orange-500/25 hover:bg-white/4 transition-all duration-200 active:scale-[0.99]">
+ <div className="glass rounded-2xl p-4 border border-white/8 hover:border-orange-500/25 hover:bg-muted transition-all duration-200 active:scale-[0.99]">
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex items-start gap-3 flex-1 min-w-0">
 

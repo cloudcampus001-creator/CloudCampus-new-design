@@ -124,7 +124,7 @@ const AttributeSubjectsPage = ({ selectedClass }) => {
     return (
       <PageTransition>
         <div className="flex flex-col items-center justify-center h-[50vh] text-center gap-4">
-          <div className="p-5 rounded-3xl bg-white/5"><BookMarked className="h-10 w-10 text-muted-foreground opacity-30" /></div>
+ <div className="p-5 rounded-3xl bg-surface"><BookMarked className="h-10 w-10 text-muted-foreground opacity-30" /></div>
           <p className="text-sm text-muted-foreground">{t('noClassSelected')}</p>
         </div>
       </PageTransition>
@@ -142,11 +142,11 @@ const AttributeSubjectsPage = ({ selectedClass }) => {
 
           {/* Header */}
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-4">
-            <div className="p-3 rounded-2xl bg-gradient-to-br from-purple-500/20 to-pink-500/15">
-              <BookMarked className="h-7 w-7 text-purple-400" />
+ <div className="p-3 rounded-2xl bg-gradient-to-br ">
+ <BookMarked className="h-7 w-7 text-primary" />
             </div>
             <div>
-              <h1 className="text-3xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">
+ <h1 className="text-3xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r ">
                 {t('attributeSubjectsTitle')}
               </h1>
               <p className="text-sm text-muted-foreground mt-0.5">{t('attributeSubjectsDesc')}</p>
@@ -154,10 +154,10 @@ const AttributeSubjectsPage = ({ selectedClass }) => {
           </motion.div>
 
           {loading ? (
-            <div className="flex justify-center py-20"><Loader2 className="h-9 w-9 animate-spin text-purple-400" /></div>
+ <div className="flex justify-center py-20"><Loader2 className="h-9 w-9 animate-spin text-primary" /></div>
           ) : subjects.length === 0 ? (
             <div className="glass rounded-2xl p-14 flex flex-col items-center text-center gap-4">
-              <div className="p-5 rounded-3xl bg-white/5"><BookMarked className="h-9 w-9 text-muted-foreground opacity-30" /></div>
+ <div className="p-5 rounded-3xl bg-surface"><BookMarked className="h-9 w-9 text-muted-foreground opacity-30" /></div>
               <p className="text-sm text-muted-foreground">{t('noSubjectsFound')}</p>
             </div>
           ) : (
@@ -172,13 +172,13 @@ const AttributeSubjectsPage = ({ selectedClass }) => {
 
                 return (
                   <motion.div key={subject} variants={fadeUp}>
-                    <div className="glass rounded-2xl overflow-hidden border border-white/8 hover:border-purple-500/20 transition-colors duration-200">
+ <div className="glass rounded-2xl overflow-hidden border border-white/8 hover:border-primary/30 transition-colors duration-200">
 
                       {/* Subject row */}
                       <div className="flex items-center justify-between px-5 py-4 gap-4">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-purple-500/25 to-pink-500/15 flex items-center justify-center shrink-0">
-                            <span className="text-purple-300 font-black text-lg">{subject.charAt(0).toUpperCase()}</span>
+ <div className="h-11 w-11 rounded-2xl bg-gradient-to-br flex items-center justify-center shrink-0">
+ <span className="text-primary font-black text-lg">{subject.charAt(0).toUpperCase()}</span>
                           </div>
                           <div className="min-w-0">
                             <p className="font-bold truncate">{subject}</p>
@@ -216,14 +216,14 @@ const AttributeSubjectsPage = ({ selectedClass }) => {
                           {/* Expand student picker (additional only) */}
                           {!is_obligatory && (
                             <button onClick={() => toggleExpand(subject)}
-                              className="p-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all active:scale-95">
+ className="p-2 rounded-xl bg-surface border border-border hover:bg-muted transition-all active:scale-95">
                               {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                             </button>
                           )}
 
                           {/* Save */}
                           <button onClick={() => saveSubject(subjectObj)} disabled={isSaving}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-500/20 to-pink-500/15 border border-purple-500/30 text-purple-300 text-xs font-semibold hover:from-purple-500/30 hover:to-pink-500/25 transition-all active:scale-95 disabled:opacity-50">
+ className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r border border-primary/30 text-primary text-xs font-semibold transition-all active:scale-95 disabled:opacity-50">
                             {isSaving
                               ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
                               : <><Save className="h-3.5 w-3.5" /> {t('saveSubject')}</>}
@@ -247,17 +247,17 @@ const AttributeSubjectsPage = ({ selectedClass }) => {
                                   <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none" />
                                   <Input
                                     placeholder={t('searchStudents')}
-                                    className="pl-9 h-9 bg-white/5 border-white/10 focus:border-purple-500/50 rounded-xl text-sm"
+ className="pl-9 h-9 bg-surface border-border focus:border-primary/30 rounded-xl text-sm"
                                     value={search[subject] || ''}
                                     onChange={e => setSearch(p => ({ ...p, [subject]: e.target.value }))}
                                   />
                                 </div>
                                 <button onClick={() => toggleAll(subject, true)}
-                                  className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-xs font-semibold transition-all active:scale-95">
+ className="px-3 py-2 rounded-xl bg-surface border border-border hover:bg-muted text-xs font-semibold transition-all active:scale-95">
                                   {t('selectAll')}
                                 </button>
                                 <button onClick={() => toggleAll(subject, false)}
-                                  className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-xs font-semibold transition-all active:scale-95">
+ className="px-3 py-2 rounded-xl bg-surface border border-border hover:bg-muted text-xs font-semibold transition-all active:scale-95">
                                   {t('selectNone')}
                                 </button>
                               </div>
@@ -273,12 +273,12 @@ const AttributeSubjectsPage = ({ selectedClass }) => {
                                       className={cn(
                                         'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border transition-all text-left active:scale-[0.99]',
                                         checked
-                                          ? 'bg-purple-500/15 border-purple-500/30'
-                                          : 'border-transparent hover:bg-white/5 hover:border-white/10'
+ ? 'bg-primary/10 border-primary/30'
+ : 'border-transparent hover:bg-muted hover:border-border'
                                       )}>
                                       <div className={cn(
                                         'h-5 w-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all',
-                                        checked ? 'bg-gradient-to-br from-purple-500 to-pink-500 border-transparent shadow-md shadow-purple-500/30' : 'border-muted-foreground/30'
+ checked ? 'bg-gradient-to-br border-transparent shadow-md ' : 'border-muted-foreground/30'
                                       )}>
                                         {checked && <CheckCircle2 className="h-3 w-3 text-white" />}
                                       </div>
@@ -292,7 +292,7 @@ const AttributeSubjectsPage = ({ selectedClass }) => {
                               </div>
 
                               <p className="text-[11px] text-muted-foreground text-right">
-                                <span className="font-bold text-purple-400">{enrolSet.size}</span> / {allStudents.length} {t('selectedCount')}
+ <span className="font-bold text-primary">{enrolSet.size}</span> / {allStudents.length} {t('selectedCount')}
                               </p>
                             </div>
                           </motion.div>

@@ -50,7 +50,7 @@ const DisciplineYearClosedPage = ({ closedYear }) => {
     <div className="p-4 md:p-6 space-y-6 max-w-3xl mx-auto">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-        className="glass rounded-3xl p-6 border border-white/10 flex items-center gap-4 relative overflow-hidden">
+ className="glass rounded-3xl p-6 border border-border flex items-center gap-4 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-red-500/5 pointer-events-none" />
         <div className="h-14 w-14 rounded-3xl bg-orange-500/15 border border-orange-500/25 flex items-center justify-center shrink-0 relative">
           <Archive className="h-7 w-7 text-orange-400" />
@@ -62,7 +62,7 @@ const DisciplineYearClosedPage = ({ closedYear }) => {
       </motion.div>
 
       {loading ? (
-        <div className="grid grid-cols-2 gap-3">{[1,2,3,4].map(i => <div key={i} className="animate-pulse h-24 rounded-2xl bg-white/5" />)}</div>
+ <div className="grid grid-cols-2 gap-3">{[1,2,3,4].map(i => <div key={i} className="animate-pulse h-24 rounded-2xl bg-surface" />)}</div>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3">
@@ -76,7 +76,7 @@ const DisciplineYearClosedPage = ({ closedYear }) => {
                 amber:  'border-amber-500/20 bg-amber-500/8 text-amber-400',
                 red:    'border-red-500/20 bg-red-500/8 text-red-400',
                 orange: 'border-orange-500/20 bg-orange-500/8 text-orange-400',
-                violet: 'border-violet-500/20 bg-violet-500/8 text-violet-400',
+ violet: 'border-primary/30 bg-primary/10 text-primary',
               }[s.color];
               return (
                 <div key={s.label} className={cn('glass rounded-2xl p-5 border', c)}>
@@ -97,7 +97,7 @@ const DisciplineYearClosedPage = ({ closedYear }) => {
                 {topStudents.map(([mat, hrs], i) => (
                   <div key={mat} className="flex items-center gap-4 px-4 py-3">
                     <div className={cn('h-7 w-7 rounded-full flex items-center justify-center text-[11px] font-black shrink-0',
-                      i === 0 ? 'bg-red-500/20 text-red-400' : 'bg-white/5 text-muted-foreground')}>
+ i === 0 ? 'bg-red-500/20 text-red-400' : 'bg-surface text-muted-foreground')}>
                       {i + 1}
                     </div>
                     <p className="flex-1 text-sm font-semibold text-muted-foreground truncate">{mat}</p>

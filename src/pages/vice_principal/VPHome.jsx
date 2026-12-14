@@ -82,7 +82,7 @@ const VPHome = ({ selectedClass, unreadCount = 0 }) => {
             className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h1 className="text-3xl font-black tracking-tight">
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">
+ <span className="bg-clip-text text-transparent bg-gradient-to-r ">
                   {greeting}!
                 </span>
               </h1>
@@ -90,8 +90,8 @@ const VPHome = ({ selectedClass, unreadCount = 0 }) => {
                 <span className="font-bold text-foreground">{userName}</span> · {t('role_vp')}
               </p>
             </div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground bg-white/5 border border-white/10 px-4 py-2 rounded-full">
-              <Calendar className="h-4 w-4 text-purple-400" />
+ <div className="flex items-center gap-2 text-sm text-muted-foreground bg-surface border border-border px-4 py-2 rounded-full">
+ <Calendar className="h-4 w-4 text-primary" />
               {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
             </div>
           </motion.div>
@@ -101,31 +101,31 @@ const VPHome = ({ selectedClass, unreadCount = 0 }) => {
             <button
               onClick={() => navigate('/dashboard/vice-principal/notifications')}
               className="w-full group relative overflow-hidden rounded-2xl transition-all duration-300 active:scale-[0.99]">
-              <div className="absolute inset-0 bg-gradient-to-r from-purple-600/20 to-pink-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl" />
+ <div className="absolute inset-0 bg-gradient-to-r opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl" />
               <div className={cn(
                 'relative glass rounded-2xl flex items-center gap-5 p-5 border transition-all duration-300',
                 unreadCount > 0
-                  ? 'border-purple-500/40 bg-purple-500/5 group-hover:border-purple-500/60'
-                  : 'border-white/10 group-hover:border-purple-500/30'
+ ? 'border-primary/30 bg-primary/10 group-hover:border-primary/30'
+ : 'border-border group-hover:border-primary/30'
               )}>
                 <div className="relative shrink-0">
                   <div className={cn(
                     'p-4 rounded-2xl transition-transform duration-300 group-hover:scale-110',
                     unreadCount > 0
-                      ? 'bg-gradient-to-br from-purple-500 to-pink-500 shadow-lg shadow-purple-500/30'
+ ? 'bg-gradient-to-br shadow-lg '
                       : 'bg-white/8'
                   )}>
                     <Bell className={cn('h-7 w-7', unreadCount > 0 ? 'text-white' : 'text-muted-foreground')} />
                   </div>
                   {unreadCount > 0 && (
-                    <span className="absolute inset-0 rounded-2xl border-2 border-purple-400 animate-ping opacity-30" />
+ <span className="absolute inset-0 rounded-2xl border-2 border-primary/30 animate-ping opacity-30" />
                   )}
                 </div>
                 <div className="flex-1 text-left min-w-0">
                   <div className="flex items-center gap-3 flex-wrap">
                     <p className="font-bold text-lg">{t('notifications')}</p>
                     {unreadCount > 0 && (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs font-bold shadow-md shadow-purple-500/30">
+ <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r text-white text-xs font-bold shadow-md ">
                         <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                         {unreadCount} {t('unreadNotifications')}
                       </span>
@@ -138,7 +138,7 @@ const VPHome = ({ selectedClass, unreadCount = 0 }) => {
                   </div>
                   <p className="text-sm text-muted-foreground mt-0.5">{t('vpNotifsDesc')}</p>
                 </div>
-                <ChevronRight className="h-5 w-5 text-muted-foreground/50 group-hover:text-purple-400 group-hover:translate-x-1 transition-all shrink-0" />
+ <ChevronRight className="h-5 w-5 text-muted-foreground/50 group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
               </div>
             </button>
           </motion.div>
@@ -148,16 +148,16 @@ const VPHome = ({ selectedClass, unreadCount = 0 }) => {
             <button
               onClick={() => navigate('/dashboard/vice-principal/notify')}
               className="w-full group relative overflow-hidden rounded-2xl transition-all duration-300 active:scale-[0.99]">
-              <div className="absolute inset-0 bg-gradient-to-r from-pink-600/15 to-purple-500/15 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl" />
-              <div className="relative glass rounded-2xl flex items-center gap-5 p-5 border border-white/10 group-hover:border-pink-500/35 transition-all duration-300">
-                <div className="p-4 rounded-2xl bg-white/8 group-hover:bg-pink-500/15 transition-colors group-hover:scale-110 duration-300 shrink-0">
-                  <Send className="h-7 w-7 text-muted-foreground group-hover:text-pink-400 transition-colors" />
+ <div className="absolute inset-0 bg-gradient-to-r opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl" />
+ <div className="relative glass rounded-2xl flex items-center gap-5 p-5 border border-border group-hover:border-primary/30 transition-all duration-300">
+ <div className="p-4 rounded-2xl bg-white/8 group-hover:bg-primary/10 transition-colors group-hover:scale-110 duration-300 shrink-0">
+ <Send className="h-7 w-7 text-muted-foreground group-hover:text-primary transition-colors" />
                 </div>
                 <div className="flex-1 text-left min-w-0">
                   <p className="font-bold text-lg">{t('vpSendNotif')}</p>
                   <p className="text-sm text-muted-foreground mt-0.5">{t('vpSendNotifDesc')}</p>
                 </div>
-                <ChevronRight className="h-5 w-5 text-muted-foreground/50 group-hover:text-pink-400 group-hover:translate-x-1 transition-all shrink-0" />
+ <ChevronRight className="h-5 w-5 text-muted-foreground/50 group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
               </div>
             </button>
           </motion.div>
@@ -173,11 +173,11 @@ const VPHome = ({ selectedClass, unreadCount = 0 }) => {
               <StatCard icon={Users} label={t('selectedClass')}
                 value={classInfo ? classInfo.name : '—'}
                 sub={`${studentCount} ${t('students').toLowerCase()}`}
-                borderColor="border-l-purple-500" iconBg="bg-purple-500/15" iconColor="text-purple-400" />
+ borderColor="border-l-purple-500" iconBg="bg-primary/10" iconColor="text-primary" />
               <StatCard icon={BookOpen} label={t('pendingELogs')}
                 value={pendingLogs}
                 sub={pendingLogs === 0 ? t('allReviewed') : t('awaitingReview')}
-                borderColor="border-l-pink-500" iconBg="bg-pink-500/15" iconColor="text-pink-400" />
+ borderColor="border-l-pink-500" iconBg="bg-primary/10" iconColor="text-primary" />
             </motion.div>
           )}
 
@@ -191,7 +191,7 @@ const VPHome = ({ selectedClass, unreadCount = 0 }) => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {QUICK.map((item) => (
                   <button key={item.path} onClick={() => navigate(item.path)}
-                    className="flex items-center gap-3 p-4 rounded-2xl bg-white/3 border border-white/6 hover:bg-white/7 hover:border-white/12 transition-all active:scale-[0.98] text-left group">
+ className="flex items-center gap-3 p-4 rounded-2xl bg-white/3 border border-white/6 hover:bg-muted hover:border-white/12 transition-all active:scale-[0.98] text-left group">
                     <div className={`p-2.5 rounded-xl bg-${item.color}-500/15 group-hover:bg-${item.color}-500/25 transition-colors shrink-0`}>
                       <item.icon className={`h-4 w-4 text-${item.color}-400`} />
                     </div>

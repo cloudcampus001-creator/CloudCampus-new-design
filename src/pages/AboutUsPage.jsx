@@ -32,8 +32,8 @@ const AboutUsPage = () => {
       <div className="min-h-screen min-h-dvh bg-background flex flex-col relative overflow-hidden">
         {/* Background Blobs */}
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
-           <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-indigo-500/10 blur-[100px]" />
-           <div className="absolute top-[40%] -right-[10%] w-[50%] h-[50%] rounded-full bg-purple-500/10 blur-[100px]" />
+ <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-primary/10 blur-[100px]" />
+ <div className="absolute top-[40%] -right-[10%] w-[50%] h-[50%] rounded-full bg-primary/10 blur-[100px]" />
         </div>
 
         <div className="p-6">
@@ -52,7 +52,7 @@ const AboutUsPage = () => {
           >
             {/* Hero Section */}
             <motion.div variants={itemVariants} className="text-center space-y-4">
-              <div className="inline-flex items-center justify-center p-4 bg-info-soft rounded-2xl mb-4 backdrop-blur-sm border border-info-border">
+ <div className="inline-flex items-center justify-center p-4 bg-info-soft rounded-2xl mb-4 border border-info-border">
                 <Cloud className="w-16 h-16 text-info" />
               </div>
               <h1 className="text-4xl md:text-5xl font-bold text-primary">
@@ -67,20 +67,20 @@ const AboutUsPage = () => {
             <motion.div variants={itemVariants}>
               <h2 className="text-2xl font-bold text-center mb-8">{t('platformFeatures')}</h2>
               <div className="grid md:grid-cols-3 gap-6">
-                <div className="p-6 rounded-2xl bg-card/50 border border-white/5 backdrop-blur-md hover:border-indigo-500/30 transition-colors">
+ <div className="p-6 rounded-2xl bg-card border border-border hover:border-primary/30 transition-colors">
                   <Zap className="w-8 h-8 text-yellow-500 mb-4" />
                   <h3 className="text-lg font-semibold mb-2">{t('feature1')}</h3>
-                  <p className="text-sm text-muted-foreground">Instant messaging and notifications keep everyone in the loop.</p>
+                  <p className="text-sm text-muted-foreground">{t('aboutFeature1Desc')}</p>
                 </div>
-                <div className="p-6 rounded-2xl bg-card/50 border border-white/5 backdrop-blur-md hover:border-purple-500/30 transition-colors">
-                  <Users className="w-8 h-8 text-purple-500 mb-4" />
+ <div className="p-6 rounded-2xl bg-card border border-border hover:border-primary/30 transition-colors">
+ <Users className="w-8 h-8 text-primary mb-4" />
                   <h3 className="text-lg font-semibold mb-2">{t('feature2')}</h3>
-                  <p className="text-sm text-muted-foreground">Transparent and accessible academic records for students and parents.</p>
+                  <p className="text-sm text-muted-foreground">{t('aboutFeature2Desc')}</p>
                 </div>
-                <div className="p-6 rounded-2xl bg-card/50 border border-white/5 backdrop-blur-md hover:border-green-500/30 transition-colors">
+ <div className="p-6 rounded-2xl bg-card border border-border hover:border-green-500/30 transition-colors">
                   <Shield className="w-8 h-8 text-green-500 mb-4" />
                   <h3 className="text-lg font-semibold mb-2">{t('feature3')}</h3>
-                  <p className="text-sm text-muted-foreground">Enterprise-grade security for sensitive educational data.</p>
+                  <p className="text-sm text-muted-foreground">{t('aboutFeature3Desc')}</p>
                 </div>
               </div>
             </motion.div>
@@ -89,7 +89,7 @@ const AboutUsPage = () => {
             <motion.div variants={itemVariants} className="text-center">
               <div className="p-8 rounded-3xl bg-primary text-primary-foreground shadow-2xl">
                 <h2 className="text-2xl font-bold mb-4">{t('getInTouch')}</h2>
-                <p className="mb-6 opacity-90">Ready to transform your school experience? Contact our team today.</p>
+                <p className="mb-6 opacity-90">{t('aboutCtaDesc')}</p>
                 <Button 
                   variant="secondary" 
                   size="lg" 

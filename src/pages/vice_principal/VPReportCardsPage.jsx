@@ -49,17 +49,17 @@ const GlassModal = ({ open, onClose, title, icon: Icon, children }) => (
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.92, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          className="glass rounded-3xl p-6 w-full max-w-lg border border-white/15 shadow-2xl shadow-black/50 space-y-5"
+ className="glass rounded-3xl p-6 w-full max-w-lg border border-border shadow-2xl shadow-black/50 space-y-5"
           style={{ background: 'rgba(10,10,20,0.90)', backdropFilter: 'blur(24px)' }}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center">
-                <Icon className="h-5 w-5 text-indigo-400" />
+ <div className="h-10 w-10 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center">
+ <Icon className="h-5 w-5 text-primary" />
               </div>
               <p className="font-black text-base">{title}</p>
             </div>
             <button onClick={onClose}
-              className="h-8 w-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center transition-all">
+ className="h-8 w-8 rounded-xl bg-surface hover:bg-muted border border-border flex items-center justify-center transition-all">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -80,7 +80,7 @@ const HtmlViewerModal = ({ open, onClose, html, title, subtitle, onDownload }) =
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           className="fixed inset-0 z-50 flex flex-col bg-black/80 backdrop-blur-md">
           {/* toolbar */}
-          <div className="flex items-center justify-between px-5 py-3 border-b border-white/10"
+ <div className="flex items-center justify-between px-5 py-3 border-b border-border"
             style={{ background: 'rgba(10,10,20,0.95)' }}>
             <div className="min-w-0">
               <p className="font-bold text-sm truncate">{title}</p>
@@ -89,12 +89,12 @@ const HtmlViewerModal = ({ open, onClose, html, title, subtitle, onDownload }) =
             <div className="flex items-center gap-2 shrink-0 ml-4">
               <button
                 onClick={onDownload}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 hover:bg-indigo-500/30 text-xs font-semibold transition-all">
+ className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 border border-primary/30 text-primary hover:bg-primary/10 text-xs font-semibold transition-all">
                 <Printer className="h-3.5 w-3.5" /> Imprimer / PDF
               </button>
               <button
                 onClick={onClose}
-                className="h-8 w-8 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 flex items-center justify-center transition-all">
+ className="h-8 w-8 rounded-xl bg-surface border border-border hover:bg-muted flex items-center justify-center transition-all">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -160,7 +160,7 @@ const CommentModal = ({ open, onClose, student, yearId, termId, schoolId, onSave
   return (
     <GlassModal open={open} onClose={onClose} title="Commentaires" icon={MessageSquare}>
       {!loaded
-        ? <div className="flex justify-center py-6"><Loader2 className="h-6 w-6 animate-spin text-indigo-400" /></div>
+ ? <div className="flex justify-center py-6"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
         : (
           <div className="space-y-4">
             <p className="text-xs text-muted-foreground font-semibold">{student?.name}</p>
@@ -174,7 +174,7 @@ const CommentModal = ({ open, onClose, student, yearId, termId, schoolId, onSave
                   value={val}
                   onChange={e => set(e.target.value)}
                   rows={3}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-foreground resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-indigo-500/50 transition-colors"
+ className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-foreground resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-primary/30 transition-colors"
                 />
               </div>
             ))}
@@ -189,8 +189,8 @@ const CommentModal = ({ open, onClose, student, yearId, termId, schoolId, onSave
                     className={cn(
                       'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all',
                       conduct === opt
-                        ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-300'
-                        : 'bg-white/5 border-white/10 text-muted-foreground hover:bg-white/10'
+ ? 'bg-primary/10 border-primary/30 text-primary'
+ : 'bg-surface border-border text-muted-foreground hover:bg-muted'
                     )}>
                     {opt}
                   </button>
@@ -200,13 +200,13 @@ const CommentModal = ({ open, onClose, student, yearId, termId, schoolId, onSave
             <div className="flex gap-3 pt-2">
               <button
                 onClick={onClose}
-                className="flex-1 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm font-semibold hover:bg-white/10 transition-all">
+ className="flex-1 py-2.5 rounded-xl border border-border bg-surface text-sm font-semibold hover:bg-muted transition-all">
                 Annuler
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex-1 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-bold flex items-center justify-center gap-2 transition-all">
+ className="flex-1 py-2.5 rounded-xl bg-primary hover:bg-primary text-white text-sm font-bold flex items-center justify-center gap-2 transition-all">
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                 Sauvegarder
               </button>
@@ -550,8 +550,8 @@ const VPReportCardsPage = () => {
 
         {/* Header */}
         <motion.div variants={fadeUp} initial="hidden" animate="visible" className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center">
-            <BookMarked className="h-5 w-5 text-indigo-400" />
+ <div className="h-10 w-10 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center">
+ <BookMarked className="h-5 w-5 text-primary" />
           </div>
           <div>
             <h1 className="font-black text-2xl">Bulletins de Notes</h1>
@@ -561,7 +561,7 @@ const VPReportCardsPage = () => {
 
         {/* Selectors */}
         <motion.div variants={fadeUp} initial="hidden" animate="visible"
-          className="glass rounded-2xl p-5 border border-white/10 space-y-4">
+ className="glass rounded-2xl p-5 border border-border space-y-4">
 
           {/* Class */}
           <div className="space-y-1.5">
@@ -573,8 +573,8 @@ const VPReportCardsPage = () => {
                   className={cn(
                     'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all',
                     selectedClass?.id === c.id
-                      ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-300'
-                      : 'bg-white/5 border-white/10 text-muted-foreground hover:bg-white/10'
+ ? 'bg-primary/10 border-primary/30 text-primary'
+ : 'bg-surface border-border text-muted-foreground hover:bg-muted'
                   )}>
                   {c.name}
                 </button>
@@ -595,8 +595,8 @@ const VPReportCardsPage = () => {
                   className={cn(
                     'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border transition-all',
                     periodType === opt.id
-                      ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-300'
-                      : 'bg-white/5 border-white/10 text-muted-foreground hover:bg-white/10'
+ ? 'bg-primary/10 border-primary/30 text-primary'
+ : 'bg-surface border-border text-muted-foreground hover:bg-muted'
                   )}>
                   <opt.icon className="h-4 w-4" /> {opt.label}
                 </button>
@@ -618,8 +618,8 @@ const VPReportCardsPage = () => {
                       className={cn(
                         'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all',
                         selectedPeriod?.id === p.id
-                          ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-300'
-                          : 'bg-white/5 border-white/10 text-muted-foreground hover:bg-white/10'
+ ? 'bg-primary/10 border-primary/30 text-primary'
+ : 'bg-surface border-border text-muted-foreground hover:bg-muted'
                       )}>
                       {p.name}
                       {alreadyPub && (
@@ -643,7 +643,7 @@ const VPReportCardsPage = () => {
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   placeholder="Rechercher un élève…"
-                  className="pl-9 bg-white/5 border-white/10 focus:border-indigo-500/50 rounded-xl"
+ className="pl-9 bg-surface border-border focus:border-primary/30 rounded-xl"
                 />
               </div>
               {students.length > 0 && (
@@ -654,7 +654,7 @@ const VPReportCardsPage = () => {
                     'flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold border transition-all disabled:opacity-70',
                     isAlreadyPublished
                       ? 'bg-amber-500/15 border-amber-500/30 text-amber-300'
-                      : 'bg-indigo-500 hover:bg-indigo-600 text-white border-transparent shadow-lg shadow-indigo-500/25'
+ : 'bg-primary hover:bg-primary text-white border-transparent shadow-lg '
                   )}>
                   {publishing
                     ? <><Loader2 className="h-4 w-4 animate-spin" /> {pubProgress.done}/{pubProgress.total}</>
@@ -665,7 +665,7 @@ const VPReportCardsPage = () => {
             </div>
 
             {loading
-              ? <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-indigo-400" /></div>
+ ? <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
               : filtered.length === 0
                 ? <div className="text-center py-12 text-muted-foreground text-sm">
                     {students.length === 0 ? 'Aucun élève ou note pour cette période' : 'Aucun résultat'}
@@ -678,14 +678,14 @@ const VPReportCardsPage = () => {
                     </p>
                     {filtered.map(student => (
                       <motion.div key={student.matricule} variants={fadeUp}
-                        className="glass rounded-2xl border border-white/10 hover:border-white/20 transition-all">
+ className="glass rounded-2xl border border-border hover:border-border transition-all">
                         <div className="flex items-center gap-4 p-4">
                           {/* Rank */}
                           <div className={cn(
                             'h-10 w-10 rounded-xl flex items-center justify-center font-black text-sm border shrink-0',
                             student.rank === 1 ? 'bg-yellow-500/20 border-yellow-500/30 text-yellow-400' :
-                            student.rank <= 3  ? 'bg-indigo-500/20 border-indigo-500/30 text-indigo-400' :
-                                                 'bg-white/5 border-white/10 text-muted-foreground'
+ student.rank <= 3 ? 'bg-primary/10 border-primary/30 text-primary' :
+ 'bg-surface border-border text-muted-foreground'
                           )}>
                             {student.rank}e
                           </div>
@@ -705,12 +705,12 @@ const VPReportCardsPage = () => {
                           <div className="flex items-center gap-1.5 shrink-0">
                             <button
                               onClick={() => setCommentTarget(student)}
-                              className="h-8 px-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-xs font-semibold text-muted-foreground transition-all flex items-center gap-1.5">
+ className="h-8 px-3 rounded-xl bg-surface border border-border hover:bg-muted text-xs font-semibold text-muted-foreground transition-all flex items-center gap-1.5">
                               <MessageSquare className="h-3.5 w-3.5" /> Note
                             </button>
                             <button
                               onClick={() => openViewer(student)}
-                              className="h-8 px-3 rounded-xl bg-indigo-500/15 border border-indigo-500/25 hover:bg-indigo-500/25 text-xs font-semibold text-indigo-300 transition-all flex items-center gap-1.5">
+ className="h-8 px-3 rounded-xl bg-primary/10 border border-primary/30 hover:bg-primary/10 text-xs font-semibold text-primary transition-all flex items-center gap-1.5">
                               <Eye className="h-3.5 w-3.5" /> Voir
                             </button>
                           </div>
@@ -726,8 +726,8 @@ const VPReportCardsPage = () => {
         {/* Published history */}
         {published.length > 0 && selectedClass && (
           <motion.div variants={fadeUp} initial="hidden" animate="visible"
-            className="glass rounded-2xl border border-white/10 overflow-hidden">
-            <div className="px-5 py-4 border-b border-white/10">
+ className="glass rounded-2xl border border-border overflow-hidden">
+ <div className="px-5 py-4 border-b border-border">
               <p className="font-bold text-sm">Bulletins publiés — {selectedClass?.name}</p>
             </div>
             <div className="divide-y divide-white/5">
@@ -786,11 +786,11 @@ const VPReportCardsPage = () => {
           )}
           <div className="flex gap-3">
             <button onClick={() => setConfirmPublish(false)}
-              className="flex-1 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm font-semibold hover:bg-white/10 transition-all">
+ className="flex-1 py-2.5 rounded-xl border border-border bg-surface text-sm font-semibold hover:bg-muted transition-all">
               Annuler
             </button>
             <button onClick={handlePublish}
-              className="flex-1 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-bold flex items-center justify-center gap-2 transition-all">
+ className="flex-1 py-2.5 rounded-xl bg-primary hover:bg-primary text-white text-sm font-bold flex items-center justify-center gap-2 transition-all">
               <Send className="h-4 w-4" /> Confirmer
             </button>
           </div>

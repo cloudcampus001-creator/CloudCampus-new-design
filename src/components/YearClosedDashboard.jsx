@@ -22,12 +22,12 @@ const fadeUp  = { hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0, tr
 /* ── Stat card ──────────────────────────────────────────── */
 const StatCard = ({ label, value, sub, color, icon: Icon, delay = 0 }) => {
   const colors = {
-    indigo:  { bg: 'bg-indigo-500/10',  border: 'border-indigo-500/20',  icon: 'text-indigo-400',  val: 'text-indigo-300' },
+ indigo: { bg: 'bg-primary/10', border: 'border-primary/30', icon: 'text-primary', val: 'text-primary' },
     emerald: { bg: 'bg-emerald-500/10', border: 'border-emerald-500/20', icon: 'text-emerald-400', val: 'text-emerald-300' },
     amber:   { bg: 'bg-amber-500/10',   border: 'border-amber-500/20',   icon: 'text-amber-400',   val: 'text-amber-300' },
     red:     { bg: 'bg-red-500/10',     border: 'border-red-500/20',     icon: 'text-red-400',     val: 'text-red-300' },
     blue:    { bg: 'bg-blue-500/10',    border: 'border-blue-500/20',    icon: 'text-blue-400',    val: 'text-blue-300' },
-    violet:  { bg: 'bg-violet-500/10',  border: 'border-violet-500/20',  icon: 'text-violet-400',  val: 'text-violet-300' },
+ violet: { bg: 'bg-primary/10', border: 'border-primary/30', icon: 'text-primary', val: 'text-primary' },
   };
   const c = colors[color] || colors.indigo;
   return (
@@ -96,8 +96,8 @@ const AdminClosedView = ({ closedYear, schoolId }) => {
   return (
     <div className="space-y-6">
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-        className="glass rounded-2xl p-5 border border-white/10 flex flex-wrap items-center gap-4">
-        <div className="h-14 w-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+ className="glass rounded-2xl p-5 border border-border flex flex-wrap items-center gap-4">
+ <div className="h-14 w-14 rounded-2xl bg-surface border border-border flex items-center justify-center shrink-0">
           <Archive className="h-7 w-7 text-muted-foreground" />
         </div>
         <div className="flex-1 min-w-0">
@@ -111,7 +111,7 @@ const AdminClosedView = ({ closedYear, schoolId }) => {
 
       {loading ? (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {[1,2,3,4].map(i => <div key={i} className="animate-pulse h-28 rounded-2xl bg-white/5" />)}
+ {[1,2,3,4].map(i => <div key={i} className="animate-pulse h-28 rounded-2xl bg-surface" />)}
         </div>
       ) : (
         <>
@@ -136,7 +136,7 @@ const AdminClosedView = ({ closedYear, schoolId }) => {
                   <span className="text-muted-foreground">{row.label}</span>
                   <span style={{ color: row.color }}>{row.value} — {pct(row.value)}%</span>
                 </div>
-                <div className="h-2 rounded-full bg-white/5 overflow-hidden">
+ <div className="h-2 rounded-full bg-surface overflow-hidden">
                   <motion.div className="h-full rounded-full"
                     initial={{ width: 0 }} animate={{ width: `${pct(row.value)}%` }}
                     transition={{ duration: 0.9, ease: 'easeOut' }}
@@ -148,9 +148,9 @@ const AdminClosedView = ({ closedYear, schoolId }) => {
         </>
       )}
 
-      <div className="glass rounded-2xl p-5 border border-indigo-500/15 space-y-3">
+ <div className="glass rounded-2xl p-5 border border-primary/30 space-y-3">
         <p className="font-black text-sm flex items-center gap-2">
-          <ArrowRight className="h-4 w-4 text-indigo-400" /> Next Steps
+ <ArrowRight className="h-4 w-4 text-primary" /> Next Steps
         </p>
         {[
           'Go to Academic Year Engine → create the next year',
@@ -159,7 +159,7 @@ const AdminClosedView = ({ closedYear, schoolId }) => {
           'Activate the new year when ready',
         ].map((text, i) => (
           <div key={i} className="flex items-center gap-3">
-            <div className="h-6 w-6 rounded-full bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-[11px] font-black text-indigo-400 shrink-0">
+ <div className="h-6 w-6 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-[11px] font-black text-primary shrink-0">
               {i + 1}
             </div>
             <p className="text-sm text-muted-foreground">{text}</p>
@@ -197,9 +197,9 @@ const VPClosedView = ({ closedYear, schoolId }) => {
   return (
     <div className="space-y-6">
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-        className="glass rounded-2xl p-5 border border-white/10 flex items-center gap-4">
-        <div className="h-14 w-14 rounded-2xl bg-violet-500/15 border border-violet-500/25 flex items-center justify-center shrink-0">
-          <GraduationCap className="h-7 w-7 text-violet-400" />
+ className="glass rounded-2xl p-5 border border-border flex items-center gap-4">
+ <div className="h-14 w-14 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+ <GraduationCap className="h-7 w-7 text-primary" />
         </div>
         <div>
           <p className="font-black text-lg">Year-End Summary</p>
@@ -214,7 +214,7 @@ const VPClosedView = ({ closedYear, schoolId }) => {
       </div>
 
       {loading ? (
-        <div className="space-y-2">{[1,2,3,4,5].map(i => <div key={i} className="animate-pulse h-14 rounded-xl bg-white/5" />)}</div>
+ <div className="space-y-2">{[1,2,3,4,5].map(i => <div key={i} className="animate-pulse h-14 rounded-xl bg-surface" />)}</div>
       ) : (
         <div className="glass rounded-2xl border border-white/8 overflow-hidden">
           <div className="p-4 border-b border-white/8">
@@ -262,7 +262,7 @@ const TeacherClosedView = ({ closedYear, schoolId, teacherId }) => {
   return (
     <div className="space-y-6">
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-        className="glass rounded-2xl p-8 border border-white/10 text-center space-y-4">
+ className="glass rounded-2xl p-8 border border-border text-center space-y-4">
         <div className="h-20 w-20 rounded-3xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mx-auto">
           <BookOpen className="h-9 w-9 text-blue-400" />
         </div>
@@ -310,7 +310,7 @@ const DisciplineClosedView = ({ closedYear, schoolId }) => {
   return (
     <div className="space-y-6">
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-        className="glass rounded-2xl p-8 border border-white/10 text-center space-y-4">
+ className="glass rounded-2xl p-8 border border-border text-center space-y-4">
         <div className="h-20 w-20 rounded-3xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto">
           <Archive className="h-9 w-9 text-amber-400" />
         </div>
@@ -369,7 +369,7 @@ const ParentClosedView = ({ closedYear, schoolId, parentId }) => {
 
   if (loading) return (
     <div className="space-y-4">
-      {[1,2].map(i => <div key={i} className="animate-pulse h-36 rounded-2xl bg-white/5" />)}
+ {[1,2].map(i => <div key={i} className="animate-pulse h-36 rounded-2xl bg-surface" />)}
     </div>
   );
 
@@ -400,8 +400,8 @@ const ParentClosedView = ({ closedYear, schoolId, parentId }) => {
             <button key={c.student_matricule} onClick={() => setSelected(c)}
               className={cn('px-4 py-2 rounded-xl text-sm font-bold border transition-all',
                 selected?.student_matricule === c.student_matricule
-                  ? 'bg-indigo-500/20 border-indigo-500/30 text-indigo-300'
-                  : 'bg-white/5 border-white/10 text-muted-foreground hover:bg-white/8')}>
+ ? 'bg-primary/10 border-primary/30 text-primary'
+ : 'bg-surface border-border text-muted-foreground hover:bg-muted')}>
               {c.students?.name}
             </button>
           ))}
@@ -413,9 +413,9 @@ const ParentClosedView = ({ closedYear, schoolId, parentId }) => {
         const Icon = meta.icon;
         return (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-            className="glass rounded-2xl p-6 border border-white/10 space-y-5">
+ className="glass rounded-2xl p-6 border border-border space-y-5">
             <div className="flex items-center gap-4">
-              <div className="h-14 w-14 rounded-2xl bg-white/8 border border-white/10 flex items-center justify-center shrink-0">
+ <div className="h-14 w-14 rounded-2xl bg-white/8 border border-border flex items-center justify-center shrink-0">
                 <Icon className="h-7 w-7 text-foreground" />
               </div>
               <div>
@@ -425,14 +425,14 @@ const ParentClosedView = ({ closedYear, schoolId, parentId }) => {
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-4 rounded-xl bg-white/5 border border-white/8">
+ <div className="p-4 rounded-xl bg-surface border border-white/8">
                 <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground/70 mb-1">Annual Average</p>
                 <p className="font-black text-2xl">
                   {selected.annual_average ?? '—'}
                   <span className="text-sm font-normal text-muted-foreground">/20</span>
                 </p>
               </div>
-              <div className="p-4 rounded-xl bg-white/5 border border-white/8 flex flex-col justify-center">
+ <div className="p-4 rounded-xl bg-surface border border-white/8 flex flex-col justify-center">
                 <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground/70 mb-2">Decision</p>
                 <DecisionPill decision={selected.decision} />
               </div>
@@ -463,7 +463,7 @@ const ParentClosedView = ({ closedYear, schoolId, parentId }) => {
                         className={cn('flex items-center gap-4 p-4 rounded-xl border text-left transition-all group w-full',
                           opt.color === 'emerald' ? 'bg-emerald-500/8 border-emerald-500/20 hover:bg-emerald-500/15' :
                           opt.color === 'blue'    ? 'bg-blue-500/8    border-blue-500/20    hover:bg-blue-500/15'    :
-                                                    'bg-white/4        border-white/8         hover:bg-white/8')}>
+ 'bg-white/4 border-white/8 hover:bg-muted')}>
                         <OIcon className={cn('h-5 w-5 shrink-0',
                           opt.color === 'emerald' ? 'text-emerald-400' :
                           opt.color === 'blue'    ? 'text-blue-400'    : 'text-muted-foreground')} />

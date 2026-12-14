@@ -29,7 +29,7 @@ const getInitials = (name = '') =>
 const ACCENT = {
   glow: 'shadow-emerald-500/40', text: 'text-emerald-400',
   ring: 'ring-emerald-500/30', mobileActive: 'bg-emerald-500/15',
-  iconGlow: 'drop-shadow-[0_0_8px_rgba(16,185,129,0.9)]',
+ iconGlow: '',
   gradFrom: '#10b981', gradTo: '#2dd4bf',
 };
 
@@ -117,7 +117,7 @@ const TeacherDashboard = () => {
         initial={false}
         animate={{ width: isSidebarOpen ? 272 : 72 }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-        className="hidden md:flex flex-col border-r border-white/10 bg-card/30 backdrop-blur-xl h-screen h-dvh sticky top-0 z-40 shadow-2xl overflow-visible"
+ className="hidden md:flex flex-col border-r border-border bg-card h-screen h-dvh sticky top-0 z-40 shadow-2xl overflow-visible"
       >
         {/* Logo */}
         <div className="p-5 flex items-center justify-between h-[72px] shrink-0">
@@ -152,16 +152,16 @@ const TeacherDashboard = () => {
                     isSidebarOpen ? 'px-3 py-2.5' : 'px-0 py-2.5 justify-center',
                     active
                       ? `bg-primary text-primary-foreground shadow-lg ${ACCENT.glow}`
-                      : 'text-muted-foreground hover:text-foreground hover:bg-white/5'
+ : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                   )}>
                     {active && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-r-full bg-white/60" />}
                     <item.icon className={cn('h-[18px] w-[18px] shrink-0 transition-all',
                       isSidebarOpen ? 'mr-3' : 'mx-auto',
-                      active && 'drop-shadow-[0_0_6px_rgba(255,255,255,0.6)]'
+ active && ''
                     )} />
                     {isSidebarOpen && <span className="font-medium text-sm leading-none">{item.label}</span>}
                     {!isSidebarOpen && (
-                      <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 text-xs font-semibold bg-card/95 border border-white/10 rounded-lg opacity-0 group-hover:opacity-100 transition-all whitespace-nowrap z-[9999] shadow-xl backdrop-blur-md translate-x-1 group-hover:translate-x-0">
+ <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 text-xs font-semibold bg-card border border-border rounded-lg opacity-0 group-hover:opacity-100 transition-all whitespace-nowrap z-[9999] shadow-xl translate-x-1 group-hover:translate-x-0">
                         {item.label}
                       </span>
                     )}
@@ -173,12 +173,12 @@ const TeacherDashboard = () => {
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-white/5 space-y-3 shrink-0">
+ <div className="p-4 border-t border-border space-y-3 shrink-0">
           <div className={cn('flex items-center gap-2', !isSidebarOpen && 'flex-col')}>
             <ThemeToggle /><LanguageSwitcher />
             {isSidebarOpen ? (
               <button onClick={() => setProfileOpen(true)}
-                className={`ml-auto flex items-center gap-2.5 ring-1 ${ACCENT.ring} rounded-xl px-2.5 py-1.5 hover:bg-white/5 transition-all active:scale-95`}>
+ className={`ml-auto flex items-center gap-2.5 ring-1 ${ACCENT.ring} rounded-xl px-2.5 py-1.5 hover:bg-muted transition-all active:scale-95`}>
                 <div className={`h-7 w-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-primary-foreground text-xs font-bold shrink-0`}>
                   {getInitials(userName)}
                 </div>
@@ -204,7 +204,7 @@ const TeacherDashboard = () => {
       </motion.aside>
 
       {/* ── Mobile Header ───────────────────────────────── */}
-      <div className="md:hidden flex items-center justify-between px-4 h-14 border-b border-white/10 bg-card/80 backdrop-blur-xl sticky top-0 z-50">
+ <div className="md:hidden flex items-center justify-between px-4 h-14 border-b border-border bg-card sticky top-0 z-50">
         <LogoDropdown>
           <div className={`flex items-center gap-2 font-bold text-base text-primary`}>
             <Cloud className="text-emerald-500 h-5 w-5" />
@@ -243,7 +243,7 @@ const TeacherDashboard = () => {
 
       {/* ── Mobile Nav — 5 tabs ──────────────────────────── */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 px-3 pb-3">
-        <div className="bg-card/80 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.35)]">
+ <div className="bg-card border border-border rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.35)]">
           <div className="flex items-stretch px-1 py-1">
             {navItems.map((item) => {
               const active = isActive(item.path);
@@ -251,7 +251,7 @@ const TeacherDashboard = () => {
                 <Link key={item.path} to={item.path} className="flex-1 min-w-0">
                   <div className={cn(
                     'flex flex-col items-center justify-center py-2 px-1 rounded-xl transition-all duration-300 gap-0.5',
-                    active ? ACCENT.mobileActive : 'hover:bg-white/5'
+ active ? ACCENT.mobileActive : 'hover:bg-muted'
                   )}>
                     <item.icon className={cn('h-[18px] w-[18px] transition-all duration-300',
                       active ? `${ACCENT.text} ${ACCENT.iconGlow} scale-110` : 'text-muted-foreground'

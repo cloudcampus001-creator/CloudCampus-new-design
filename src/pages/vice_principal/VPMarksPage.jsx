@@ -67,11 +67,11 @@ function OrganizedView({ marks, t }) {
         return (
           <div key={seq} className="rounded-2xl border border-white/8 overflow-hidden">
             <button onClick={() => setOpenSeqs(p => ({ ...p, [seq]: !p[seq] }))}
-              className="w-full flex items-center justify-between px-4 py-3 bg-purple-500/8 hover:bg-purple-500/12 transition-colors text-left">
+ className="w-full flex items-center justify-between px-4 py-3 bg-primary/10 hover:bg-primary/10 transition-colors text-left">
               <div className="flex items-center gap-3">
-                {seqOpen ? <ChevronDown className="w-4 h-4 text-purple-400 shrink-0" /> : <ChevronRight className="w-4 h-4 text-purple-400 shrink-0" />}
-                <span className="font-bold text-purple-300">{seq}</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-400 border border-purple-500/30">{subjects.length} matières · {totalM} notes</span>
+ {seqOpen ? <ChevronDown className="w-4 h-4 text-primary shrink-0" /> : <ChevronRight className="w-4 h-4 text-primary shrink-0" />}
+ <span className="font-bold text-primary">{seq}</span>
+ <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30">{subjects.length} matières · {totalM} notes</span>
               </div>
             </button>
             {seqOpen && (
@@ -84,7 +84,7 @@ function OrganizedView({ marks, t }) {
                   return (
                     <div key={sub} className="bg-white/[0.01]">
                       <button onClick={() => setOpenSubjs(p => ({ ...p, [key]: !p[key] }))}
-                        className="w-full flex items-center justify-between px-5 py-2.5 hover:bg-white/4 transition-colors text-left">
+ className="w-full flex items-center justify-between px-5 py-2.5 hover:bg-muted transition-colors text-left">
                         <div className="flex items-center gap-2.5">
                           {subjOpen ? <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />}
                           <span className="font-semibold text-sm">{sub}</span>
@@ -98,12 +98,12 @@ function OrganizedView({ marks, t }) {
                       {subjOpen && (
 <div className="mx-4 mb-3 max-w-full overflow-x-auto rounded-xl border border-white/8">
                            <table className="w-full text-sm">
-                            <thead><tr className="bg-white/5 border-b border-white/8">{[t('studentLabel'), 'Note', 'Sur 20'].map(h => (<th key={h} className="text-left px-3 py-2 font-medium text-muted-foreground text-xs">{h}</th>))}</tr></thead>
+ <thead><tr className="bg-surface border-b border-white/8">{[t('studentLabel'), 'Note', 'Sur 20'].map(h => (<th key={h} className="text-left px-3 py-2 font-medium text-muted-foreground text-xs">{h}</th>))}</tr></thead>
                             <tbody>
                               {rows.map((row, i) => {
                                 const on20 = (row.mark * 20) / row.total;
                                 return (
-                                  <tr key={i} className="border-b border-white/5 last:border-0 hover:bg-white/4">
+ <tr key={i} className="border-b border-border last:border-0 hover:bg-muted">
                                     <td className="px-3 py-2 font-medium">{row.name}</td>
                                     <td className="px-3 py-2 text-center text-muted-foreground">{row.mark} / {row.total}</td>
                                     <td className={cn('px-3 py-2 text-center font-bold font-mono', on20 >= 10 ? 'text-green-400' : 'text-red-400')}>{on20.toFixed(2)}</td>
@@ -136,7 +136,7 @@ function FlatView({ marks, t }) {
           {marks.map((m, i) => {
             const pass = m.mark / m.total_marks >= 0.5;
             return (
-              <tr key={m.id ?? i} className="border-b border-white/6 hover:bg-white/4">
+ <tr key={m.id ?? i} className="border-b border-white/6 hover:bg-muted">
                 <td className="p-3 font-medium">{m.students?.name || m.student_matricule}</td>
                 <td className="p-3">{m.subject}</td>
                 <td className="p-3 text-muted-foreground">{m.assessment_name}</td>
@@ -175,7 +175,7 @@ const VPMarksPage = ({ selectedClass }) => {
   if (!selectedClass) return (
     <PageTransition>
       <div className="flex flex-col items-center justify-center h-[50vh] text-center gap-4">
-        <div className="p-5 rounded-3xl bg-white/5"><FileCheck className="h-10 w-10 text-muted-foreground opacity-30" /></div>
+ <div className="p-5 rounded-3xl bg-surface"><FileCheck className="h-10 w-10 text-muted-foreground opacity-30" /></div>
         <p className="text-sm text-muted-foreground">{t('noClassSelected')}</p>
       </div>
     </PageTransition>
@@ -190,12 +190,12 @@ const VPMarksPage = ({ selectedClass }) => {
       <PageTransition>
         <div className="max-w-5xl mx-auto space-y-6">
           <div className="flex items-center gap-4 flex-wrap">
-            <div className="p-3 rounded-2xl bg-gradient-to-br from-purple-500/20 to-pink-500/15">
-              <GraduationCap className="w-7 h-7 text-purple-400" />
+ <div className="p-3 rounded-2xl bg-gradient-to-br ">
+ <GraduationCap className="w-7 h-7 text-primary" />
             </div>
             <div>
-              <h1 className="text-3xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">
-                {t('marksheet')}{className && <span className="ml-3 text-sm font-bold px-3 py-1 rounded-full bg-purple-500/15 text-purple-400 border border-purple-500/30 align-middle">{className}</span>}
+ <h1 className="text-3xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r ">
+ {t('marksheet')}{className && <span className="ml-3 text-sm font-bold px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/30 align-middle">{className}</span>}
               </h1>
               <p className="text-sm text-muted-foreground mt-0.5">Toutes les notes saisies par les enseignants</p>
             </div>
@@ -207,11 +207,11 @@ const VPMarksPage = ({ selectedClass }) => {
                   <h2 className="font-bold text-base">{t('marksheet')} — {className}</h2>
                   <p className="text-xs text-muted-foreground mt-0.5">{viewMode === 'organized' ? t('organizedViewDesc') : t('flatViewDesc')}</p>
                 </div>
-                <div className="flex items-center gap-1 p-1 bg-white/5 border border-white/8 rounded-xl">
+ <div className="flex items-center gap-1 p-1 bg-surface border border-white/8 rounded-xl">
                   {[{ id: 'organized', label: t('organizedView'), icon: LayoutList }, { id: 'flat', label: t('flatView'), icon: Table2 }].map(v => (
                     <button key={v.id} onClick={() => setViewMode(v.id)}
                       className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all',
-                        viewMode === v.id ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow' : 'text-muted-foreground hover:text-foreground')}>
+ viewMode === v.id ? 'bg-gradient-to-r text-white shadow' : 'text-muted-foreground hover:text-foreground')}>
                       <v.icon className="h-3.5 w-3.5" /> {v.label}
                     </button>
                   ))}
@@ -219,7 +219,7 @@ const VPMarksPage = ({ selectedClass }) => {
               </div>
               <div className="p-6">
                 {marksLoading
-                  ? <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-purple-400" /></div>
+ ? <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
                   : viewMode === 'organized' ? <OrganizedView marks={marks} t={t} /> : <FlatView marks={marks} t={t} />}
               </div>
             </div>

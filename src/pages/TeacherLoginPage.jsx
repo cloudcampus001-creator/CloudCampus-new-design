@@ -92,7 +92,7 @@ const TeacherLoginPage = () => {
               type="text"
               placeholder={t('namePlaceholder')}
               required
-              className="pl-10 h-12 bg-white/5 border-white/10 focus:border-emerald-500/60 rounded-xl"
+ className="pl-10 h-12 bg-surface border-border focus:border-emerald-500/60 rounded-xl"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
@@ -102,7 +102,7 @@ const TeacherLoginPage = () => {
               type="number"
               placeholder={t('teacherIdPlaceholder')}
               required
-              className="pl-10 h-12 bg-white/5 border-white/10 focus:border-emerald-500/60 rounded-xl"
+ className="pl-10 h-12 bg-surface border-border focus:border-emerald-500/60 rounded-xl"
               value={form.id}
               onChange={(e) => setForm({ ...form, id: e.target.value })}
             />
@@ -134,7 +134,7 @@ function Shell({ from, to, glow, schoolId, navigate, t, title, subtitle, icon, i
       </header>
       <div className="flex-1 flex items-center justify-center p-4">
         <motion.div initial={{ opacity: 0, y: 20, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.45, ease: "easeOut" }} className="w-full max-w-md">
-          <div className="relative glass rounded-3xl p-8 shadow-2xl border border-white/10 overflow-hidden" style={{ boxShadow: `0 24px 64px ${glow}` }}>
+ <div className="relative glass rounded-3xl p-8 shadow-2xl border border-border overflow-hidden" style={{ boxShadow: `0 24px 64px ${glow}` }}>
             <div className="absolute top-0 left-0 right-0 h-0.5 rounded-t-3xl bg-primary" />
             <div className="mb-8 text-center space-y-3">
               <div className={"inline-flex p-4 rounded-2xl ring-1 ring-white/10 mb-1 " + iconBg}>{icon}</div>

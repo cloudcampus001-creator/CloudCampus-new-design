@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils';
 /* ── Micro helpers ──────────────────────────────────────── */
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.07 } } };
 const fadeUp  = { hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { duration: 0.3 } } };
-const Skel    = ({ className }) => <div className={cn('animate-pulse rounded-2xl bg-white/5', className)} />;
+const Skel = ({ className }) => <div className={cn('animate-pulse rounded-2xl bg-surface', className)} />;
 
 const Badge = ({ color, children }) => {
   const map = {
@@ -29,9 +29,9 @@ const Badge = ({ color, children }) => {
     red:    'bg-red-500/15 text-red-400 border-red-500/25',
     amber:  'bg-amber-500/15 text-amber-400 border-amber-500/25',
     blue:   'bg-blue-500/15 text-blue-400 border-blue-500/25',
-    indigo: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/25',
-    muted:  'bg-white/5 text-muted-foreground border-white/10',
-    violet: 'bg-violet-500/15 text-violet-400 border-violet-500/25',
+ indigo: 'bg-primary/10 text-primary border-primary/30',
+ muted: 'bg-surface text-muted-foreground border-border',
+ violet: 'bg-primary/10 text-primary border-primary/30',
   };
   return (
     <span className={cn('inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border uppercase tracking-wide', map[color] || map.muted)}>
@@ -44,13 +44,13 @@ const TabBtn = ({ active, onClick, icon: Icon, label, count }) => (
   <button onClick={onClick}
     className={cn('flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all',
       active
-        ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shadow-lg shadow-indigo-500/10'
-        : 'text-muted-foreground hover:text-foreground hover:bg-white/5 border border-transparent')}>
+ ? 'bg-primary/10 text-primary border border-primary/30 shadow-lg '
+ : 'text-muted-foreground hover:text-foreground hover:bg-muted border border-transparent')}>
     <Icon className="h-4 w-4 shrink-0" />
     <span className="hidden sm:block">{label}</span>
     {count !== undefined && (
       <span className={cn('px-2 py-0.5 rounded-full text-[10px] font-black',
-        active ? 'bg-indigo-500/30 text-indigo-200' : 'bg-white/8 text-muted-foreground')}>
+ active ? 'bg-primary/10 text-indigo-200' : 'bg-white/8 text-muted-foreground')}>
         {count}
       </span>
     )}
@@ -66,24 +66,24 @@ const Modal = ({ open, onClose, title, icon: Icon, iconColor = 'indigo', childre
         onClick={e => e.target === e.currentTarget && onClose()}>
         <motion.div initial={{ scale: 0.92, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.92, opacity: 0, y: 20 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          className="glass rounded-3xl p-6 w-full max-w-lg border border-white/15 shadow-2xl shadow-black/50 space-y-5"
+ className="glass rounded-3xl p-6 w-full max-w-lg border border-border shadow-2xl shadow-black/50 space-y-5"
           style={{ background: 'rgba(10,10,20,0.85)', backdropFilter: 'blur(24px)' }}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className={cn('h-10 w-10 rounded-2xl flex items-center justify-center',
-                iconColor === 'indigo' ? 'bg-indigo-500/20 border border-indigo-500/30' :
+ iconColor === 'indigo' ? 'bg-primary/10 border border-primary/30' :
                 iconColor === 'amber'  ? 'bg-amber-500/20  border border-amber-500/30'  :
                 iconColor === 'red'    ? 'bg-red-500/20    border border-red-500/30'    :
-                'bg-white/10 border border-white/15')}>
+ 'bg-surface border border-border')}>
                 <Icon className={cn('h-5 w-5',
-                  iconColor === 'indigo' ? 'text-indigo-400' :
+ iconColor === 'indigo' ? 'text-primary' :
                   iconColor === 'amber'  ? 'text-amber-400'  :
                   iconColor === 'red'    ? 'text-red-400'    : 'text-foreground')} />
               </div>
               <p className="font-black text-base">{title}</p>
             </div>
             <button onClick={onClose}
-              className="h-8 w-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center transition-all">
+ className="h-8 w-8 rounded-xl bg-surface hover:bg-muted border border-border flex items-center justify-center transition-all">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -98,7 +98,7 @@ const ConfirmModal = ({ open, title, description, danger, onConfirm, onCancel, l
   <Modal open={open} onClose={onCancel} title={title} icon={AlertTriangle} iconColor={danger ? 'red' : 'amber'}>
     <p className="text-sm text-muted-foreground">{description}</p>
     <div className="flex gap-3 pt-2">
-      <button onClick={onCancel} className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border border-white/10 bg-white/5 hover:bg-white/10 transition-all">
+ <button onClick={onCancel} className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border border-border bg-surface hover:bg-muted transition-all">
         Cancel
       </button>
       <button onClick={onConfirm} disabled={loading}
@@ -122,12 +122,12 @@ const Field = ({ label, hint, children }) => (
 const Stepper = ({ value, onChange, min = 0, max = 100, suffix = '' }) => (
   <div className="flex items-center gap-2">
     <button type="button" onClick={() => onChange(Math.max(min, value - 1))}
-      className="h-9 w-9 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all flex items-center justify-center font-bold text-lg leading-none">−</button>
-    <div className="h-9 px-4 rounded-xl bg-white/5 border border-white/10 flex items-center font-mono font-bold text-sm min-w-[80px] justify-center">
+ className="h-9 w-9 rounded-xl bg-surface border border-border hover:bg-muted transition-all flex items-center justify-center font-bold text-lg leading-none">−</button>
+ <div className="h-9 px-4 rounded-xl bg-surface border border-border flex items-center font-mono font-bold text-sm min-w-[80px] justify-center">
       {value}{suffix}
     </div>
     <button type="button" onClick={() => onChange(Math.min(max, value + 1))}
-      className="h-9 w-9 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all flex items-center justify-center font-bold text-lg leading-none">+</button>
+ className="h-9 w-9 rounded-xl bg-surface border border-border hover:bg-muted transition-all flex items-center justify-center font-bold text-lg leading-none">+</button>
   </div>
 );
 
@@ -219,7 +219,7 @@ const YearsTab = ({ schoolId, years, loading, onRefresh }) => {
           <p className="text-sm text-muted-foreground">One active year at a time — closing it triggers Year-End Mode for all users.</p>
         </div>
         <button onClick={() => setModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 hover:opacity-90 text-white text-sm font-bold transition-all shadow-lg shadow-indigo-500/30">
+ className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r hover:opacity-90 text-white text-sm font-bold transition-all shadow-lg ">
           <Plus className="h-4 w-4" /> New Year
         </button>
       </div>
@@ -229,14 +229,14 @@ const YearsTab = ({ schoolId, years, loading, onRefresh }) => {
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-3">
             <Field label="Year Name">
-              <Input placeholder="e.g. 2024–2025" value={form.name} onChange={e => setForm(p => ({...p, name: e.target.value}))} className="bg-white/5 border-white/10" />
+ <Input placeholder="e.g. 2024–2025" value={form.name} onChange={e => setForm(p => ({...p, name: e.target.value}))} className="bg-surface border-border" />
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Start Date">
-                <Input type="date" value={form.start_date} onChange={e => setForm(p => ({...p, start_date: e.target.value}))} className="bg-white/5 border-white/10" />
+ <Input type="date" value={form.start_date} onChange={e => setForm(p => ({...p, start_date: e.target.value}))} className="bg-surface border-border" />
               </Field>
               <Field label="End Date">
-                <Input type="date" value={form.end_date} onChange={e => setForm(p => ({...p, end_date: e.target.value}))} className="bg-white/5 border-white/10" />
+ <Input type="date" value={form.end_date} onChange={e => setForm(p => ({...p, end_date: e.target.value}))} className="bg-surface border-border" />
               </Field>
             </div>
           </div>
@@ -248,7 +248,7 @@ const YearsTab = ({ schoolId, years, loading, onRefresh }) => {
             <div className="grid grid-cols-2 gap-4">
               <Field label="Mark Scale">
                 <select value={form.mark_scale} onChange={e => setForm(p => ({...p, mark_scale: parseInt(e.target.value)}))}
-                  className="w-full h-9 rounded-xl bg-white/5 border border-white/10 text-sm px-3 font-bold">
+ className="w-full h-9 rounded-xl bg-surface border border-border text-sm px-3 font-bold">
                   <option value={20}>Out of 20</option>
                   <option value={100}>Out of 100</option>
                 </select>
@@ -270,13 +270,13 @@ const YearsTab = ({ schoolId, years, loading, onRefresh }) => {
           </div>
 
           <Field label="Year-End Deadline (optional)" hint="Parents must choose enrollment by this date. After deadline, undecided students are auto-kept.">
-            <Input type="date" value={form.year_end_deadline} onChange={e => setForm(p => ({...p, year_end_deadline: e.target.value}))} className="bg-white/5 border-white/10" />
+ <Input type="date" value={form.year_end_deadline} onChange={e => setForm(p => ({...p, year_end_deadline: e.target.value}))} className="bg-surface border-border" />
           </Field>
 
           <div className="flex gap-3 pt-1">
-            <button onClick={() => setModalOpen(false)} className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border border-white/10 bg-white/5 hover:bg-white/10 transition-all">Cancel</button>
+ <button onClick={() => setModalOpen(false)} className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border border-border bg-surface hover:bg-muted transition-all">Cancel</button>
             <button onClick={handleCreate} disabled={saving}
-              className="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-500 to-violet-500 hover:opacity-90 text-white transition-all flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20">
+ className="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r hover:opacity-90 text-white transition-all flex items-center justify-center gap-2 shadow-lg ">
               {saving && <Loader2 className="h-4 w-4 animate-spin" />} Create Year
             </button>
           </div>
@@ -288,7 +288,7 @@ const YearsTab = ({ schoolId, years, loading, onRefresh }) => {
         <div className="space-y-3">{[1,2].map(i => <Skel key={i} className="h-36" />)}</div>
       ) : years.length === 0 ? (
         <div className="glass rounded-2xl p-14 text-center border border-white/8 space-y-3">
-          <div className="h-16 w-16 rounded-3xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto">
+ <div className="h-16 w-16 rounded-3xl bg-surface border border-border flex items-center justify-center mx-auto">
             <Calendar className="h-8 w-8 text-muted-foreground/30" />
           </div>
           <p className="font-bold text-muted-foreground">No academic years yet</p>
@@ -299,12 +299,12 @@ const YearsTab = ({ schoolId, years, loading, onRefresh }) => {
           {years.map(year => (
             <motion.div key={year.id} variants={fadeUp}
               className={cn('glass rounded-2xl p-5 border transition-all',
-                year.is_current ? 'border-indigo-500/30 bg-indigo-500/5 shadow-lg shadow-indigo-500/10'
-                : year.status === 'closed' ? 'border-white/5 opacity-60' : 'border-white/8')}>
+ year.is_current ? 'border-primary/30 bg-primary/10 shadow-lg '
+ : year.status === 'closed' ? 'border-border opacity-60' : 'border-white/8')}>
               <div className="flex items-start gap-4">
                 <div className={cn('h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 border',
-                  year.is_current ? 'bg-indigo-500/20 border-indigo-500/30' : 'bg-white/5 border-white/10')}>
-                  {year.is_current ? <Zap className="h-5 w-5 text-indigo-400" />
+ year.is_current ? 'bg-primary/10 border-primary/30' : 'bg-surface border-border')}>
+ {year.is_current ? <Zap className="h-5 w-5 text-primary" />
                    : year.status === 'closed' ? <Archive className="h-5 w-5 text-muted-foreground" />
                    : <Calendar className="h-5 w-5 text-muted-foreground" />}
                 </div>
@@ -325,7 +325,7 @@ const YearsTab = ({ schoolId, years, loading, onRefresh }) => {
                 <div className="flex items-center gap-2 shrink-0">
                   {!year.is_current && year.status === 'open' && (
                     <button onClick={() => setConfirm({ type: 'activate', year })}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/25 transition-all">
+ className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-primary/10 hover:bg-primary/10 text-primary border border-primary/30 transition-all">
                       <Flag className="h-3 w-3" /> Activate
                     </button>
                   )}
@@ -431,10 +431,10 @@ const TermsTab = ({ schoolId, currentYear, terms, loading, onRefresh }) => {
       <div className="flex items-center justify-between">
         <div>
           <p className="font-black text-lg">Terms</p>
-          <p className="text-sm text-muted-foreground">Editing: <span className="font-bold text-indigo-400">{currentYear.name}</span></p>
+ <p className="text-sm text-muted-foreground">Editing: <span className="font-bold text-primary">{currentYear.name}</span></p>
         </div>
         <button onClick={() => setModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 hover:opacity-90 text-white text-sm font-bold transition-all shadow-lg shadow-indigo-500/30">
+ className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r hover:opacity-90 text-white text-sm font-bold transition-all shadow-lg ">
           <Plus className="h-4 w-4" /> Add Term
         </button>
       </div>
@@ -443,20 +443,20 @@ const TermsTab = ({ schoolId, currentYear, terms, loading, onRefresh }) => {
         <div className="space-y-4">
           <Field label="Term Name">
             <Input placeholder="e.g. Trimestre 1, Semester 1, Term 1 — free text"
-              value={form.name} onChange={e => setForm(p => ({...p, name: e.target.value}))} className="bg-white/5 border-white/10" />
+ value={form.name} onChange={e => setForm(p => ({...p, name: e.target.value}))} className="bg-surface border-border" />
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Start Date (optional)">
-              <Input type="date" value={form.start_date} onChange={e => setForm(p => ({...p, start_date: e.target.value}))} className="bg-white/5 border-white/10" />
+ <Input type="date" value={form.start_date} onChange={e => setForm(p => ({...p, start_date: e.target.value}))} className="bg-surface border-border" />
             </Field>
             <Field label="End Date (optional)">
-              <Input type="date" value={form.end_date} onChange={e => setForm(p => ({...p, end_date: e.target.value}))} className="bg-white/5 border-white/10" />
+ <Input type="date" value={form.end_date} onChange={e => setForm(p => ({...p, end_date: e.target.value}))} className="bg-surface border-border" />
             </Field>
           </div>
           <div className="flex gap-3 pt-1">
-            <button onClick={() => setModalOpen(false)} className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border border-white/10 bg-white/5 hover:bg-white/10 transition-all">Cancel</button>
+ <button onClick={() => setModalOpen(false)} className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border border-border bg-surface hover:bg-muted transition-all">Cancel</button>
             <button onClick={handleCreate} disabled={saving}
-              className="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-500 to-violet-500 hover:opacity-90 text-white transition-all flex items-center justify-center gap-2">
+ className="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r hover:opacity-90 text-white transition-all flex items-center justify-center gap-2">
               {saving && <Loader2 className="h-4 w-4 animate-spin" />} Create Term
             </button>
           </div>
@@ -478,7 +478,7 @@ const TermsTab = ({ schoolId, currentYear, terms, loading, onRefresh }) => {
               className={cn('glass rounded-2xl p-4 border flex items-center gap-4 transition-all',
                 term.is_active ? 'border-emerald-500/25 bg-emerald-500/5' : 'border-white/8')}>
               <div className={cn('h-11 w-11 rounded-2xl flex items-center justify-center font-black text-sm shrink-0 border',
-                term.is_active ? 'bg-emerald-500/20 border-emerald-500/30 text-emerald-400' : 'bg-white/5 border-white/10 text-muted-foreground')}>
+ term.is_active ? 'bg-emerald-500/20 border-emerald-500/30 text-emerald-400' : 'bg-surface border-border text-muted-foreground')}>
                 {idx + 1}
               </div>
               <div className="flex-1 min-w-0">
@@ -490,11 +490,11 @@ const TermsTab = ({ schoolId, currentYear, terms, loading, onRefresh }) => {
               <div className="flex items-center gap-2 shrink-0">
                 <Badge color={term.is_active ? 'green' : 'muted'}>{term.is_active ? 'Active' : 'Inactive'}</Badge>
                 <button onClick={() => toggleActive(term)}
-                  className="h-8 w-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center transition-all">
+ className="h-8 w-8 rounded-lg bg-surface hover:bg-muted border border-border flex items-center justify-center transition-all">
                   {term.is_active ? <ToggleRight className="h-4 w-4 text-emerald-400" /> : <ToggleLeft className="h-4 w-4 text-muted-foreground" />}
                 </button>
                 <button onClick={() => deleteTerm(term.id)} disabled={deleting === term.id}
-                  className="h-8 w-8 rounded-lg bg-white/5 hover:bg-red-500/15 border border-white/10 flex items-center justify-center transition-all">
+ className="h-8 w-8 rounded-lg bg-surface hover:bg-red-500/15 border border-border flex items-center justify-center transition-all">
                   {deleting === term.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5 text-red-400" />}
                 </button>
               </div>
@@ -551,9 +551,9 @@ const SequencesTab = ({ schoolId, currentYear, terms, sequences, loading, onRefr
   };
 
   const statusCfg = {
-    upcoming: { color: 'amber',  label: 'Upcoming', nextLabel: 'Open Now',  nextClass: 'bg-indigo-500/15 border-indigo-500/25 text-indigo-300 hover:bg-indigo-500/25' },
+ upcoming: { color: 'amber', label: 'Upcoming', nextLabel: 'Open Now', nextClass: 'bg-primary/10 border-primary/30 text-primary hover:bg-primary/10' },
     open:     { color: 'green',  label: 'Open ✏️',  nextLabel: 'Close',     nextClass: 'bg-red-500/10 border-red-500/20 text-red-400 hover:bg-red-500/20' },
-    closed:   { color: 'muted',  label: 'Closed',   nextLabel: 'Reopen',    nextClass: 'bg-white/5 border-white/10 text-muted-foreground hover:bg-white/10' },
+ closed: { color: 'muted', label: 'Closed', nextLabel: 'Reopen', nextClass: 'bg-surface border-border text-muted-foreground hover:bg-muted' },
   };
 
   if (!currentYear) return (
@@ -584,8 +584,8 @@ const SequencesTab = ({ schoolId, currentYear, terms, sequences, loading, onRefr
               <button key={term.id} onClick={() => setSelectedTerm(term.id)}
                 className={cn('px-4 py-2 rounded-xl text-sm font-bold border transition-all',
                   selectedTerm === term.id
-                    ? 'bg-indigo-500/20 border-indigo-500/30 text-indigo-300'
-                    : 'bg-white/5 border-white/10 text-muted-foreground hover:bg-white/8')}>
+ ? 'bg-primary/10 border-primary/30 text-primary'
+ : 'bg-surface border-border text-muted-foreground hover:bg-muted')}>
                 {term.name}
                 <span className="ml-2 opacity-50 text-xs">({sequences.filter(s => s.term_id === term.id).length})</span>
               </button>
@@ -599,7 +599,7 @@ const SequencesTab = ({ schoolId, currentYear, terms, sequences, loading, onRefr
                   {terms.find(t => t.id === selectedTerm)?.name}
                 </p>
                 <button onClick={() => setModalOpen(true)}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/25 transition-all">
+ className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-primary/10 hover:bg-primary/10 text-primary border border-primary/30 transition-all">
                   <Plus className="h-3.5 w-3.5" /> Add Sequence
                 </button>
               </div>
@@ -607,16 +607,16 @@ const SequencesTab = ({ schoolId, currentYear, terms, sequences, loading, onRefr
               <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="New Sequence" icon={ListOrdered} iconColor="indigo">
                 <div className="space-y-4">
                   <Field label="Sequence Name" hint='e.g. "Séquence 1", "Composition", "Evaluation 1" — free text'>
-                    <Input value={form.name} onChange={e => setForm(p => ({...p, name: e.target.value}))} className="bg-white/5 border-white/10" />
+ <Input value={form.name} onChange={e => setForm(p => ({...p, name: e.target.value}))} className="bg-surface border-border" />
                   </Field>
                   <div className="grid grid-cols-2 gap-3">
-                    <Field label="Start Date"><Input type="date" value={form.start_date} onChange={e => setForm(p => ({...p, start_date: e.target.value}))} className="bg-white/5 border-white/10" /></Field>
-                    <Field label="End Date"><Input type="date" value={form.end_date} onChange={e => setForm(p => ({...p, end_date: e.target.value}))} className="bg-white/5 border-white/10" /></Field>
+ <Field label="Start Date"><Input type="date" value={form.start_date} onChange={e => setForm(p => ({...p, start_date: e.target.value}))} className="bg-surface border-border" /></Field>
+ <Field label="End Date"><Input type="date" value={form.end_date} onChange={e => setForm(p => ({...p, end_date: e.target.value}))} className="bg-surface border-border" /></Field>
                   </div>
                   <div className="flex gap-3 pt-1">
-                    <button onClick={() => setModalOpen(false)} className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border border-white/10 bg-white/5 hover:bg-white/10 transition-all">Cancel</button>
+ <button onClick={() => setModalOpen(false)} className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border border-border bg-surface hover:bg-muted transition-all">Cancel</button>
                     <button onClick={handleCreate} disabled={saving}
-                      className="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-500 to-violet-500 hover:opacity-90 text-white transition-all flex items-center justify-center gap-2">
+ className="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r hover:opacity-90 text-white transition-all flex items-center justify-center gap-2">
                       {saving && <Loader2 className="h-4 w-4 animate-spin" />} Create
                     </button>
                   </div>
@@ -638,7 +638,7 @@ const SequencesTab = ({ schoolId, currentYear, terms, sequences, loading, onRefr
                         className={cn('glass rounded-xl px-4 py-3 border flex items-center gap-4 transition-all',
                           seq.status === 'open' ? 'border-emerald-500/25 bg-emerald-500/5 shadow-lg shadow-emerald-500/5' : 'border-white/8')}>
                         <div className={cn('h-9 w-9 rounded-xl flex items-center justify-center font-black text-sm shrink-0',
-                          seq.status === 'open' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-white/5 text-muted-foreground')}>
+ seq.status === 'open' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-surface text-muted-foreground')}>
                           {seq.sequence_index}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -696,7 +696,7 @@ const ClassLevelsTab = ({ schoolId, levels, loading, onRefresh }) => {
           <p className="text-sm text-muted-foreground">Define your school's progression ladder. Order controls promotion direction.</p>
         </div>
         <button onClick={() => setModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 hover:opacity-90 text-white text-sm font-bold transition-all shadow-lg shadow-indigo-500/30">
+ className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r hover:opacity-90 text-white text-sm font-bold transition-all shadow-lg ">
           <Plus className="h-4 w-4" /> Add Level
         </button>
       </div>
@@ -704,12 +704,12 @@ const ClassLevelsTab = ({ schoolId, levels, loading, onRefresh }) => {
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="New Class Level" icon={GraduationCap} iconColor="indigo">
         <div className="space-y-4">
           <Field label="Level Name" hint='e.g. "Form 1", "6ème", "Year 7", "Terminale"'>
-            <Input value={form.name} onChange={e => setForm(p => ({...p, name: e.target.value}))} className="bg-white/5 border-white/10" placeholder="Form 1" />
+ <Input value={form.name} onChange={e => setForm(p => ({...p, name: e.target.value}))} className="bg-surface border-border" placeholder="Form 1" />
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Cycle">
               <select value={form.cycle} onChange={e => setForm(p => ({...p, cycle: e.target.value}))}
-                className="w-full h-9 rounded-xl bg-white/5 border border-white/10 text-sm px-3">
+ className="w-full h-9 rounded-xl bg-surface border border-border text-sm px-3">
                 <option value="">None</option>
                 <option value="BEPC">BEPC</option>
                 <option value="BAC">BAC</option>
@@ -718,15 +718,15 @@ const ClassLevelsTab = ({ schoolId, levels, loading, onRefresh }) => {
             <Field label="End of Cycle?" hint="Generates certificate on completion">
               <button type="button" onClick={() => setForm(p => ({...p, is_terminal: !p.is_terminal}))}
                 className={cn('flex items-center gap-2 h-9 px-4 rounded-xl text-sm font-bold border w-full transition-all',
-                  form.is_terminal ? 'bg-amber-500/20 border-amber-500/30 text-amber-300' : 'bg-white/5 border-white/10 text-muted-foreground')}>
+ form.is_terminal ? 'bg-amber-500/20 border-amber-500/30 text-amber-300' : 'bg-surface border-border text-muted-foreground')}>
                 <Trophy className="h-4 w-4" /> {form.is_terminal ? 'Yes' : 'No'}
               </button>
             </Field>
           </div>
           <div className="flex gap-3 pt-1">
-            <button onClick={() => setModalOpen(false)} className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border border-white/10 bg-white/5 hover:bg-white/10 transition-all">Cancel</button>
+ <button onClick={() => setModalOpen(false)} className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border border-border bg-surface hover:bg-muted transition-all">Cancel</button>
             <button onClick={handleCreate} disabled={saving}
-              className="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-500 to-violet-500 hover:opacity-90 text-white transition-all flex items-center justify-center gap-2">
+ className="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r hover:opacity-90 text-white transition-all flex items-center justify-center gap-2">
               {saving && <Loader2 className="h-4 w-4 animate-spin" />} Add Level
             </button>
           </div>
@@ -755,7 +755,7 @@ const ClassLevelsTab = ({ schoolId, levels, loading, onRefresh }) => {
               {/* Connector */}
               <div className="flex flex-col items-center w-11 shrink-0">
                 <div className={cn('h-11 w-11 rounded-2xl flex items-center justify-center font-black text-sm border z-10',
-                  level.is_terminal ? 'bg-amber-500/20 border-amber-500/30 text-amber-400' : 'bg-indigo-500/10 border-indigo-500/20 text-indigo-400')}>
+ level.is_terminal ? 'bg-amber-500/20 border-amber-500/30 text-amber-400' : 'bg-primary/10 border-primary/30 text-primary')}>
                   {idx + 1}
                 </div>
                 {idx < levels.length - 1 && <div className="w-px flex-1 bg-white/8 my-1" />}
@@ -775,7 +775,7 @@ const ClassLevelsTab = ({ schoolId, levels, loading, onRefresh }) => {
                   await supabase.from('class_levels').delete().eq('id', level.id);
                   onRefresh(); setDeleting(null);
                 }} disabled={deleting === level.id}
-                  className="h-8 w-8 rounded-lg bg-white/5 hover:bg-red-500/15 border border-white/10 flex items-center justify-center transition-all shrink-0">
+ className="h-8 w-8 rounded-lg bg-surface hover:bg-red-500/15 border border-border flex items-center justify-center transition-all shrink-0">
                   {deleting === level.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5 text-red-400" />}
                 </button>
               </div>
@@ -839,8 +839,8 @@ const AdminAcademicYearPage = () => {
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="space-y-1">
           <h1 className="text-2xl font-black flex items-center gap-3">
-            <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-violet-500/20 border border-indigo-500/25 flex items-center justify-center">
-              <CalendarClock className="h-5 w-5 text-indigo-400" />
+ <div className="h-10 w-10 rounded-2xl bg-gradient-to-br border border-primary/30 flex items-center justify-center">
+ <CalendarClock className="h-5 w-5 text-primary" />
             </div>
             Academic Year Engine
           </h1>
@@ -850,18 +850,18 @@ const AdminAcademicYearPage = () => {
         {/* Status bar */}
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}
           className="glass rounded-2xl p-4 border border-white/8 flex flex-wrap items-center gap-3">
-          <div className={cn('h-2.5 w-2.5 rounded-full', currentYear ? 'bg-emerald-400 animate-pulse' : 'bg-white/20')} />
+ <div className={cn('h-2.5 w-2.5 rounded-full', currentYear ? 'bg-emerald-400 animate-pulse' : 'bg-muted')} />
           <span className="text-sm font-bold">{currentYear ? currentYear.name : 'No active year'}</span>
           {currentYear && <Badge color={currentYear.status === 'open' ? 'green' : 'red'}>{currentYear.status}</Badge>}
           {currentYear && openSeq && (
             <>
-              <div className="h-4 w-px bg-white/10" />
+ <div className="h-4 w-px bg-surface" />
               <Badge color="green">✏️ {openSeq.name} open for marks</Badge>
             </>
           )}
           {currentYear && !openSeq && currentYear.status === 'open' && (
             <>
-              <div className="h-4 w-px bg-white/10" />
+ <div className="h-4 w-px bg-surface" />
               <span className="text-xs text-muted-foreground">No sequence open — teachers cannot enter marks</span>
             </>
           )}

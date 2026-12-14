@@ -23,9 +23,10 @@ import { cn } from '@/lib/utils';
 
 /* ── Status badge for sequences ─────────────────────────── */
 const SeqBadge = ({ status }) => {
-  if (status === 'open')     return <span className="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400">OPEN</span>;
-  if (status === 'closed')   return <span className="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/10 text-muted-foreground">CLOSED</span>;
-  return <span className="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-400">UPCOMING</span>;
+  const { t } = useLanguage();
+  if (status === 'open')     return <span className="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400">{t('marksStatusOpen')}</span>;
+ if (status === 'closed') return <span className="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-surface text-muted-foreground">{t('marksStatusClosed')}</span>;
+  return <span className="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-400">{t('marksStatusUpcoming')}</span>;
 };
 
 const MarksPage = () => {
@@ -207,7 +208,7 @@ const MarksPage = () => {
       return updated;
     });
     setShowFillZero(false);
-    toast({ title: t('success'), description: `${missing.length} students filled with 0.` });
+    toast({ title: t('success'), description: t('marksStudentsFilled').replace('{count}', missing.length) });
   };
 
   const doSubmit = async () => {
@@ -231,7 +232,7 @@ const MarksPage = () => {
           created_at:        new Date().toISOString(),
         }));
 
-      if (marksData.length === 0) throw new Error('No marks entered.');
+      if (marksData.length === 0) throw new Error(t('marksNoMarksEntered'));
 
       // Delete existing marks for this teacher/class/subject/sequence
       await supabase.from('student_marks').delete()
@@ -244,7 +245,7 @@ const MarksPage = () => {
       if (error) throw error;
 
       // Notify parents
-      const teacherName = localStorage.getItem('userName') || 'Teacher';
+      const teacherName = localStorage.getItem('userName') || t('role_teacher');
       const className = classOptions.find(c => c.id.toString() === selectedClass)?.name || '';
       try {
         const notifications = marksData.map(m => {
@@ -253,10 +254,18 @@ const MarksPage = () => {
             on20 >= 16 ? 'Excellent' : on20 >= 14 ? 'Very Good / Très Bien' :
             on20 >= 12 ? 'Good / Bien' : on20 >= 10 ? 'Average / Assez Bien' :
             'Below Average / Insuffisant';
+          const classPart = className ? ` · ${className}` : '';
           return {
             sender_name: teacherName, sender_role: 'teacher',
-            title: `📝 New mark — ${selectedSubject}`,
-            content: `Your child scored ${m.mark}/${m.total_marks} (${on20}/20) in ${selectedSubject} · ${selectedSeqObj?.name || ''}${className ? ` · ${className}` : ''}.\nAppreciation: ${appreciation}`,
+            title: t('marksNotifTitle').replace('{subject}', selectedSubject),
+            content: t('marksNotifContent')
+              .replace('{mark}', m.mark)
+              .replace('{total}', m.total_marks)
+              .replace('{on20}', on20)
+              .replace('{subject}', selectedSubject)
+              .replace('{seq}', selectedSeqObj?.name || '')
+              .replace('{class}', classPart)
+              .replace('{appreciation}', appreciation),
             target_type: 'parent', target_id: m.student_matricule,
             school_id: parseInt(schoolId), created_at: new Date().toISOString(),
           };
@@ -274,14 +283,14 @@ const MarksPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!selectedClass || !selectedSubject || !selectedSeqId) {
-      toast({ variant: 'destructive', title: t('error'), description: 'Select class, subject and sequence.' }); return;
+      toast({ variant: 'destructive', title: t('error'), description: t('marksSelectAllError') }); return;
     }
     if (selectedSeqObj?.status === 'closed') {
-      toast({ variant: 'destructive', title: 'Sequence closed', description: 'This sequence has been closed by the admin. Marks cannot be edited.' }); return;
+      toast({ variant: 'destructive', title: t('marksSequenceClosedToast'), description: t('marksSequenceClosedDesc') }); return;
     }
     const filled = Object.values(marks).filter(v => v !== '' && v !== undefined);
     if (filled.length === 0) {
-      toast({ variant: 'destructive', title: t('error'), description: 'Enter at least one mark.' }); return;
+      toast({ variant: 'destructive', title: t('error'), description: t('marksEnterOneError') }); return;
     }
     if (dupInfo) setShowWarning(true); else await doSubmit();
   };
@@ -293,7 +302,7 @@ const MarksPage = () => {
 
   /* Group sequences by term for the dropdown */
   const seqsByTerm = sequenceOptions.reduce((acc, seq) => {
-    const termName = seq.terms?.name || 'Unknown Term';
+    const termName = seq.terms?.name || t('marksUnknownTerm');
     if (!acc[termName]) acc[termName] = [];
     acc[termName].push(seq);
     return acc;
@@ -308,7 +317,7 @@ const MarksPage = () => {
 
       {/* Overwrite dialog */}
       <AlertDialog open={showWarning} onOpenChange={setShowWarning}>
-        <AlertDialogContent className="glass border-white/10">
+ <AlertDialogContent className="glass border-border">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
               <AlertTriangle className="h-5 w-5 text-yellow-500" /> {t('marksExistWarning')}
@@ -327,7 +336,7 @@ const MarksPage = () => {
 
       {/* Fill zero dialog */}
       <AlertDialog open={showFillZero} onOpenChange={setShowFillZero}>
-        <AlertDialogContent className="glass border-white/10">
+ <AlertDialogContent className="glass border-border">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
               <UserX className="h-5 w-5 text-orange-500" /> {t('fillZeroTitle')}
@@ -356,10 +365,10 @@ const MarksPage = () => {
             </h1>
             {currentYear && (
               <p className="text-sm text-muted-foreground mt-1 ml-11">
-                Year: <span className="font-bold text-emerald-400">{currentYear.name}</span>
+                {t('marksYearLabel')} <span className="font-bold text-emerald-400">{currentYear.name}</span>
                 {sequenceOptions.find(s => s.status === 'open') && (
                   <span className="ml-2">· <span className="text-emerald-400 font-bold">
-                    {sequenceOptions.find(s => s.status === 'open')?.name} is open
+                    {t('marksSequenceIsOpen').replace('{seq}', sequenceOptions.find(s => s.status === 'open')?.name)}
                   </span></span>
                 )}
               </p>
@@ -372,8 +381,8 @@ const MarksPage = () => {
               className="flex items-start gap-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20">
               <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold text-sm text-amber-400">No active academic year</p>
-                <p className="text-xs text-muted-foreground mt-0.5">The administrator has not set an active year. Contact your school admin.</p>
+                <p className="font-bold text-sm text-amber-400">{t('marksNoActiveYear')}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{t('marksNoActiveYearDesc')}</p>
               </div>
             </motion.div>
           )}
@@ -383,7 +392,7 @@ const MarksPage = () => {
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
               className="flex items-start gap-3 p-4 rounded-2xl bg-blue-500/8 border border-blue-500/15">
               <Info className="h-5 w-5 text-blue-400 shrink-0 mt-0.5" />
-              <p className="text-xs text-blue-300/80">No sequence is currently open. The admin must open a sequence before marks can be entered. You can view existing marks.</p>
+              <p className="text-xs text-blue-300/80">{t('marksNoOpenSequence')}</p>
             </motion.div>
           )}
 
@@ -396,7 +405,7 @@ const MarksPage = () => {
                 <div className="space-y-1.5">
                   <Label className="text-sm font-medium">{t('classLabel')}</Label>
                   <Select value={selectedClass} onValueChange={setSelectedClass}>
-                    <SelectTrigger className="bg-white/5 border-white/10 focus:border-emerald-500/50 rounded-xl h-11">
+ <SelectTrigger className="bg-surface border-border focus:border-emerald-500/50 rounded-xl h-11">
                       <SelectValue placeholder={t('selectClass')} />
                     </SelectTrigger>
                     <SelectContent>
@@ -409,7 +418,7 @@ const MarksPage = () => {
                 <div className="space-y-1.5">
                   <Label className="text-sm font-medium">{t('subjectSection')}</Label>
                   <Select value={selectedSubject} onValueChange={setSelectedSubject} disabled={!selectedClass}>
-                    <SelectTrigger className="bg-white/5 border-white/10 focus:border-emerald-500/50 rounded-xl h-11">
+ <SelectTrigger className="bg-surface border-border focus:border-emerald-500/50 rounded-xl h-11">
                       <SelectValue placeholder={selectedClass ? t('selectSubject') : t('selectClassFirst')} />
                     </SelectTrigger>
                     <SelectContent>
@@ -426,14 +435,14 @@ const MarksPage = () => {
                   </Label>
                   <Select value={selectedSeqId} onValueChange={setSelectedSeqId} disabled={!selectedSubject || sequenceOptions.length === 0}>
                     <SelectTrigger className={cn(
-                      'bg-white/5 border-white/10 focus:border-emerald-500/50 rounded-xl h-11',
-                      isSeqClosed && 'border-white/20 opacity-70',
+ 'bg-surface border-border focus:border-emerald-500/50 rounded-xl h-11',
+ isSeqClosed && 'border-border opacity-70',
                       selectedSeqObj?.status === 'open' && 'border-emerald-500/30 bg-emerald-500/5'
                     )}>
                       <SelectValue placeholder={
                         sequenceOptions.length === 0
-                          ? 'No sequences configured'
-                          : selectedSubject ? 'Select sequence' : t('selectSubjectFirst')
+                          ? t('marksNoSequencesConfigured')
+                          : selectedSubject ? t('selectSequence') : t('selectSubjectFirst')
                       } />
                     </SelectTrigger>
                     <SelectContent>
@@ -459,16 +468,16 @@ const MarksPage = () => {
               <AnimatePresence>
                 {isSeqClosed && (
                   <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-                    className="flex items-center gap-3 p-3.5 rounded-xl bg-white/5 border border-white/10">
+ className="flex items-center gap-3 p-3.5 rounded-xl bg-surface border border-border">
                     <Lock className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <p className="text-sm text-muted-foreground">This sequence is <strong>closed</strong>. Marks are read-only. Ask the admin to reopen it if needed.</p>
+                    <p className="text-sm text-muted-foreground">{t('marksSeqClosedBanner').split('{status}')[0]}<strong>{t('marksSeqClosedStatus')}</strong>{t('marksSeqClosedBanner').split('{status}')[1]}</p>
                   </motion.div>
                 )}
                 {isSeqUpcoming && (
                   <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
                     className="flex items-center gap-3 p-3.5 rounded-xl bg-amber-500/8 border border-amber-500/15">
                     <Calendar className="h-4 w-4 text-amber-400 shrink-0" />
-                    <p className="text-sm text-amber-300/80">This sequence is <strong>upcoming</strong>. Wait for the admin to open it before entering marks.</p>
+                    <p className="text-sm text-amber-300/80">{t('marksSeqUpcomingBanner').split('{status}')[0]}<strong>{t('marksSeqUpcomingStatus')}</strong>{t('marksSeqUpcomingBanner').split('{status}')[1]}</p>
                   </motion.div>
                 )}
                 {dupInfo && !checkingDup && (
@@ -496,7 +505,7 @@ const MarksPage = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     <Label className="text-sm whitespace-nowrap">{t('totalMarks')}:</Label>
-                    <Input type="number" className="w-20 bg-white/5 border-white/10 rounded-xl h-9 text-center"
+ <Input type="number" className="w-20 bg-surface border-border rounded-xl h-9 text-center"
                       value={totalMarks} onChange={e => setTotalMarks(e.target.value)} min={1}
                       disabled={isSeqClosed} />
                   </div>
@@ -544,7 +553,7 @@ const MarksPage = () => {
                             <div className="flex items-center gap-2">
                               <Input
                                 type="number" placeholder="—"
-                                className="w-20 text-right bg-white/5 border-white/10 focus:border-emerald-500/50 rounded-xl h-9"
+ className="w-20 text-right bg-surface border-border focus:border-emerald-500/50 rounded-xl h-9"
                                 value={val ?? ''}
                                 onChange={e => handleMarkChange(student.matricule, e.target.value)}
                                 step="0.5" min={0} max={totalMarks}

@@ -33,14 +33,14 @@ const Step = ({ n, label, active, done }) => (
     <div className={cn('h-7 w-7 rounded-full flex items-center justify-center font-black text-xs border transition-all',
       active ? 'bg-orange-500/20 border-orange-500/50 text-orange-300'
       : done  ? 'bg-green-500/15 border-green-500/40 text-green-400'
-      : 'bg-white/5 border-white/15')}>
+ : 'bg-surface border-border')}>
       {done ? <CheckCircle className="h-4 w-4" /> : n}
     </div>
     <span className="font-medium hidden sm:block">{label}</span>
   </div>
 );
 
-const Divider = () => <div className="h-px w-6 bg-white/10 hidden sm:block" />;
+const Divider = () => <div className="h-px w-6 bg-surface hidden sm:block" />;
 
 /* ─────────────────────────────────────────────────────── */
 const PunishPage = () => {
@@ -146,7 +146,7 @@ const PunishPage = () => {
 
         {/* Form card */}
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-          <div className="relative glass rounded-3xl p-7 border border-white/10 overflow-hidden"
+ <div className="relative glass rounded-3xl p-7 border border-border overflow-hidden"
             style={{ boxShadow: '0 8px 40px rgba(249,115,22,0.1)' }}>
             {/* Top accent */}
             <div className="absolute top-0 left-0 right-0 h-0.5 rounded-t-3xl"
@@ -173,7 +173,7 @@ const PunishPage = () => {
                       {t('classLabel')}
                     </Label>
                     <Select onValueChange={handleClassChange} value={selectedClass}>
-                      <SelectTrigger className="h-12 bg-white/5 border-white/10 rounded-xl focus:border-orange-500/50">
+ <SelectTrigger className="h-12 bg-surface border-border rounded-xl focus:border-orange-500/50">
                         <SelectValue placeholder={t('selectClassPlaceholder')} />
                       </SelectTrigger>
                       <SelectContent>
@@ -188,7 +188,7 @@ const PunishPage = () => {
                   <div className="space-y-2">
                     <Label className="flex items-center gap-2 text-sm font-bold">
                       <span className={cn('h-5 w-5 rounded-full flex items-center justify-center text-[10px] font-black border transition-all',
-                        step > 1 ? 'bg-orange-500/20 border-orange-500/40 text-orange-300' : 'bg-white/5 border-white/15 text-muted-foreground')}>2</span>
+ step > 1 ? 'bg-orange-500/20 border-orange-500/40 text-orange-300' : 'bg-surface border-border text-muted-foreground')}>2</span>
                       {t('studentLabel')}
                     </Label>
                     <SearchableStudentSelect
@@ -205,12 +205,12 @@ const PunishPage = () => {
                   <div className="space-y-2">
                     <Label className="flex items-center gap-2 text-sm font-bold">
                       <span className={cn('h-5 w-5 rounded-full flex items-center justify-center text-[10px] font-black border transition-all',
-                        step > 2 ? 'bg-orange-500/20 border-orange-500/40 text-orange-300' : 'bg-white/5 border-white/15 text-muted-foreground')}>3</span>
+ step > 2 ? 'bg-orange-500/20 border-orange-500/40 text-orange-300' : 'bg-surface border-border text-muted-foreground')}>3</span>
                       {t('offenseLabel')}
                     </Label>
                     <Input
                       placeholder={t('offensePlaceholder')}
-                      className="h-12 bg-white/5 border-white/10 focus:border-orange-500/50 rounded-xl"
+ className="h-12 bg-surface border-border focus:border-orange-500/50 rounded-xl"
                       value={form.reason}
                       onChange={e => setForm(prev => ({ ...prev, reason: e.target.value }))}
                     />
@@ -220,12 +220,12 @@ const PunishPage = () => {
                   <div className="space-y-2">
                     <Label className="flex items-center gap-2 text-sm font-bold">
                       <span className={cn('h-5 w-5 rounded-full flex items-center justify-center text-[10px] font-black border transition-all',
-                        step > 3 ? 'bg-orange-500/20 border-orange-500/40 text-orange-300' : 'bg-white/5 border-white/15 text-muted-foreground')}>4</span>
+ step > 3 ? 'bg-orange-500/20 border-orange-500/40 text-orange-300' : 'bg-surface border-border text-muted-foreground')}>4</span>
                       {t('punishmentLabel')}
                     </Label>
                     <Textarea
                       placeholder={t('punishmentPlaceholder')}
-                      className="min-h-[100px] bg-white/5 border-white/10 focus:border-orange-500/50 rounded-xl resize-none"
+ className="min-h-[100px] bg-surface border-border focus:border-orange-500/50 rounded-xl resize-none"
                       value={form.punishment}
                       onChange={e => setForm(prev => ({ ...prev, punishment: e.target.value }))}
                     />

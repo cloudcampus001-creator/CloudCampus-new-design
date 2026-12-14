@@ -142,13 +142,12 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
 
   const fetchContacts = async () => {
     if (!currentUserId) {
-      toast({ title: "Error", description: "User session not found. Please refresh." });
+      toast({ title: t('error'), description: t('chatErrorSessionNotFound') });
       return;
     }
     const schoolId = relatedContext?.schoolId;
-    const classId  = relatedContext?.classId;
     if (!schoolId || !Number.isFinite(schoolId) || schoolId <= 0) {
-      toast({ variant: 'destructive', title: "Error", description: "School not identified. Please log out and log in again." });
+      toast({ variant: 'destructive', title: t('error'), description: t('chatErrorSchoolMissing') });
       return;
     }
     setContactsLoading(true);
@@ -160,85 +159,72 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
         p_user_id:   String(currentUserId),
       });
       if (error) throw error;
-      let contacts = rpcData || [];
+      const rpcContacts = rpcData || [];
+      const schoolContacts = [];
+      const myDisplayName = currentUserName || currentUserRole;
 
-      // ── Parent fallback: always build the full contact list directly ──────
-      // The RPC may return partial/empty results depending on class assignment.
-      // For parents we always guarantee: Admins + VP in charge + DM in charge + Teachers of their class.
-      if (currentUserRole === 'parent') {
-        const hasAdmin   = contacts.some(c => c.contact_role === 'administrator');
-        const hasTeacher = contacts.some(c => c.contact_role === 'teacher');
+      const [{ data: admins }, { data: vps }, { data: dms }, { data: teachers }, { data: students }] =
+        await Promise.all([
+          supabase.from('administrators').select('id, name').eq('school_id', schoolId),
+          supabase.from('vice_principals').select('id, name').eq('school_id', schoolId),
+          supabase.from('discipline_masters').select('id, name').eq('school_id', schoolId),
+          supabase.from('teachers').select('id, name').eq('school_id', schoolId),
+          supabase.from('students').select('*').eq('school_id', schoolId),
+        ]);
 
-        // Only run fallback when the RPC came back missing critical contacts
-        if (!hasAdmin || !hasTeacher) {
-          const builtContacts = [];
+      (admins || []).forEach(a => schoolContacts.push({
+        contact_id: String(a.id), contact_role: 'administrator',
+        display_name: a.name, group_name: 'Administration',
+        sort_order: 1, my_display_name: myDisplayName,
+      }));
 
-          // 1. Administrators (school-wide)
-          const { data: admins } = await supabase
-            .from('administrators').select('id, name').eq('school_id', schoolId);
-          (admins || []).forEach(a => builtContacts.push({
-            contact_id: String(a.id), contact_role: 'administrator',
-            display_name: a.name, group_name: 'Administration',
-            sort_order: 1, my_display_name: currentUserName || 'Parent',
-          }));
+      (vps || []).forEach(vp => schoolContacts.push({
+        contact_id: String(vp.id), contact_role: 'vice_principal',
+        display_name: vp.name, group_name: 'Vice principals',
+        sort_order: 2, my_display_name: myDisplayName,
+      }));
 
-          // 2. VP and DM in charge of the class
-          if (classId) {
-            const { data: cls } = await supabase
-              .from('classes').select('vp_id, dm_id').eq('id', classId).maybeSingle();
+      (dms || []).forEach(dm => schoolContacts.push({
+        contact_id: String(dm.id), contact_role: 'discipline',
+        display_name: dm.name, group_name: 'Discipline',
+        sort_order: 3, my_display_name: myDisplayName,
+      }));
 
-            if (cls?.vp_id) {
-              const { data: vp } = await supabase
-                .from('vice_principals').select('id, name').eq('id', cls.vp_id).maybeSingle();
-              if (vp) builtContacts.push({
-                contact_id: String(vp.id), contact_role: 'vice_principal',
-                display_name: vp.name, group_name: 'Administration',
-                sort_order: 2, my_display_name: currentUserName || 'Parent',
-              });
-            }
+      (teachers || []).forEach(teacher => schoolContacts.push({
+        contact_id: String(teacher.id), contact_role: 'teacher',
+        display_name: teacher.name, group_name: 'Teachers',
+        sort_order: 4, my_display_name: myDisplayName,
+      }));
 
-            if (cls?.dm_id) {
-              const { data: dm } = await supabase
-                .from('discipline_masters').select('id, name').eq('id', cls.dm_id).maybeSingle();
-              if (dm) builtContacts.push({
-                contact_id: String(dm.id), contact_role: 'discipline',
-                display_name: dm.name, group_name: 'Administration',
-                sort_order: 3, my_display_name: currentUserName || 'Parent',
-              });
-            }
+      const seenParents = new Set();
+      (students || []).forEach(student => {
+        const parentName = student.parent_name || student.parentName;
+        if (!parentName) return;
+        const parentContactId = String(student.parent_id || student.id);
+        const parentKey = `parent:${parentContactId}`;
+        if (seenParents.has(parentKey)) return;
+        seenParents.add(parentKey);
+        schoolContacts.push({
+          contact_id: parentContactId, contact_role: 'parent',
+          display_name: parentName, group_name: 'Parents',
+          sort_order: 5, my_display_name: myDisplayName,
+        });
+      });
 
-            // 3. Teachers of the class (deduplicated)
-            const { data: timetableRows } = await supabase
-              .from('timetables').select('teacher_id, teachers(id, name), subject')
-              .eq('class_id', classId).eq('school_id', schoolId);
-
-            const seenTeachers = new Set();
-            (timetableRows || []).forEach(row => {
-              const teacher = row.teachers;
-              if (!teacher || seenTeachers.has(teacher.id)) return;
-              seenTeachers.add(teacher.id);
-              builtContacts.push({
-                contact_id: String(teacher.id), contact_role: 'teacher',
-                display_name: teacher.name, group_name: 'Teachers',
-                sort_order: 4, my_display_name: currentUserName || 'Parent',
-              });
-            });
-          }
-
-          // Merge: prefer RPC results when available, fill gaps from direct queries
-          const rpcIds = new Set(contacts.map(c => `${c.contact_role}:${c.contact_id}`));
-          const merged = [
-            ...contacts,
-            ...builtContacts.filter(c => !rpcIds.has(`${c.contact_role}:${c.contact_id}`)),
-          ];
-          contacts = merged;
-        }
-      }
+      const merged = [...rpcContacts, ...schoolContacts];
+      const seenContacts = new Set();
+      const contacts = merged.filter(c => {
+        const key = `${c.contact_role}:${c.contact_id}`;
+        if (String(c.contact_id) === String(currentUserId) && c.contact_role === currentUserRole) return false;
+        if (seenContacts.has(key)) return false;
+        seenContacts.add(key);
+        return true;
+      });
 
       setContacts(contacts);
     } catch (err) {
       console.error("Contacts fetch error:", err);
-      toast({ variant: 'destructive', title: "Error", description: "Could not load contacts." });
+      toast({ variant: 'destructive', title: t('error'), description: t('chatErrorLoadContacts') });
     } finally {
       setContactsLoading(false);
     }
@@ -380,15 +366,17 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
   const filteredContacts = getFilteredContacts();
   const sortedGroups = getSortedGroups(filteredContacts);
 
-  const getRoleBadgeColor = (role) => {
-    switch (role) {
-      case 'parent': return 'bg-blue-500/20 text-blue-400';
-      case 'teacher': return 'bg-indigo-500/20 text-indigo-400';
-      case 'administrator': return 'bg-red-500/20 text-red-400';
-      case 'vice_principal': return 'bg-pink-500/20 text-pink-400';
-      case 'discipline': return 'bg-orange-500/20 text-orange-400';
-      default: return 'bg-gray-500/20 text-gray-400';
-    }
+  const getRoleBadgeColor = () => 'bg-primary/10 text-primary';
+
+  const getGroupLabel = (group) => {
+    const map = {
+      Administration: t('administrationGroup'),
+      Teachers: t('teachersGroup'),
+      Parents: t('chatGroupParents'),
+      Discipline: t('chatGroupDiscipline'),
+      'Vice principals': t('chatGroupVicePrincipals'),
+    };
+    return map[group] || group;
   };
 
   const formatRole = (role) => {
@@ -479,7 +467,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
                 </Button>
                 <Button
                   size="icon"
-                  className="h-9 w-9 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-md"
+                  className="h-9 w-9 rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
                   onClick={() => { setShowNewChat(true); fetchContacts(); }}
                 >
                   <Plus className="w-4 h-4" />
@@ -567,7 +555,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
         {activeConv ? (
           <>
             {/* Chat Header */}
-            <div className="h-[60px] px-3 flex items-center justify-between bg-card/80 border-b border-white/5 shadow-sm z-10 shrink-0">
+            <div className="h-[60px] px-3 flex items-center justify-between bg-card border-b border-border z-10 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 {/* Back button - always visible on mobile, hidden on desktop */}
                 <Button
@@ -588,7 +576,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
                 <div className="min-w-0">
                   <h3 className="font-bold text-sm truncate leading-tight">{activeConv.display_name}</h3>
                   <div className="flex items-center gap-1.5">
-                    <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse shrink-0" />
+                    <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shrink-0" />
                     <span className="text-[10px] text-muted-foreground">Online</span>
                   </div>
                 </div>
@@ -657,10 +645,10 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
 
                           {/* Bubble */}
                           <div className={`
-                            px-3 py-2 rounded-2xl text-sm shadow-sm relative
+                            px-3 py-2 rounded-2xl text-sm relative
                             ${isMe
-                              ? 'bg-[#005c4b] dark:bg-[#005c4b] text-white rounded-tr-sm'
-                              : 'bg-card dark:bg-[#1f2c34] text-foreground rounded-tl-sm border border-white/5'
+                              ? 'bg-primary text-primary-foreground rounded-tr-sm'
+                              : 'bg-surface text-foreground rounded-tl-sm border border-border'
                             }
                           `}>
                             
@@ -777,7 +765,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
                 <Button
                   onClick={sendMessage}
                   disabled={(!messageInput.trim() && !selectedFile) || sending}
-                  className="h-10 w-10 shrink-0 rounded-full bg-primary hover:bg-primary/90 text-white p-0 shadow-md disabled:opacity-40 transition-all"
+                  className="h-10 w-10 shrink-0 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground p-0 disabled:opacity-40 transition-all"
                   title="Send"
                 >
                   {sending
@@ -805,7 +793,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
               <Plus className="w-4 h-4 mr-2" /> New Conversation
             </Button>
             <div className="mt-8 flex items-center gap-2 text-xs opacity-40">
-              <div className="w-2 h-2 bg-green-500 rounded-full" />
+              <div className="w-2 h-2 bg-primary rounded-full" />
               End-to-end encrypted
             </div>
           </div>
@@ -844,7 +832,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
                   <SelectContent>
                     <SelectItem value="all">All Contacts</SelectItem>
                     {availableGroups.map(group => (
-                      <SelectItem key={group} value={group}>{group}</SelectItem>
+                      <SelectItem key={group} value={group}>{getGroupLabel(group)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -899,14 +887,14 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
                                 <p className="font-medium text-sm truncate">{contact.display_name}</p>
                                 {startingChat && <Loader2 className="w-3 h-3 animate-spin text-muted-foreground shrink-0 ml-2" />}
                               </div>
-                              <p className="text-[11px] text-muted-foreground truncate opacity-70 mt-0.5">
-                                {contact.group_name === 'Teachers' ? 'Teacher' :
-                                  contact.group_name?.includes('Parent') ? 'Parent' :
-                                  contact.contact_role === 'vice_principal' ? 'Vice Principal' :
-                                  contact.contact_role === 'discipline' ? 'Discipline Master' :
-                                  contact.contact_role === 'administrator' ? 'Administrator' :
-                                  contact.contact_role}
-                              </p>
+                                    <p className="text-[11px] text-muted-foreground truncate opacity-70 mt-0.5">
+                                      {contact.contact_role === 'teacher' ? t('role_teacher') :
+                                        contact.contact_role === 'parent' ? t('role_parent') :
+                                        contact.contact_role === 'vice_principal' ? t('role_vp') :
+                                        contact.contact_role === 'discipline' ? t('role_dm') :
+                                        contact.contact_role === 'administrator' ? t('administratorLabel') :
+                                        contact.contact_role}
+                                    </p>
                             </div>
                           </button>
                         ))}

@@ -19,6 +19,7 @@ import { Helmet } from 'react-helmet';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/lib/utils';
 import PageTransition from '@/components/PageTransition';
 
@@ -28,13 +29,14 @@ const fadeUp  = { hidden: { opacity: 0, y: 14 }, visible: { opacity: 1, y: 0, tr
 
 /* ── Decision config ─────────────────────────────────────── */
 const DECISIONS = {
-  promoted:  { label: 'Promoted',         icon: TrendingUp,    bg: 'bg-emerald-500/15', border: 'border-emerald-500/25', text: 'text-emerald-400', btn: 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border-emerald-500/30' },
-  council:   { label: 'Council Decision', icon: Minus,         bg: 'bg-amber-500/15',   border: 'border-amber-500/25',   text: 'text-amber-400',   btn: 'bg-amber-500/20  hover:bg-amber-500/30  text-amber-300  border-amber-500/30'  },
-  repeating: { label: 'Repeating',        icon: TrendingDown,  bg: 'bg-red-500/15',     border: 'border-red-500/20',     text: 'text-red-400',     btn: 'bg-red-500/15    hover:bg-red-500/25    text-red-300    border-red-500/20'    },
-  excluded:  { label: 'Excluded',         icon: AlertTriangle, bg: 'bg-red-900/20',     border: 'border-red-800/30',     text: 'text-red-300',     btn: 'bg-red-900/20    hover:bg-red-900/30    text-red-300    border-red-800/30'    },
+  promoted:  { labelKey: 'vpPromotionDecisionPromoted', icon: TrendingUp,    bg: 'bg-emerald-500/15', border: 'border-emerald-500/25', text: 'text-emerald-400', btn: 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border-emerald-500/30' },
+  council:   { labelKey: 'parentYearEndCouncilLabel',   icon: Minus,         bg: 'bg-amber-500/15',   border: 'border-amber-500/25',   text: 'text-amber-400',   btn: 'bg-amber-500/20  hover:bg-amber-500/30  text-amber-300  border-amber-500/30'  },
+  repeating: { labelKey: 'parentYearEndRepeatingLabel', icon: TrendingDown,  bg: 'bg-red-500/15',     border: 'border-red-500/20',     text: 'text-red-400',     btn: 'bg-red-500/15    hover:bg-red-500/25    text-red-300    border-red-500/20'    },
+  excluded:  { labelKey: 'parentYearEndExcludedLabel',  icon: AlertTriangle, bg: 'bg-red-900/20',     border: 'border-red-800/30',     text: 'text-red-300',     btn: 'bg-red-900/20    hover:bg-red-900/30    text-red-300    border-red-800/30'    },
 };
 
 const DecisionPill = ({ d, size = 'sm' }) => {
+  const { t } = useLanguage();
   const cfg = DECISIONS[d];
   if (!cfg) return null;
   const Icon = cfg.icon;
@@ -45,7 +47,7 @@ const DecisionPill = ({ d, size = 'sm' }) => {
       cfg.bg, cfg.border, cfg.text
     )}>
       <Icon className={size === 'sm' ? 'h-2.5 w-2.5' : 'h-3 w-3'} />
-      {cfg.label}
+      {t(cfg.labelKey)}
     </span>
   );
 };
@@ -67,7 +69,9 @@ const MiniStat = ({ label, value, color }) => (
 );
 
 /* ── Decision selector inline ────────────────────────────── */
-const DecisionSelector = ({ current, onChange }) => (
+const DecisionSelector = ({ current, onChange }) => {
+  const { t } = useLanguage();
+  return (
   <div className="flex flex-wrap gap-1.5">
     {Object.entries(DECISIONS).map(([key, cfg]) => {
       const Icon = cfg.icon;
@@ -76,21 +80,23 @@ const DecisionSelector = ({ current, onChange }) => (
         <button key={key} type="button" onClick={() => onChange(key)}
           className={cn(
             'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-all',
-            active ? `${cfg.bg} ${cfg.border} ${cfg.text} ring-1 ring-offset-1 ring-offset-background ring-current/30` : 'bg-white/5 border-white/10 text-muted-foreground hover:bg-white/10'
+ active ? `${cfg.bg} ${cfg.border} ${cfg.text} ring-1 ring-offset-1 ring-offset-background ring-current/30` : 'bg-surface border-border text-muted-foreground hover:bg-muted'
           )}>
-          <Icon className="h-3 w-3" /> {cfg.label}
+          <Icon className="h-3 w-3" /> {t(cfg.labelKey)}
         </button>
       );
     })}
   </div>
-);
+  );
+};
 
 /* ═══════════════════════════════════════════════════════════ */
 const VPPromotionPage = () => {
   const { toast }  = useToast();
+  const { t }      = useLanguage();
   const schoolId   = localStorage.getItem('schoolId');
   const vpId       = localStorage.getItem('userId');
-  const vpName     = localStorage.getItem('userName') || 'Vice Principal';
+  const vpName     = localStorage.getItem('userName') || t('vicePrincipalLabel');
 
   /* ── State ──────────────────────────────────────────────── */
   const [classes,       setClasses]       = useState([]);
@@ -235,11 +241,11 @@ const VPPromotionPage = () => {
 
       setStudents(withAverages);
     } catch (e) {
-      toast({ variant: 'destructive', title: 'Error loading students', description: e.message });
+      toast({ variant: 'destructive', title: t('vpPromotionErrorLoading'), description: e.message });
     } finally {
       setLoading(false);
     }
-  }, [selectedClass, currentYear, toast]);
+  }, [selectedClass, currentYear, toast, t]);
 
   useEffect(() => { loadStudents(); }, [loadStudents]);
 
@@ -263,7 +269,7 @@ const VPPromotionPage = () => {
     });
     setOverrides(newOverrides);
     const count = students.filter(s => s.suggested === 'promoted').length;
-    toast({ title: `✅ ${count} students marked as Promoted`, description: 'Review and finalize when ready.' });
+    toast({ title: t('vpPromotionBulkTitle').replace('{count}', count), description: t('vpPromotionBulkDesc') });
   };
 
   /* ── Save individual student decision ────────────────────── */
@@ -271,7 +277,7 @@ const VPPromotionPage = () => {
     const decision = getDecision(s);
     const note     = getNote(s);
     if (!decision) {
-      toast({ variant: 'destructive', title: 'No decision', description: 'Select a decision first.' }); return;
+      toast({ variant: 'destructive', title: t('vpPromotionNoDecisionTitle'), description: t('vpPromotionNoDecisionDesc') }); return;
     }
     setSaving(s.matricule);
     try {
@@ -296,9 +302,9 @@ const VPPromotionPage = () => {
       ));
       // Clear override since it's now persisted
       setOverrides(p => { const n = { ...p }; delete n[s.matricule]; return n; });
-      toast({ title: '✅ Decision saved', description: `${s.name} → ${DECISIONS[decision]?.label}` });
+      toast({ title: t('vpPromotionSavedTitle'), description: t('vpPromotionSavedDesc').replace('{name}', s.name).replace('{label}', t(DECISIONS[decision]?.labelKey)) });
     } catch (e) {
-      toast({ variant: 'destructive', title: 'Error', description: e.message });
+      toast({ variant: 'destructive', title: t('error'), description: e.message });
     } finally { setSaving(null); }
   };
 
@@ -306,7 +312,7 @@ const VPPromotionPage = () => {
   const finalizeAll = async () => {
     const pending = students.filter(s => getDecision(s) && !s.alreadySaved || overrides[s.matricule]);
     if (pending.length === 0) {
-      toast({ title: 'All decisions already saved', description: 'Nothing new to finalize.' }); return;
+      toast({ title: t('vpPromotionAllSavedTitle'), description: t('vpPromotionAllSavedDesc') }); return;
     }
     setFinalizing(true);
     try {
@@ -326,11 +332,11 @@ const VPPromotionPage = () => {
       const { error } = await supabase.from('student_academic_history')
         .upsert(records, { onConflict: 'student_matricule,academic_year_id' });
       if (error) throw error;
-      toast({ title: `🎓 ${records.length} decisions finalized`, description: `${selectedClass.name} promotion records saved.` });
+      toast({ title: t('vpPromotionFinalizedTitle').replace('{count}', records.length), description: t('vpPromotionFinalizedDesc').replace('{className}', selectedClass.name) });
       setOverrides({});
       await loadStudents();
     } catch (e) {
-      toast({ variant: 'destructive', title: 'Finalize failed', description: e.message });
+      toast({ variant: 'destructive', title: t('vpPromotionFinalizeFailed'), description: e.message });
     } finally { setFinalizing(false); }
   };
 
@@ -347,6 +353,15 @@ const VPPromotionPage = () => {
   };
   const clearCaseCount = students.filter(s => s.suggested === 'promoted' && !s.alreadySaved).length;
 
+  const filterLabels = {
+    all: t('filterAll'),
+    promoted: t('vpPromotionDecisionPromoted'),
+    council: t('vpPromotionCouncil'),
+    repeating: t('parentYearEndRepeatingLabel'),
+    excluded: t('parentYearEndExcludedLabel'),
+    undecided: t('vpPromotionUndecided'),
+  };
+
   /* ── Filter + search ─────────────────────────────────────── */
   const filtered = students.filter(s => {
     const matchSearch = s.name.toLowerCase().includes(search.toLowerCase()) || s.matricule.toLowerCase().includes(search.toLowerCase());
@@ -360,8 +375,8 @@ const VPPromotionPage = () => {
       <div className="p-6 max-w-2xl mx-auto">
         <div className="glass rounded-2xl p-12 text-center border border-amber-500/15 bg-amber-500/5 space-y-3">
           <AlertTriangle className="h-12 w-12 text-amber-400/50 mx-auto" />
-          <p className="font-black text-lg">No Active Academic Year</p>
-          <p className="text-muted-foreground text-sm">The administrator must activate an academic year before promotions can be run.</p>
+          <p className="font-black text-lg">{t('vpPromotionNoYearTitle')}</p>
+          <p className="text-muted-foreground text-sm">{t('vpPromotionNoYearDesc')}</p>
         </div>
       </div>
     </PageTransition>
@@ -370,21 +385,21 @@ const VPPromotionPage = () => {
   return (
     <PageTransition>
       <Helmet>
-        <title>Promotion Engine — CloudCampus</title>
-        <meta name="description" content="Review student averages and promote classes to the next academic year." />
+        <title>{t('vpPromotionMetaTitle')}</title>
+        <meta name="description" content={t('vpPromotionMetaDesc')} />
       </Helmet>
       <div className="p-4 md:p-6 space-y-6 max-w-5xl mx-auto">
 
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="space-y-1">
           <h1 className="text-2xl font-black flex items-center gap-3">
-            <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 border border-purple-500/25 flex items-center justify-center">
-              <GraduationCap className="h-5 w-5 text-purple-400" />
+ <div className="h-10 w-10 rounded-2xl bg-gradient-to-br border border-primary/30 flex items-center justify-center">
+ <GraduationCap className="h-5 w-5 text-primary" />
             </div>
-            Promotion Engine
+            {t('vpPromotionTitle')}
           </h1>
           <p className="text-muted-foreground text-sm pl-14">
-            {currentYear.name} · Deliberate and record promotion decisions per class.
+            {t('vpPromotionSubtitle').replace('{year}', currentYear.name)}
           </p>
         </motion.div>
 
@@ -395,8 +410,8 @@ const VPPromotionPage = () => {
               <button key={cls.id} onClick={() => { setSelectedClass(cls); setSearch(''); setFilterDec('all'); }}
                 className={cn('px-4 py-2.5 rounded-xl text-sm font-bold border transition-all',
                   selectedClass?.id === cls.id
-                    ? 'bg-purple-500/20 border-purple-500/30 text-purple-300 shadow-lg shadow-purple-500/10'
-                    : 'bg-white/5 border-white/10 text-muted-foreground hover:bg-white/8')}>
+ ? 'bg-primary/10 border-primary/30 text-primary shadow-lg '
+ : 'bg-surface border-border text-muted-foreground hover:bg-muted')}>
                 {cls.name}
                 {cls.class_levels && (
                   <span className="ml-1.5 text-[10px] opacity-60">{cls.class_levels.name}</span>
@@ -410,8 +425,8 @@ const VPPromotionPage = () => {
         {classes.length === 0 && (
           <div className="glass rounded-2xl p-12 text-center border border-white/8">
             <Users className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" />
-            <p className="font-bold text-muted-foreground">No classes assigned to you</p>
-            <p className="text-xs text-muted-foreground/60 mt-1">Contact the administrator to assign classes to your account.</p>
+            <p className="font-bold text-muted-foreground">{t('vpPromotionNoClasses')}</p>
+            <p className="text-xs text-muted-foreground/60 mt-1">{t('vpPromotionNoClassesDesc')}</p>
           </div>
         )}
 
@@ -419,12 +434,12 @@ const VPPromotionPage = () => {
           <>
             {/* Stats row */}
             <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
-              <MiniStat label="Total"     value={stats.total}     color="border-white/8" />
-              <MiniStat label="Promoted"  value={stats.promoted}  color="border-emerald-500/20 bg-emerald-500/5" />
-              <MiniStat label="Council"   value={stats.council}   color="border-amber-500/20 bg-amber-500/5" />
-              <MiniStat label="Repeating" value={stats.repeating} color="border-red-500/20 bg-red-500/5" />
-              <MiniStat label="Excluded"  value={stats.excluded}  color="border-violet-500/20 bg-violet-500/5" />
-              <MiniStat label="Unsaved"   value={stats.pending}   color={stats.pending > 0 ? 'border-indigo-500/20 bg-indigo-500/5' : 'border-white/8'} />
+              <MiniStat label={t('totalMarks')}     value={stats.total}     color="border-white/8" />
+              <MiniStat label={t('vpPromotionDecisionPromoted')}  value={stats.promoted}  color="border-emerald-500/20 bg-emerald-500/5" />
+              <MiniStat label={t('vpPromotionCouncil')}   value={stats.council}   color="border-amber-500/20 bg-amber-500/5" />
+              <MiniStat label={t('parentYearEndRepeatingLabel')} value={stats.repeating} color="border-red-500/20 bg-red-500/5" />
+ <MiniStat label={t('parentYearEndExcludedLabel')} value={stats.excluded} color="border-primary/30 bg-primary/10" />
+ <MiniStat label={t('vpPromotionUnsaved')} value={stats.pending} color={stats.pending > 0 ? 'border-primary/30 bg-primary/10' : 'border-white/8'} />
             </div>
 
             {/* Action bar */}
@@ -432,8 +447,8 @@ const VPPromotionPage = () => {
               {/* Search */}
               <div className="relative flex-1 min-w-[180px]">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search student..." value={search} onChange={e => setSearch(e.target.value)}
-                  className="pl-9 bg-white/5 border-white/10 h-9" />
+                <Input placeholder={t('vpPromotionSearchStudent')} value={search} onChange={e => setSearch(e.target.value)}
+ className="pl-9 bg-surface border-border h-9" />
               </div>
 
               {/* Filter pills */}
@@ -441,8 +456,8 @@ const VPPromotionPage = () => {
                 {['all', 'promoted', 'council', 'repeating', 'excluded', 'undecided'].map(f => (
                   <button key={f} onClick={() => setFilterDec(f)}
                     className={cn('px-3 py-1.5 rounded-lg text-xs font-bold border capitalize transition-all',
-                      filterDec === f ? 'bg-purple-500/20 border-purple-500/30 text-purple-300' : 'bg-white/5 border-white/10 text-muted-foreground hover:bg-white/8')}>
-                    {f}
+ filterDec === f ? 'bg-primary/10 border-primary/30 text-primary' : 'bg-surface border-border text-muted-foreground hover:bg-muted')}>
+                    {filterLabels[f]}
                     {f !== 'all' && f !== 'undecided' && stats[f] > 0 && (
                       <span className="ml-1 opacity-60">({stats[f]})</span>
                     )}
@@ -453,22 +468,22 @@ const VPPromotionPage = () => {
               {/* Bulk + refresh + finalize */}
               <div className="flex items-center gap-2 ml-auto shrink-0 flex-wrap">
                 <button onClick={loadStudents} disabled={loading}
-                  className="h-9 w-9 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 flex items-center justify-center transition-all">
+ className="h-9 w-9 rounded-xl bg-surface border border-border hover:bg-muted flex items-center justify-center transition-all">
                   <RefreshCw className={cn('h-4 w-4 text-muted-foreground', loading && 'animate-spin')} />
                 </button>
                 {clearCaseCount > 0 && (
                   <button onClick={bulkPromoteClear}
                     className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/25 transition-all">
-                    <Sparkles className="h-3.5 w-3.5" /> Promote Clear ({clearCaseCount})
+                    <Sparkles className="h-3.5 w-3.5" /> {t('vpPromotionPromoteClear').replace('{count}', clearCaseCount)}
                   </button>
                 )}
                 <button onClick={finalizeAll} disabled={finalizing || stats.pending === 0}
                   className={cn('flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all border',
                     stats.pending > 0
-                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white border-transparent shadow-lg shadow-purple-500/25'
-                      : 'bg-white/5 border-white/10 text-muted-foreground cursor-not-allowed')}>
+ ? 'bg-gradient-to-r hover:opacity-90 text-white border-transparent shadow-lg '
+ : 'bg-surface border-border text-muted-foreground cursor-not-allowed')}>
                   {finalizing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Flag className="h-3.5 w-3.5" />}
-                  Finalize All ({stats.pending})
+                  {t('vpPromotionFinalizeAll').replace('{count}', stats.pending)}
                 </button>
               </div>
             </div>
@@ -477,9 +492,9 @@ const VPPromotionPage = () => {
             <div className="flex items-start gap-3 p-3.5 rounded-xl bg-blue-500/8 border border-blue-500/15">
               <Info className="h-4 w-4 text-blue-400 shrink-0 mt-0.5" />
               <p className="text-xs text-blue-300/80">
-                <strong>Council zone:</strong> averages between {currentYear.council_zone_min} and {currentYear.council_zone_max}/20 — deliberate these manually.
-                Students with ≥ {currentYear.promotion_threshold}/20 are auto-suggested as Promoted.
-                Unjustified absences ≥ {currentYear.max_unjustified_hours}h → Excluded.
+                <strong>{t('vpPromotionInfoCouncilLabel')}</strong> {t('vpPromotionInfoCouncilRest').replace('{min}', currentYear.council_zone_min).replace('{max}', currentYear.council_zone_max)}
+                {' '}{t('vpPromotionInfoPromoted').replace('{threshold}', currentYear.promotion_threshold)}
+                {' '}{t('vpPromotionInfoExcluded').replace('{hours}', currentYear.max_unjustified_hours)}
               </p>
             </div>
 
@@ -487,14 +502,14 @@ const VPPromotionPage = () => {
             {loading ? (
               <div className="space-y-2">
                 {[...Array(5)].map((_, i) => (
-                  <div key={i} className="animate-pulse h-16 rounded-2xl bg-white/5" />
+ <div key={i} className="animate-pulse h-16 rounded-2xl bg-surface" />
                 ))}
               </div>
             ) : filtered.length === 0 ? (
               <div className="glass rounded-2xl p-12 text-center border border-white/8">
                 <Users className="h-10 w-10 text-muted-foreground/30 mx-auto mb-2" />
                 <p className="font-bold text-muted-foreground">
-                  {students.length === 0 ? 'No students found in this class' : 'No results match your filter'}
+                  {students.length === 0 ? t('vpPromotionNoStudents') : t('vpPromotionNoResults')}
                 </p>
               </div>
             ) : (
@@ -512,7 +527,7 @@ const VPPromotionPage = () => {
                       <div className={cn(
                         'glass rounded-2xl border transition-all overflow-hidden',
                         decision ? `${cfg?.border} ${cfg?.bg}` : 'border-white/8',
-                        isDirty && 'ring-1 ring-indigo-500/30'
+ isDirty && 'ring-1 ring-primary/30'
                       )}>
                         {/* Main row */}
                         <div className="flex items-center gap-3 px-4 py-3">
@@ -532,7 +547,7 @@ const VPPromotionPage = () => {
                                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
                               )}
                               {isDirty && (
-                                <span className="text-[10px] font-bold text-indigo-400 bg-indigo-500/10 px-1.5 py-0.5 rounded border border-indigo-500/20">unsaved</span>
+ <span className="text-[10px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded border border-primary/30">{t('vpPromotionUnsavedBadge')}</span>
                               )}
                             </div>
                             <p className="text-xs text-muted-foreground">{s.matricule}</p>
@@ -541,24 +556,24 @@ const VPPromotionPage = () => {
                           {/* Suggested vs final */}
                           <div className="hidden md:flex items-center gap-2 shrink-0">
                             {s.suggested && s.suggested !== decision && (
-                              <span className="text-[10px] text-muted-foreground">suggested:</span>
+                              <span className="text-[10px] text-muted-foreground">{t('vpPromotionSuggested')}</span>
                             )}
                             {s.suggested && s.suggested !== decision && <DecisionPill d={s.suggested} />}
                             {decision && <DecisionPill d={decision} />}
-                            {!decision && <span className="text-xs text-muted-foreground italic">no decision</span>}
+                            {!decision && <span className="text-xs text-muted-foreground italic">{t('vpPromotionNoDecisionShort')}</span>}
                           </div>
 
                           {/* Expand + save */}
                           <div className="flex items-center gap-2 shrink-0">
                             {isDirty && (
                               <button onClick={() => saveOne(s)} disabled={saving === s.matricule}
-                                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/25 transition-all">
+ className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-primary/10 hover:bg-primary/10 text-primary border border-primary/30 transition-all">
                                 {saving === s.matricule ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
-                                Save
-                              </button>
+                                {t('save')}
+                               </button>
                             )}
                             <button onClick={() => setExpandedId(isExpanded ? null : s.matricule)}
-                              className="h-8 w-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center transition-all">
+ className="h-8 w-8 rounded-lg bg-surface hover:bg-muted border border-border flex items-center justify-center transition-all">
                               {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                             </button>
                           </div>
@@ -577,7 +592,7 @@ const VPPromotionPage = () => {
                               {/* Decision selector */}
                               <div className="space-y-2">
                                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70">
-                                  Promotion Decision
+                                  {t('vpPromotionDecisionHeading')}
                                 </p>
                                 <DecisionSelector
                                   current={decision}
@@ -588,26 +603,26 @@ const VPPromotionPage = () => {
                               {/* VP Note */}
                               <div className="space-y-1.5">
                                 <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70">
-                                  VP Note (optional — permanent record)
+                                  {t('vpPromotionNoteHeading')}
                                 </p>
                                 <textarea
                                   value={note}
                                   onChange={e => setNote(s.matricule, e.target.value)}
-                                  placeholder="Add a deliberation note for this student's permanent record..."
+                                  placeholder={t('vpPromotionNotePlaceholder')}
                                   rows={2}
-                                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-purple-500/40 transition-colors placeholder:text-muted-foreground/40"
+ className="w-full bg-surface border border-border rounded-xl px-3 py-2 text-sm resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:border-primary/30 transition-colors placeholder:text-muted-foreground/40"
                                 />
                               </div>
 
                               <div className="flex gap-2">
                                 <button onClick={() => setExpandedId(null)}
-                                  className="px-4 py-2 rounded-xl text-sm font-semibold border border-white/10 bg-white/5 hover:bg-white/10 transition-all">
-                                  Collapse
+ className="px-4 py-2 rounded-xl text-sm font-semibold border border-border bg-surface hover:bg-muted transition-all">
+                                  {t('vpPromotionCollapse')}
                                 </button>
                                 <button onClick={() => saveOne(s)} disabled={saving === s.matricule || !decision}
-                                  className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white transition-all disabled:opacity-50 shadow-lg shadow-purple-500/20">
+ className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r hover:opacity-90 text-white transition-all disabled:opacity-50 shadow-lg ">
                                   {saving === s.matricule ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-                                  Save Decision
+                                  {t('vpPromotionSaveDecision')}
                                 </button>
                               </div>
                             </motion.div>
@@ -625,22 +640,22 @@ const VPPromotionPage = () => {
               <div className="glass rounded-2xl p-4 border border-white/8 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex flex-wrap gap-4 text-sm">
                   <span className="text-muted-foreground">
-                    {stats.saved} / {stats.total} saved
+                    {t('vpPromotionSavedCount').replace('{saved}', stats.saved).replace('{total}', stats.total)}
                   </span>
                   {stats.undecided > 0 && (
-                    <span className="text-amber-400 font-bold">{stats.undecided} without decision</span>
+                    <span className="text-amber-400 font-bold">{t('vpPromotionWithoutDecision').replace('{count}', stats.undecided)}</span>
                   )}
                   {stats.council > 0 && (
-                    <span className="text-amber-400">{stats.council} in council zone</span>
+                    <span className="text-amber-400">{t('vpPromotionInCouncil').replace('{count}', stats.council)}</span>
                   )}
                 </div>
                 <button onClick={finalizeAll} disabled={finalizing || stats.pending === 0}
                   className={cn('flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all border',
                     stats.pending > 0
-                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white border-transparent shadow-lg shadow-purple-500/25'
-                      : 'bg-white/5 border-white/10 text-muted-foreground cursor-not-allowed')}>
+ ? 'bg-gradient-to-r hover:opacity-90 text-white border-transparent shadow-lg '
+ : 'bg-surface border-border text-muted-foreground cursor-not-allowed')}>
                   {finalizing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Flag className="h-4 w-4" />}
-                  Finalize {stats.pending} Unsaved Decisions
+                  {t('vpPromotionFinalizeUnsaved').replace('{count}', stats.pending)}
                 </button>
               </div>
             )}

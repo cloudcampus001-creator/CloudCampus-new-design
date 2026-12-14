@@ -56,7 +56,7 @@ export function DocumentViewerModal({ isOpen, onClose, doc }) {
       <DialogContent className="max-w-6xl w-[95vw] h-[90vh] p-0 flex flex-col bg-slate-950 border-slate-800 text-slate-100 gap-0 shadow-2xl overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
         
         {/* Header - Internal Toolbar */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900/80 backdrop-blur-md z-10">
+ <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900/80 z-10">
            <div className="flex items-center gap-3 overflow-hidden">
              <div className="p-2 bg-blue-500/10 rounded-lg text-blue-400 hidden sm:block">
                 <FileText className="w-5 h-5" />
@@ -116,7 +116,7 @@ export function DocumentViewerModal({ isOpen, onClose, doc }) {
                   key="content"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="w-full h-full flex items-center justify-center bg-white/5"
+ className="w-full h-full flex items-center justify-center bg-surface"
                 >
                     {isPDF ? (
                         <iframe 

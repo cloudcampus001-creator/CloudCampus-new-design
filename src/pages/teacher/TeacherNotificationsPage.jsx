@@ -41,7 +41,7 @@ const groupByDay = (items) => {
 
 /* type → style mapping */
 const TYPE_STYLE = {
-  school:  { icon: School, dot: 'bg-indigo-500', ring: 'ring-indigo-500/30', label: 'School-wide', labelCls: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/25' },
+ school: { icon: School, dot: 'bg-primary', ring: 'ring-primary/30', label: 'School-wide', labelCls: 'bg-primary/10 text-primary border-primary/30' },
   teacher: { icon: User,   dot: 'bg-teal-500',   ring: 'ring-teal-500/30',   label: 'Personal',    labelCls: 'bg-teal-500/15  text-teal-400  border-teal-500/25'   },
   default: { icon: Info,   dot: 'bg-emerald-500',ring: 'ring-emerald-500/30',label: 'General',     labelCls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25' },
 };
@@ -129,7 +129,7 @@ const TeacherNotificationsPage = () => {
                     'flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold border transition-all duration-200',
                     filter === f.id
                       ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white border-transparent shadow-md shadow-emerald-500/25'
-                      : 'bg-white/4 border-white/10 text-muted-foreground hover:text-foreground hover:bg-white/8'
+ : 'bg-white/4 border-border text-muted-foreground hover:text-foreground hover:bg-muted'
                   )}>
                   {f.label}
                   <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded-full',
@@ -149,7 +149,7 @@ const TeacherNotificationsPage = () => {
           {!loading && visible.length === 0 && (
             <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
               className="glass rounded-2xl p-16 flex flex-col items-center text-center gap-4">
-              <div className="p-5 rounded-3xl bg-white/5"><Bell className="h-10 w-10 text-muted-foreground opacity-30" /></div>
+ <div className="p-5 rounded-3xl bg-surface"><Bell className="h-10 w-10 text-muted-foreground opacity-30" /></div>
               <div>
                 <h2 className="font-bold text-base">All caught up</h2>
                 <p className="text-sm text-muted-foreground mt-1">{t('noNotificationsDesc')}</p>
@@ -183,11 +183,11 @@ const TeacherNotificationsPage = () => {
                           st.dot, st.ring
                         )} />
 
-                        <div className="glass rounded-2xl p-4 border border-white/8 hover:border-emerald-500/25 hover:bg-white/4 transition-all duration-200 active:scale-[0.99]">
+ <div className="glass rounded-2xl p-4 border border-white/8 hover:border-emerald-500/25 hover:bg-muted transition-all duration-200 active:scale-[0.99]">
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex items-start gap-3 flex-1 min-w-0">
-                              <div className={cn('p-2 rounded-xl shrink-0 mt-0.5', st.labelCls.includes('indigo') ? 'bg-indigo-500/15' : st.labelCls.includes('teal') ? 'bg-teal-500/15' : 'bg-emerald-500/15')}>
-                                <st.icon className={cn('h-4 w-4', st.labelCls.includes('indigo') ? 'text-indigo-400' : st.labelCls.includes('teal') ? 'text-teal-400' : 'text-emerald-400')} />
+ <div className={cn('p-2 rounded-xl shrink-0 mt-0.5', st.labelCls.includes('indigo') ? 'bg-primary/10' : st.labelCls.includes('teal') ? 'bg-teal-500/15' : 'bg-emerald-500/15')}>
+ <st.icon className={cn('h-4 w-4', st.labelCls.includes('indigo') ? 'text-primary' : st.labelCls.includes('teal') ? 'text-teal-400' : 'text-emerald-400')} />
                               </div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">

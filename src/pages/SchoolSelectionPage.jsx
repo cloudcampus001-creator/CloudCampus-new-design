@@ -87,7 +87,7 @@ const SchoolSelectionPage = () => {
         <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
           <div className="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full bg-blue-600/10 blur-[120px]" />
           <div className="absolute top-1/3 -right-40 w-[500px] h-[500px] rounded-full bg-cyan-500/8 blur-[100px]" />
-          <div className="absolute -bottom-60 left-1/3 w-[700px] h-[700px] rounded-full bg-indigo-600/8 blur-[140px]" />
+ <div className="absolute -bottom-60 left-1/3 w-[700px] h-[700px] rounded-full bg-primary/10 blur-[140px]" />
           {/* Grid */}
           <div className="absolute inset-0 opacity-[0.018]"
             style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.15) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.15) 1px,transparent 1px)', backgroundSize: '48px 48px' }} />
@@ -140,7 +140,7 @@ const SchoolSelectionPage = () => {
 
               {/* Floating mini dashboard card */}
               <div className="relative mt-2">
-                <div className="glass rounded-2xl p-5 border border-white/10 shadow-2xl max-w-xs">
+ <div className="glass rounded-2xl p-5 border border-border shadow-2xl max-w-xs">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="h-9 w-9 rounded-xl bg-primary flex items-center justify-center">
                       <School className="h-4 w-4 text-primary-foreground" />
@@ -155,7 +155,7 @@ const SchoolSelectionPage = () => {
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-center">
                     {[['480','Élèves'],['36','Profs'],['94%','Présence']].map(([v,l]) => (
-                      <div key={l} className="bg-white/5 rounded-xl py-2">
+ <div key={l} className="bg-surface rounded-xl py-2">
                         <p className="font-black text-base text-foreground">{v}</p>
                         <p className="text-[10px] text-muted-foreground">{l}</p>
                       </div>
@@ -174,7 +174,7 @@ const SchoolSelectionPage = () => {
             <motion.div initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}>
 
-              <div className="glass rounded-3xl p-8 shadow-2xl border border-white/10 border-t-2 border-t-blue-500/70 relative overflow-hidden">
+ <div className="glass rounded-3xl p-8 shadow-2xl border border-border border-t-2 border-t-blue-500/70 relative overflow-hidden">
                 {/* Subtle inner glow */}
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-px bg-primary/40" />
 
@@ -193,7 +193,7 @@ const SchoolSelectionPage = () => {
                   {/* School count pill */}
                   {!loading && schools.length > 0 && (
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10">
+ <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface border border-border">
                         <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
                         <span className="font-semibold text-blue-400">{schools.length}</span> {t('schoolsFound')}
                       </span>
@@ -209,7 +209,7 @@ const SchoolSelectionPage = () => {
                     value={query}
                     onChange={e => setQuery(e.target.value)}
                     placeholder={t('searchSchoolPlaceholder')}
-                    className="w-full pl-10 pr-4 h-12 rounded-xl bg-white/5 border border-white/10 focus:border-blue-500/50 focus:bg-white/8 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring text-sm transition-all placeholder:text-muted-foreground/60"
+ className="w-full pl-10 pr-4 h-12 rounded-xl bg-surface border border-border focus:border-blue-500/50 focus:bg-white/8 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring text-sm transition-all placeholder:text-muted-foreground/60"
                   />
                 </div>
 
@@ -236,10 +236,10 @@ const SchoolSelectionPage = () => {
                             variants={fadeUp}
                             onClick={() => setSelectedSchool(school)}
                             className={`w-full flex items-center gap-3.5 px-4 py-3.5 text-left transition-all duration-150 active:scale-[0.99] ${
-                              idx !== 0 ? 'border-t border-white/5' : ''
+ idx !== 0 ? 'border-t border-border' : ''
                             } ${isSelected
                                 ? 'bg-blue-500/15 border-l-2 border-l-blue-400'
-                                : 'hover:bg-white/5'
+ : 'hover:bg-muted'
                             }`}
                           >
                             <SchoolAvatar name={school.name} />

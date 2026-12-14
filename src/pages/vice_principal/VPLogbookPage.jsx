@@ -44,7 +44,7 @@ const Breadcrumb = ({ items }) => (
       <React.Fragment key={i}>
         {i > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/40" />}
         {item.onClick
-          ? <button onClick={item.onClick} className="hover:text-purple-400 underline underline-offset-2 transition-colors font-medium">{item.label}</button>
+ ? <button onClick={item.onClick} className="hover:text-primary underline underline-offset-2 transition-colors font-medium">{item.label}</button>
           : <span className="text-foreground font-bold">{item.label}</span>
         }
       </React.Fragment>
@@ -169,7 +169,7 @@ const VPLogbookPage = ({ selectedClass }) => {
     return (
       <PageTransition>
         <div className="flex flex-col items-center justify-center h-[50vh] text-center gap-4">
-          <div className="p-5 rounded-3xl bg-white/5"><BookOpen className="h-10 w-10 text-muted-foreground opacity-30" /></div>
+ <div className="p-5 rounded-3xl bg-surface"><BookOpen className="h-10 w-10 text-muted-foreground opacity-30" /></div>
           <p className="text-sm text-muted-foreground">{t('noClassSelected')}</p>
         </div>
       </PageTransition>
@@ -187,7 +187,7 @@ const VPLogbookPage = ({ selectedClass }) => {
 
           {/* Header */}
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-            <h1 className="text-3xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">
+ <h1 className="text-3xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r ">
               {t('eLogbookReview')}
             </h1>
             <p className="text-sm text-muted-foreground mt-1">{t('eLogbookDesc')}</p>
@@ -198,7 +198,7 @@ const VPLogbookPage = ({ selectedClass }) => {
             <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
               className="flex items-center gap-3">
               <button onClick={() => goToLevel(level - 1)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-sm font-medium transition-all active:scale-95">
+ className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-border hover:bg-muted text-sm font-medium transition-all active:scale-95">
                 <ChevronLeft className="h-4 w-4" /> {t('back')}
               </button>
               <Breadcrumb items={breadcrumbs} />
@@ -213,12 +213,12 @@ const VPLogbookPage = ({ selectedClass }) => {
                 {loadingStats ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                     {[0,1,2,3,4,5].map(i => (
-                      <div key={i} className="h-24 rounded-2xl bg-white/5 animate-pulse" />
+ <div key={i} className="h-24 rounded-2xl bg-surface animate-pulse" />
                     ))}
                   </div>
                 ) : subjectStats.length === 0 ? (
                   <div className="glass rounded-2xl p-14 flex flex-col items-center text-center gap-4">
-                    <div className="p-5 rounded-3xl bg-white/5"><BookOpen className="h-9 w-9 text-muted-foreground opacity-30" /></div>
+ <div className="p-5 rounded-3xl bg-surface"><BookOpen className="h-9 w-9 text-muted-foreground opacity-30" /></div>
                     <p className="text-sm text-muted-foreground">{t('noLogbookEntries')}</p>
                   </div>
                 ) : (
@@ -227,10 +227,10 @@ const VPLogbookPage = ({ selectedClass }) => {
                     {subjectStats.map(({ subject, total, pending }) => (
                       <motion.button key={subject} variants={fadeUp}
                         onClick={() => handlePickSubject(subject)}
-                        className="relative group flex items-center gap-4 p-5 rounded-2xl border border-white/10 bg-white/3 hover:bg-purple-500/6 hover:border-purple-500/35 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-200 text-left active:scale-[0.98]">
+ className="relative group flex items-center gap-4 p-5 rounded-2xl border border-border bg-white/3 hover:bg-primary/10 hover:border-primary/30 hover:shadow-lg transition-all duration-200 text-left active:scale-[0.98]">
                         {/* Subject initial */}
-                        <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-purple-500/30 to-pink-500/20 flex items-center justify-center shrink-0">
-                          <span className="text-purple-300 font-black text-xl">{subject.charAt(0).toUpperCase()}</span>
+ <div className="h-12 w-12 rounded-2xl bg-gradient-to-br flex items-center justify-center shrink-0">
+ <span className="text-primary font-black text-xl">{subject.charAt(0).toUpperCase()}</span>
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="font-bold truncate">{subject}</p>
@@ -244,7 +244,7 @@ const VPLogbookPage = ({ selectedClass }) => {
                               {pending}
                             </span>
                           )}
-                          <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-purple-400 group-hover:translate-x-0.5 transition-all" />
+ <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
                         </div>
                       </motion.button>
                     ))}
@@ -258,7 +258,7 @@ const VPLogbookPage = ({ selectedClass }) => {
               <motion.div key="l1" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
                 {loadingEntries ? (
                   <div className="space-y-3">
-                    {[0,1,2].map(i => <div key={i} className="h-20 rounded-2xl bg-white/5 animate-pulse" />)}
+ {[0,1,2].map(i => <div key={i} className="h-20 rounded-2xl bg-surface animate-pulse" />)}
                   </div>
                 ) : entries.length === 0 ? (
                   <div className="glass rounded-2xl p-12 text-center text-muted-foreground text-sm">
@@ -269,7 +269,7 @@ const VPLogbookPage = ({ selectedClass }) => {
                     {entries.map((entry) => (
                       <motion.button key={entry.id} variants={fadeUp}
                         onClick={() => handleOpenEntry(entry)}
-                        className="group w-full flex items-center justify-between p-4 rounded-2xl border border-white/8 bg-white/3 hover:bg-purple-500/5 hover:border-purple-500/25 transition-all text-left gap-4 active:scale-[0.99]">
+ className="group w-full flex items-center justify-between p-4 rounded-2xl border border-white/8 bg-white/3 hover:bg-primary/10 hover:border-primary/30 transition-all text-left gap-4 active:scale-[0.99]">
                         <div className="flex-1 min-w-0 space-y-1">
                           <p className="font-semibold truncate">{entry.topic}</p>
                           {entry.sub_topics && (
@@ -291,7 +291,7 @@ const VPLogbookPage = ({ selectedClass }) => {
                         </div>
                         <div className="shrink-0 flex items-center gap-2">
                           <StatusPill status={entry.status || 'pending'} t={t} />
-                          <ChevronRight className="h-4 w-4 text-muted-foreground/40 group-hover:text-purple-400 group-hover:translate-x-0.5 transition-all" />
+ <ChevronRight className="h-4 w-4 text-muted-foreground/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
                         </div>
                       </motion.button>
                     ))}
@@ -347,13 +347,13 @@ const VPLogbookPage = ({ selectedClass }) => {
 
                   {/* Comment textarea */}
                   <div className="space-y-3">
-                    <p className="text-[10px] font-bold text-purple-400/70 uppercase tracking-widest flex items-center gap-1.5">
+ <p className="text-[10px] font-bold text-primary/70 uppercase tracking-widest flex items-center gap-1.5">
                       <MessageSquare className="h-3.5 w-3.5" />
                       {selectedEntry.vp_comment ? t('updateComment') : t('addComment')}
                     </p>
                     <Textarea
                       placeholder={`${t('commentPlaceholder').replace('the teacher', selectedEntry.teacher_name || 'the teacher')}`}
-                      className="bg-white/5 border-white/10 focus:border-purple-500/50 min-h-[110px] resize-none rounded-xl"
+ className="bg-surface border-border focus:border-primary/30 min-h-[110px] resize-none rounded-xl"
                       value={comment}
                       onChange={e => setComment(e.target.value)}
                     />
@@ -364,7 +364,7 @@ const VPLogbookPage = ({ selectedClass }) => {
                       <button
                         onClick={handleSendComment}
                         disabled={!comment.trim() || sending}
-                        className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white text-sm font-semibold shadow-md shadow-purple-500/25 transition-all active:scale-95 disabled:opacity-50 shrink-0">
+ className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r text-white text-sm font-semibold shadow-md transition-all active:scale-95 disabled:opacity-50 shrink-0">
                         {sending
                           ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t('submitting')}</>
                           : <><Send className="h-3.5 w-3.5" /> {t('sendComment')}</>}

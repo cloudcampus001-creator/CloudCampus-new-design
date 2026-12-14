@@ -2,10 +2,28 @@ import React, { createContext, useContext, useState, useEffect, useMemo } from '
 import { translations } from '@/lib/translations';
 import { fr, enGB } from 'date-fns/locale';
 
+let currentLocale = 'en-GB';
+
+const patchDateLocale = (method) => {
+  const original = Date.prototype[method];
+  Date.prototype[method] = function (locales, options) {
+    const effectiveLocale = locales === undefined ? currentLocale : locales;
+    return original.call(this, effectiveLocale, options);
+  };
+};
+
+patchDateLocale('toLocaleDateString');
+patchDateLocale('toLocaleTimeString');
+patchDateLocale('toLocaleString');
+
 const LanguageContext = createContext(undefined);
 
 export const LanguageProvider = ({ children }) => {
   const [language, setLanguage] = useState('en');
+
+  useEffect(() => {
+    currentLocale = language === 'fr' ? 'fr-FR' : 'en-GB';
+  }, [language]);
 
   useEffect(() => {
     // 1. Check local storage

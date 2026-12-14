@@ -41,10 +41,10 @@ const fadeUp = { hidden: { opacity: 0, y: 14 }, visible: { opacity: 1, y: 0, tra
 
 /* ── Section wrapper ───────────────────────────────── */
 const Section = ({ icon: Icon, title, children }) => (
-  <div className="glass rounded-2xl border border-white/10 overflow-hidden">
+ <div className="glass rounded-2xl border border-border overflow-hidden">
     <div className="flex items-center gap-3 px-5 py-3.5 border-b border-white/8 bg-white/3">
-      <div className="h-8 w-8 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center shrink-0">
-        <Icon className="h-4 w-4 text-indigo-400" />
+ <div className="h-8 w-8 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
+ <Icon className="h-4 w-4 text-primary" />
       </div>
       <p className="font-bold text-sm">{title}</p>
     </div>
@@ -219,7 +219,7 @@ const AdminReportTemplatePage = () => {
 
   if (loading) return (
     <div className="flex items-center justify-center py-24">
-      <Loader2 className="h-8 w-8 animate-spin text-indigo-400" />
+ <Loader2 className="h-8 w-8 animate-spin text-primary" />
     </div>
   );
 
@@ -234,8 +234,8 @@ const AdminReportTemplatePage = () => {
         {/* Header */}
         <motion.div variants={fadeUp} initial="hidden" animate="visible" className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center">
-              <GraduationCap className="h-5 w-5 text-indigo-400" />
+ <div className="h-10 w-10 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center">
+ <GraduationCap className="h-5 w-5 text-primary" />
             </div>
             <div>
               <h1 className="font-black text-2xl">Report Card Template</h1>
@@ -245,11 +245,11 @@ const AdminReportTemplatePage = () => {
           <div className="flex items-center gap-2 shrink-0">
             <button onClick={() => setPreview(p => !p)}
               className={cn('flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-all',
-                preview ? 'bg-white/10 border-white/20 text-foreground' : 'bg-white/5 border-white/10 text-muted-foreground hover:bg-white/10')}>
+ preview ? 'bg-surface border-border text-foreground' : 'bg-surface border-border text-muted-foreground hover:bg-muted')}>
               <Eye className="h-3.5 w-3.5" /> {preview ? 'Hide' : 'Preview'}
             </button>
             <button onClick={handleSave} disabled={saving}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-bold transition-all disabled:opacity-60 shadow-lg shadow-indigo-500/30">
+ className="flex items-center gap-2 px-5 py-2 rounded-xl bg-primary hover:bg-primary text-white text-sm font-bold transition-all disabled:opacity-60 shadow-lg ">
               {saving  ? <Loader2 className="h-4 w-4 animate-spin" />
                : saved ? <CheckCircle2 className="h-4 w-4 text-emerald-300" />
                :         <Save className="h-4 w-4" />}
@@ -262,7 +262,7 @@ const AdminReportTemplatePage = () => {
         {preview && (
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="space-y-2">
             <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground/70 px-1">Live Preview</p>
-            <div className="overflow-x-auto rounded-2xl border border-white/10 p-4 bg-white/3">
+ <div className="overflow-x-auto rounded-2xl border border-border p-4 bg-white/3">
               <HeaderPreview fields={fields} />
             </div>
           </motion.div>
@@ -273,38 +273,38 @@ const AdminReportTemplatePage = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label="Official School Name" hint="Displayed on every report card">
               <Input value={fields.school_name} onChange={e => set('school_name', e.target.value)}
-                placeholder="e.g. GBHS Obili" className="bg-white/5 border-white/10 focus:border-indigo-500/50" />
+ placeholder="e.g. GBHS Obili" className="bg-surface border-border focus:border-primary/30" />
             </Field>
             <Field label="Ministry / Region Header" hint="e.g. Republic of Cameroon — Ministry of Secondary Education">
               <Input value={fields.ministry_label} onChange={e => set('ministry_label', e.target.value)}
-                placeholder="République du Cameroun…" className="bg-white/5 border-white/10 focus:border-indigo-500/50" />
+ placeholder="République du Cameroun…" className="bg-surface border-border focus:border-primary/30" />
             </Field>
           </div>
           <Field label="School Motto" hint="Displayed in italics under the name">
             <Input value={fields.motto} onChange={e => set('motto', e.target.value)}
-              placeholder="e.g. Excellence & Integrity" className="bg-white/5 border-white/10 focus:border-indigo-500/50" />
+ placeholder="e.g. Excellence & Integrity" className="bg-surface border-border focus:border-primary/30" />
           </Field>
           <Field label="Additional Header Note" hint="Small text under motto, e.g. BP 123, Yaoundé">
             <Input value={fields.header_note} onChange={e => set('header_note', e.target.value)}
-              placeholder="Optional note" className="bg-white/5 border-white/10 focus:border-indigo-500/50" />
+ placeholder="Optional note" className="bg-surface border-border focus:border-primary/30" />
           </Field>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Field label="City">
               <Input value={fields.city} onChange={e => set('city', e.target.value)}
-                placeholder="Yaoundé" className="bg-white/5 border-white/10 focus:border-indigo-500/50" />
+ placeholder="Yaoundé" className="bg-surface border-border focus:border-primary/30" />
             </Field>
             <Field label="Phone">
               <Input value={fields.phone} onChange={e => set('phone', e.target.value)}
-                placeholder="+237 6…" className="bg-white/5 border-white/10 focus:border-indigo-500/50" />
+ placeholder="+237 6…" className="bg-surface border-border focus:border-primary/30" />
             </Field>
             <Field label="Email">
               <Input value={fields.email} onChange={e => set('email', e.target.value)} type="email"
-                placeholder="school@example.com" className="bg-white/5 border-white/10 focus:border-indigo-500/50" />
+ placeholder="school@example.com" className="bg-surface border-border focus:border-primary/30" />
             </Field>
           </div>
           <Field label="Full Address">
             <Input value={fields.address} onChange={e => set('address', e.target.value)}
-              placeholder="Street, District…" className="bg-white/5 border-white/10 focus:border-indigo-500/50" />
+ placeholder="Street, District…" className="bg-surface border-border focus:border-primary/30" />
           </Field>
         </Section>
 
@@ -313,11 +313,11 @@ const AdminReportTemplatePage = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label="Principal / Proviseur Name" hint="Shown in the principal signature block">
               <Input value={fields.principal} onChange={e => set('principal', e.target.value)}
-                placeholder="M. / Mme …" className="bg-white/5 border-white/10 focus:border-indigo-500/50" />
+ placeholder="M. / Mme …" className="bg-surface border-border focus:border-primary/30" />
             </Field>
             <Field label="Censeur / VP Name" hint="Shown in the VP/Censeur signature block">
               <Input value={fields.vp_name} onChange={e => set('vp_name', e.target.value)}
-                placeholder="M. / Mme …" className="bg-white/5 border-white/10 focus:border-indigo-500/50" />
+ placeholder="M. / Mme …" className="bg-surface border-border focus:border-primary/30" />
             </Field>
           </div>
         </Section>
@@ -327,7 +327,7 @@ const AdminReportTemplatePage = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Field label="School Logo URL" hint="Displayed at top center">
               <Input value={fields.logo_url} onChange={e => set('logo_url', e.target.value)}
-                placeholder="https://…/logo.png" className="bg-white/5 border-white/10 focus:border-indigo-500/50" />
+ placeholder="https://…/logo.png" className="bg-surface border-border focus:border-primary/30" />
               {fields.logo_url && (
                 <img src={fields.logo_url} alt="logo preview" className="mt-2 h-12 object-contain rounded"
                   onError={e => { e.target.style.display = 'none'; }} />
@@ -335,7 +335,7 @@ const AdminReportTemplatePage = () => {
             </Field>
             <Field label="Official Stamp URL" hint="School seal / cachet">
               <Input value={fields.stamp_url} onChange={e => set('stamp_url', e.target.value)}
-                placeholder="https://…/stamp.png" className="bg-white/5 border-white/10 focus:border-indigo-500/50" />
+ placeholder="https://…/stamp.png" className="bg-surface border-border focus:border-primary/30" />
               {fields.stamp_url && (
                 <img src={fields.stamp_url} alt="stamp preview" className="mt-2 h-12 object-contain rounded"
                   onError={e => { e.target.style.display = 'none'; }} />
@@ -343,7 +343,7 @@ const AdminReportTemplatePage = () => {
             </Field>
             <Field label="Signature Image URL" hint="Censeur/Principal handwritten signature">
               <Input value={fields.signature_url} onChange={e => set('signature_url', e.target.value)}
-                placeholder="https://…/signature.png" className="bg-white/5 border-white/10 focus:border-indigo-500/50" />
+ placeholder="https://…/signature.png" className="bg-surface border-border focus:border-primary/30" />
               {fields.signature_url && (
                 <img src={fields.signature_url} alt="sig preview" className="mt-2 h-10 object-contain rounded"
                   onError={e => { e.target.style.display = 'none'; }} />
@@ -357,7 +357,7 @@ const AdminReportTemplatePage = () => {
               Show stamp & signature on printed report cards
             </label>
           </div>
-          <div className="p-3 rounded-xl bg-indigo-500/8 border border-indigo-500/15 text-xs text-indigo-300">
+ <div className="p-3 rounded-xl bg-primary/10 border border-primary/30 text-xs text-primary">
             💡 For logo, stamp, and signature images: upload them to Supabase Storage → get the public URL → paste it above.
           </div>
         </Section>
@@ -367,7 +367,7 @@ const AdminReportTemplatePage = () => {
           <div className="flex items-center gap-4">
             <div className="relative">
               <input type="color" value={fields.accent_color} onChange={e => set('accent_color', e.target.value)}
-                className="h-12 w-20 rounded-xl border border-white/10 cursor-pointer bg-transparent p-1" />
+ className="h-12 w-20 rounded-xl border border-border cursor-pointer bg-transparent p-1" />
             </div>
             <div>
               <p className="text-sm font-bold" style={{ color: fields.accent_color }}>{fields.accent_color}</p>
@@ -386,7 +386,7 @@ const AdminReportTemplatePage = () => {
         {/* Save button at bottom */}
         <motion.div variants={fadeUp} initial="hidden" animate="visible" className="flex justify-end pt-2">
           <button onClick={handleSave} disabled={saving}
-            className="flex items-center gap-2 px-8 py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white font-bold transition-all disabled:opacity-60 shadow-lg shadow-indigo-500/30">
+ className="flex items-center gap-2 px-8 py-3 rounded-2xl bg-primary hover:bg-primary text-white font-bold transition-all disabled:opacity-60 shadow-lg ">
             {saving  ? <Loader2 className="h-4 w-4 animate-spin" />
              : saved ? <CheckCircle2 className="h-4 w-4 text-emerald-300" />
              :         <Save className="h-4 w-4" />}

@@ -53,10 +53,10 @@ const ContactUsPage = () => {
           className: 'bg-green-500/10 border-green-500/50 text-green-400',
         });
       } else {
-        throw new Error(data.message || 'Submission failed');
+        throw new Error(data.message || t('contactSubmissionFailed'));
       }
     } catch (err) {
-      const msg = err.message || 'Network error. Please try again.';
+      const msg = err.message || t('landingNetworkError');
       setError(msg);
       toast({ variant: 'destructive', title: t('error'), description: msg });
     } finally {
@@ -73,8 +73,8 @@ const ContactUsPage = () => {
 
       <div className="min-h-screen min-h-dvh bg-background flex flex-col relative overflow-hidden">
         {/* Background */}
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-500/5 rounded-full blur-3xl -z-10" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-purple-500/5 rounded-full blur-3xl -z-10" />
+ <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-3xl -z-10" />
+ <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-primary/10 rounded-full blur-3xl -z-10" />
 
         <div className="p-6">
           <button onClick={() => navigate(-1)}
@@ -96,35 +96,35 @@ const ContactUsPage = () => {
             </div>
 
             <div className="space-y-4">
-              <div className="flex items-start gap-4 p-4 rounded-xl bg-card/50 border border-white/5">
-                <MapPin className="w-5 h-5 text-indigo-500 mt-0.5 shrink-0" />
+ <div className="flex items-start gap-4 p-4 rounded-xl bg-card border border-border">
+ <MapPin className="w-5 h-5 text-primary mt-0.5 shrink-0" />
                 <div>
-                  <h3 className="font-semibold text-sm">Headquarters</h3>
-                  <p className="text-sm text-muted-foreground">Mendong, Yaoundé — Cameroon 🇨🇲</p>
+                  <h3 className="font-semibold text-sm">{t('contactHeadquarters')}</h3>
+                  <p className="text-sm text-muted-foreground">{t('contactLocationValue')}</p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-4 p-4 rounded-xl bg-card/50 border border-white/5">
-                <Mail className="w-5 h-5 text-purple-500 mt-0.5 shrink-0" />
+ <div className="flex items-start gap-4 p-4 rounded-xl bg-card border border-border">
+ <Mail className="w-5 h-5 text-primary mt-0.5 shrink-0" />
                 <div>
-                  <h3 className="font-semibold text-sm">Email</h3>
+                  <h3 className="font-semibold text-sm">{t('email')}</h3>
                   <p className="text-sm text-muted-foreground">cloudcampus001@gmail.com</p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-4 p-4 rounded-xl bg-card/50 border border-white/5">
-                <Phone className="w-5 h-5 text-pink-500 mt-0.5 shrink-0" />
+ <div className="flex items-start gap-4 p-4 rounded-xl bg-card border border-border">
+ <Phone className="w-5 h-5 text-primary mt-0.5 shrink-0" />
                 <div>
-                  <h3 className="font-semibold text-sm">Phone / WhatsApp</h3>
+                  <h3 className="font-semibold text-sm">{t('contactPhoneWhatsApp')}</h3>
                   <p className="text-sm text-muted-foreground">+237 654 84 05 42</p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-4 p-4 rounded-xl bg-card/50 border border-white/5">
+ <div className="flex items-start gap-4 p-4 rounded-xl bg-card border border-border">
                 <CheckCircle2 className="w-5 h-5 text-emerald-500 mt-0.5 shrink-0" />
                 <div>
-                  <h3 className="font-semibold text-sm">Response time</h3>
-                  <p className="text-sm text-muted-foreground">Within 24 hours</p>
+                  <h3 className="font-semibold text-sm">{t('landingResponseTimeLabel')}</h3>
+                  <p className="text-sm text-muted-foreground">{t('landingResponseTimeValue')}</p>
                 </div>
               </div>
             </div>
@@ -132,7 +132,7 @@ const ContactUsPage = () => {
 
           {/* ── Form side ── */}
           <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.2 }}
-            className="bg-card/30 backdrop-blur-xl p-8 rounded-3xl border border-white/10 shadow-2xl">
+ className="bg-card p-8 rounded-3xl border border-border shadow-2xl">
 
             {sent ? (
               /* Success state */
@@ -142,14 +142,16 @@ const ContactUsPage = () => {
                   <CheckCircle2 className="h-8 w-8 text-emerald-400" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg">Message sent!</h3>
+                  <h3 className="font-bold text-lg">{t('landingMessageSent')}</h3>
                   <p className="text-sm text-muted-foreground mt-1">
-                    We'll reply to <span className="font-semibold text-foreground">{form.email || 'your email'}</span> within 24 hours.
+                    {t('contactReplyTo').split('{email}')[0]}
+                    <span className="font-semibold text-foreground">{form.email || t('landingEmailFallback')}</span>
+                    {t('contactReplyTo').split('{email}')[1]}
                   </p>
                 </div>
                 <button onClick={() => setSent(false)}
-                  className="mt-2 text-sm text-indigo-400 hover:text-indigo-300 transition-colors underline underline-offset-2">
-                  Send another message
+ className="mt-2 text-sm text-primary hover:text-primary transition-colors underline underline-offset-2">
+                  {t('landingSendAnother')}
                 </button>
               </motion.div>
             ) : (
@@ -166,7 +168,7 @@ const ContactUsPage = () => {
                     placeholder="Jean Dupont"
                     value={form.name}
                     onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
-                    className="h-11 bg-background/50 border-white/10 rounded-xl focus:border-indigo-500/50"
+ className="h-11 bg-background/50 border-border rounded-xl focus:border-primary/30"
                   />
                 </div>
 
@@ -179,7 +181,7 @@ const ContactUsPage = () => {
                     placeholder="you@school.cm"
                     value={form.email}
                     onChange={e => setForm(p => ({ ...p, email: e.target.value }))}
-                    className="h-11 bg-background/50 border-white/10 rounded-xl focus:border-indigo-500/50"
+ className="h-11 bg-background/50 border-border rounded-xl focus:border-primary/30"
                   />
                 </div>
 
@@ -189,8 +191,8 @@ const ContactUsPage = () => {
                   </Label>
                   <Textarea
                     id="message" required
-                    placeholder="How can we help your school?"
-                    className="min-h-[140px] bg-background/50 border-white/10 rounded-xl focus:border-indigo-500/50 resize-none"
+                    placeholder={t('landingMessagePlaceholder')}
+ className="min-h-[140px] bg-background/50 border-border rounded-xl focus:border-primary/30 resize-none"
                     value={form.message}
                     onChange={e => setForm(p => ({ ...p, message: e.target.value }))}
                   />
@@ -208,12 +210,12 @@ const ContactUsPage = () => {
                   className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl font-bold text-sm bg-primary text-primary-foreground transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {sending
-                    ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending…</>
+                    ? <><Loader2 className="h-4 w-4 animate-spin" /> {t('sending')}</>
                     : <><Send className="h-4 w-4" /> {t('sendMessage')}</>}
                 </button>
 
                 <p className="text-center text-xs text-muted-foreground">
-                  Message goes directly to cloudcampus001@gmail.com
+                  {t('contactDirectEmail')}
                 </p>
               </form>
             )}

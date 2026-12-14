@@ -30,9 +30,9 @@ const groupByDay = (items) => {
 };
 
 const TYPE_STYLE = {
-  school:          { icon: School, dot: 'bg-indigo-500', ring: 'ring-indigo-500/30', label: 'School-wide', cls: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/25' },
-  vice_principal:  { icon: User,   dot: 'bg-pink-500',   ring: 'ring-pink-500/30',   label: 'Personal',    cls: 'bg-pink-500/15  text-pink-400  border-pink-500/25'   },
-  default:         { icon: Info,   dot: 'bg-purple-500', ring: 'ring-purple-500/30', label: 'General',     cls: 'bg-purple-500/15 text-purple-400 border-purple-500/25' },
+ school: { icon: School, dot: 'bg-primary', ring: 'ring-primary/30', label: 'School-wide', cls: 'bg-primary/10 text-primary border-primary/30' },
+ vice_principal: { icon: User, dot: 'bg-primary', ring: 'ring-primary/30', label: 'Personal', cls: 'bg-primary/10 text-primary border-primary/30' },
+ default: { icon: Info, dot: 'bg-primary', ring: 'ring-primary/30', label: 'General', cls: 'bg-primary/10 text-primary border-primary/30' },
 };
 const typeStyle = (n) => TYPE_STYLE[n.target_type] ?? TYPE_STYLE.default;
 
@@ -99,7 +99,7 @@ const VPNotificationsPage = () => {
 
           {/* Header */}
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-            <h1 className="text-3xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">
+ <h1 className="text-3xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r ">
               {t('notifications')}
             </h1>
             <p className="text-sm text-muted-foreground mt-1">{t('vpNotifsDesc')}</p>
@@ -114,12 +114,12 @@ const VPNotificationsPage = () => {
                   className={cn(
                     'flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold border transition-all duration-200',
                     filter === f.id
-                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white border-transparent shadow-md shadow-purple-500/25'
-                      : 'bg-white/4 border-white/10 text-muted-foreground hover:text-foreground hover:bg-white/8'
+ ? 'bg-gradient-to-r text-white border-transparent shadow-md '
+ : 'bg-white/4 border-border text-muted-foreground hover:text-foreground hover:bg-muted'
                   )}>
                   {f.label}
                   <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded-full',
-                    filter === f.id ? 'bg-white/25' : 'bg-white/10'
+ filter === f.id ? 'bg-white/25' : 'bg-surface'
                   )}>{f.count}</span>
                 </button>
               ))}
@@ -131,7 +131,7 @@ const VPNotificationsPage = () => {
           {!loading && visible.length === 0 && (
             <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
               className="glass rounded-2xl p-16 flex flex-col items-center text-center gap-4">
-              <div className="p-5 rounded-3xl bg-white/5"><Bell className="h-10 w-10 text-muted-foreground opacity-30" /></div>
+ <div className="p-5 rounded-3xl bg-surface"><Bell className="h-10 w-10 text-muted-foreground opacity-30" /></div>
               <div>
                 <h2 className="font-bold text-base">All caught up</h2>
                 <p className="text-sm text-muted-foreground mt-1">{t('noNotificationsDesc')}</p>
@@ -158,7 +158,7 @@ const VPNotificationsPage = () => {
                           'absolute left-0 top-4 -translate-x-1/2 w-3 h-3 rounded-full ring-2 ring-background transition-transform group-hover:scale-125',
                           st.dot, st.ring
                         )} />
-                        <div className="glass rounded-2xl p-4 border border-white/8 hover:border-purple-500/25 hover:bg-white/4 transition-all duration-200 active:scale-[0.99]">
+ <div className="glass rounded-2xl p-4 border border-white/8 hover:border-primary/30 hover:bg-muted transition-all duration-200 active:scale-[0.99]">
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex items-start gap-3 flex-1 min-w-0">
                               <div className={cn('p-2 rounded-xl shrink-0 mt-0.5', `${st.cls.split(' ')[0]}`)}>
@@ -174,7 +174,7 @@ const VPNotificationsPage = () => {
                                 <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">{n.content}</p>
                                 <div className="flex items-center gap-3 mt-2 text-[10px] text-muted-foreground">
                                   {n.sender_name && <span>{t('notifFrom')}: <span className="font-semibold">{n.sender_name}</span></span>}
-                                  {n.file_url    && <span className="flex items-center gap-0.5 text-purple-400"><Paperclip className="h-2.5 w-2.5" />Attachment</span>}
+ {n.file_url && <span className="flex items-center gap-0.5 text-primary"><Paperclip className="h-2.5 w-2.5" />Attachment</span>}
                                 </div>
                               </div>
                             </div>
@@ -200,7 +200,7 @@ const VPNotificationsPage = () => {
         variant="sheet" maxWidth="max-w-md"
         footer={selected?.file_url ? (
           <a href={selected.file_url} target="_blank" rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold shadow-lg shadow-purple-500/25 transition-all active:scale-[0.98]">
+ className="flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl bg-gradient-to-r text-white font-semibold shadow-lg transition-all active:scale-[0.98]">
             <ExternalLink className="h-4 w-4" /> {t('notifAttachment')}
           </a>
         ) : undefined}

@@ -68,7 +68,7 @@ const AdministratorLoginPage = () => {
 
       toast({
         title: '✓ ' + t('loginSuccess'),
-        className: 'bg-indigo-500/10 border-indigo-500/50 text-indigo-400',
+ className: 'bg-primary/10 border-primary/30 text-primary',
       });
       navigate('/dashboard/administrator');
 
@@ -92,15 +92,15 @@ const AdministratorLoginPage = () => {
         <meta name="description" content={t('portalTagAdmin')} />
       </Helmet>
       <Shell from={FROM} to={TO} glow={GLOW} schoolId={schoolId} navigate={navigate} t={t}
-        title={t('role_admin')} subtitle={t('portalTagAdmin')} iconBg="bg-indigo-500/15"
-        icon={<Key className="h-7 w-7 text-indigo-400" />}>
+ title={t('role_admin')} subtitle={t('portalTagAdmin')} iconBg="bg-primary/10"
+ icon={<Key className="h-7 w-7 text-primary" />}>
         <form onSubmit={handleSubmit} className="space-y-5">
           <Field label={t('adminUsername')} icon={<User className="h-4 w-4" />}>
             <Input
               type="text"
               placeholder={t('adminUsernamePlaceholder')}
               required
-              className="pl-10 h-12 bg-white/5 border-white/10 focus:border-indigo-500/60 rounded-xl"
+ className="pl-10 h-12 bg-surface border-border focus:border-primary/30 rounded-xl"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
@@ -110,7 +110,7 @@ const AdministratorLoginPage = () => {
               type="password"
               placeholder={t('passwordPlaceholder')}
               required
-              className="pl-10 h-12 bg-white/5 border-white/10 focus:border-indigo-500/60 rounded-xl"
+ className="pl-10 h-12 bg-surface border-border focus:border-primary/30 rounded-xl"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
             />
@@ -145,7 +145,7 @@ function Shell({ from, to, glow, schoolId, navigate, t, title, subtitle, icon, i
       </header>
       <div className="flex-1 flex items-center justify-center p-4">
         <motion.div initial={{ opacity: 0, y: 20, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.45, ease: "easeOut" }} className="w-full max-w-md">
-          <div className="relative glass rounded-3xl p-8 shadow-2xl border border-white/10 overflow-hidden" style={{ boxShadow: `0 24px 64px ${glow}` }}>
+ <div className="relative glass rounded-3xl p-8 shadow-2xl border border-border overflow-hidden" style={{ boxShadow: `0 24px 64px ${glow}` }}>
             <div className="absolute top-0 left-0 right-0 h-0.5 rounded-t-3xl bg-primary" />
             <div className="mb-8 text-center space-y-3">
               <div className={"inline-flex p-4 rounded-2xl ring-1 ring-white/10 mb-1 " + iconBg}>{icon}</div>

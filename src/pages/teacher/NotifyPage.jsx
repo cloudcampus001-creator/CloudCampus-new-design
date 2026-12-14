@@ -10,9 +10,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/components/ui/use-toast';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Helmet } from 'react-helmet';
+import { useLanguage } from '@/contexts/LanguageContext';
 import SearchableStudentSelect from '@/components/SearchableStudentSelect';
 
 const NotifyPage = () => {
+  const { t } = useLanguage();
   const { toast } = useToast();
 
   const [loading,          setLoading]          = useState(false);
@@ -26,7 +28,7 @@ const NotifyPage = () => {
 
   const teacherId   = localStorage.getItem('userId');
   const schoolId    = localStorage.getItem('schoolId');
-  const teacherName = localStorage.getItem('userName') || 'Teacher';
+  const teacherName = localStorage.getItem('userName') || t('role_teacher');
 
   // Load teacher's classes on mount
   useEffect(() => { fetchTeacherClasses(); }, []);
@@ -100,7 +102,7 @@ const NotifyPage = () => {
           )
         );
       } else if (notificationType === 'class') {
-        if (!selectedClass) throw new Error('Select a class');
+        if (!selectedClass) throw new Error(t('notifySelectClassError'));
         await supabase.from('notifications').insert({
           ...payload,
           target_type:   'class',
@@ -110,7 +112,7 @@ const NotifyPage = () => {
         });
       } else {
         // individual
-        if (!selectedStudent) throw new Error('Select a student');
+        if (!selectedStudent) throw new Error(t('notifySelectStudentError'));
         await supabase.from('notifications').insert({
           ...payload,
           target_type:        'class',
@@ -121,14 +123,14 @@ const NotifyPage = () => {
         });
       }
 
-      toast({ title: 'Success', description: 'Notification sent successfully' });
+      toast({ title: t('success'), description: t('notifSent') });
       setFormData({ title: '', message: '' });
       setSelectedClass('');
       setSelectedStudent('');
       setStudents([]);
     } catch (err) {
       console.error(err);
-      toast({ variant: 'destructive', title: 'Error', description: err.message || 'Failed to send notification' });
+      toast({ variant: 'destructive', title: t('error'), description: err.message || t('notifError') });
     } finally {
       setLoading(false);
     }
@@ -137,8 +139,8 @@ const NotifyPage = () => {
   return (
     <>
       <Helmet>
-        <title>Notify Parents - Teacher Dashboard</title>
-        <meta name="description" content="Send notifications to parents and students in your classes." />
+        <title>{t('notifyPageTitle')}</title>
+        <meta name="description" content={t('notifyPageDesc')} />
       </Helmet>
 
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="max-w-2xl mx-auto space-y-6">
@@ -146,7 +148,7 @@ const NotifyPage = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Bell className="h-5 w-5" />
-              Notify Parents
+              {t('notifyParents')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -154,7 +156,7 @@ const NotifyPage = () => {
 
               {/* Recipient type toggle */}
               <div className="space-y-2">
-                <Label>Recipient Type</Label>
+                <Label>{t('recipientType')}</Label>
                 <div className="flex gap-2 p-1 bg-muted rounded-lg">
                   {['individual', 'class', 'all'].map(type => (
                     <button
@@ -167,7 +169,7 @@ const NotifyPage = () => {
                           : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
-                      {type === 'all' ? 'All Classes' : type.charAt(0).toUpperCase() + type.slice(1)}
+                      {type === 'all' ? t('notifyAllClasses') : type === 'class' ? t('classLabel') : t('individual')}
                     </button>
                   ))}
                 </div>
@@ -176,10 +178,10 @@ const NotifyPage = () => {
               {/* Class selector (hidden for 'all') */}
               {notificationType !== 'all' && (
                 <div className="space-y-2">
-                  <Label>Select Class</Label>
+                  <Label>{t('selectClass')}</Label>
                   <Select value={selectedClass} onValueChange={setSelectedClass}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Choose a class" />
+                      <SelectValue placeholder={t('chooseClassPlaceholder')} />
                     </SelectTrigger>
                     <SelectContent>
                       {classes.map(cls => (
@@ -193,37 +195,37 @@ const NotifyPage = () => {
               {/* Searchable + scrollable student picker (individual only) */}
               {notificationType === 'individual' && selectedClass && (
                 <div className="space-y-2">
-                  <Label>Select Student</Label>
+                  <Label>{t('selectStudent')}</Label>
                   <SearchableStudentSelect
                     students={students}
                     value={selectedStudent}
                     onChange={setSelectedStudent}
                     loading={fetchingStudents}
-                    placeholder="Search student by name or matricule…"
+                    placeholder={t('searchStudentPlaceholder')}
                   />
                 </div>
               )}
 
               {/* Title */}
               <div className="space-y-2">
-                <Label htmlFor="title">Subject / Title</Label>
+                <Label htmlFor="title">{t('subjectTitle')}</Label>
                 <Input
                   id="title"
                   value={formData.title}
                   onChange={e => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                  placeholder="Important Announcement"
+                  placeholder={t('notifyTitlePlaceholder')}
                   required
                 />
               </div>
 
               {/* Body */}
               <div className="space-y-2">
-                <Label htmlFor="message">Message Content</Label>
+                <Label htmlFor="message">{t('notifMessage')}</Label>
                 <Textarea
                   id="message"
                   value={formData.message}
                   onChange={e => setFormData(prev => ({ ...prev, message: e.target.value }))}
-                  placeholder="Write your message here..."
+                  placeholder={t('notifMessagePlaceholder')}
                   className="min-h-[150px]"
                   required
                 />
@@ -231,7 +233,7 @@ const NotifyPage = () => {
 
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
-                Send Notification
+                {t('sendNotification')}
               </Button>
             </form>
           </CardContent>

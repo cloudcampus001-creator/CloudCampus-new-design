@@ -329,10 +329,10 @@ const ActivityPage = () => {
     return (
       <PageTransition>
         <div className="max-w-3xl mx-auto space-y-4">
-          <div className="h-8 w-48 rounded-xl bg-white/5 animate-pulse" />
-          <div className="h-14 rounded-2xl bg-white/5 animate-pulse" />
-          <div className="h-32 rounded-2xl bg-white/5 animate-pulse" />
-          <div className="h-64 rounded-2xl bg-white/5 animate-pulse" />
+ <div className="h-8 w-48 rounded-xl bg-surface animate-pulse" />
+ <div className="h-14 rounded-2xl bg-surface animate-pulse" />
+ <div className="h-32 rounded-2xl bg-surface animate-pulse" />
+ <div className="h-64 rounded-2xl bg-surface animate-pulse" />
         </div>
       </PageTransition>
     );
@@ -343,7 +343,7 @@ const ActivityPage = () => {
     return (
       <PageTransition>
         <div className="flex flex-col items-center justify-center h-[60vh] text-center gap-5">
-          <div className="p-6 rounded-3xl bg-white/5">
+ <div className="p-6 rounded-3xl bg-surface">
             <Clock className="h-12 w-12 text-muted-foreground opacity-40" />
           </div>
           <div>
@@ -405,7 +405,7 @@ const ActivityPage = () => {
                   'flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200',
                   activeTab === tab.id
                     ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-white/5',
+ : 'text-muted-foreground hover:text-foreground hover:bg-muted',
                 )}>
                 <tab.icon className="h-4 w-4" />
                 {tab.label}
@@ -456,21 +456,21 @@ const ActivityPage = () => {
                         <Input value={logData.topic}
                           onChange={e => setLogData(p => ({ ...p, topic: e.target.value }))}
                           placeholder="e.g. Newton's Laws of Motion"
-                          className="bg-white/5 border-white/10 focus:border-emerald-500/50 rounded-xl h-11" required />
+ className="bg-surface border-border focus:border-emerald-500/50 rounded-xl h-11" required />
                       </div>
                       <div className="space-y-1.5">
                         <Label className="text-sm font-medium">{t('subTopics')}</Label>
                         <Textarea value={logData.subTopics}
                           onChange={e => setLogData(p => ({ ...p, subTopics: e.target.value }))}
                           placeholder="e.g. First Law, Inertia, Examples…"
-                          className="bg-white/5 border-white/10 focus:border-emerald-500/50 min-h-[100px] resize-none rounded-xl" />
+ className="bg-surface border-border focus:border-emerald-500/50 min-h-[100px] resize-none rounded-xl" />
                       </div>
 
                       <button type="submit" disabled={submittingLog || geoBlocking}
                         className={cn(
                           'w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold shadow-lg transition-all active:scale-[0.98] disabled:opacity-60',
                           geoBlocking
-                            ? 'bg-white/10 text-muted-foreground cursor-not-allowed'
+ ? 'bg-surface text-muted-foreground cursor-not-allowed'
                             : 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-emerald-500/25',
                         )}>
                         {submittingLog
@@ -518,7 +518,7 @@ const ActivityPage = () => {
                           onClick={() => toggleAbsence(student.matricule)}
                           className={cn(
                             'flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-all active:scale-[0.99]',
-                            isAbsent ? 'bg-red-500/8 border-red-500/30' : 'bg-white/3 border-white/6 hover:bg-white/6 hover:border-white/12',
+ isAbsent ? 'bg-red-500/8 border-red-500/30' : 'bg-white/3 border-white/6 hover:bg-muted hover:border-white/12',
                           )}>
                           <div className="flex items-center gap-3">
                             <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center transition-colors', isAbsent ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/15 text-emerald-400')}>
@@ -541,7 +541,7 @@ const ActivityPage = () => {
                     className={cn(
                       'w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold transition-all active:scale-[0.98] disabled:opacity-60',
                       geoBlocking
-                        ? 'bg-white/10 text-muted-foreground cursor-not-allowed'
+ ? 'bg-surface text-muted-foreground cursor-not-allowed'
                         : absentStudents.size > 0
                           ? 'bg-gradient-to-r from-red-500 to-rose-500 text-white shadow-lg shadow-red-500/25'
                           : 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25',

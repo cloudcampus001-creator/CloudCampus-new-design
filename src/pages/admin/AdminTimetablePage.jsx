@@ -174,7 +174,7 @@ const AdminTimetablePage = () => {
           </div>
           <div className="w-full sm:w-64">
             <Select value={selectedClass?.toString()} onValueChange={val => setSelectedClass(parseInt(val))}>
-              <SelectTrigger className="bg-background/60 border-indigo-500/30">
+ <SelectTrigger className="bg-background/60 border-primary/30">
                 <SelectValue placeholder={t('selectClassToManage')} />
               </SelectTrigger>
               <SelectContent>
@@ -192,7 +192,7 @@ const AdminTimetablePage = () => {
           </div>
         ) : loading ? (
           <div className="flex-1 flex items-center justify-center min-h-[400px]">
-            <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
+ <Loader2 className="w-8 h-8 animate-spin text-primary" />
           </div>
         ) : (
           <>
@@ -201,7 +201,7 @@ const AdminTimetablePage = () => {
               <div className="flex flex-wrap gap-2 items-center">
                 <span className="text-xs text-muted-foreground mr-1">{t('subjectsInClass')}</span>
                 {classSubjects.map(s => (
-                  <Badge key={s} variant="outline" className="text-indigo-400 border-indigo-500/30 bg-indigo-500/10 text-xs">{s}</Badge>
+ <Badge key={s} variant="outline" className="text-primary border-primary/30 bg-primary/10 text-xs">{s}</Badge>
                 ))}
               </div>
             )}
@@ -212,12 +212,12 @@ const AdminTimetablePage = () => {
                 const dayKey = dayKeys[idx];
                 return (
                   <div key={dayKey} className="min-w-[220px] md:min-w-0">
-                    <div className="bg-indigo-500/10 text-indigo-400 font-bold text-center py-2 rounded-t-lg border-t border-x border-indigo-500/20">
+ <div className="bg-primary/10 text-primary font-bold text-center py-2 rounded-t-lg border-t border-x border-primary/30">
                       {dayLabel}
                     </div>
-                    <div className="bg-card/30 border border-white/10 rounded-b-lg min-h-[500px] p-2 space-y-2">
+ <div className="bg-card border border-border rounded-b-lg min-h-[500px] p-2 space-y-2">
                       {getSlotsForDay(dayKey).map(slot => (
-                        <div key={slot.id} className="group relative p-3 bg-background/50 hover:bg-background/80 border border-white/5 rounded-lg transition-all">
+ <div key={slot.id} className="group relative p-3 bg-background/50 hover:bg-background/80 border border-border rounded-lg transition-all">
                           <div className="flex justify-between items-start">
                             <Badge variant="outline" className="text-[10px]">
                               {slot.start_time.slice(0, 5)} – {slot.end_time.slice(0, 5)}
@@ -230,7 +230,7 @@ const AdminTimetablePage = () => {
                               <Trash2 className="w-3 h-3 text-red-400" />
                             </Button>
                           </div>
-                          <div className="mt-2 font-bold text-sm text-indigo-300">{slot.subject}</div>
+ <div className="mt-2 font-bold text-sm text-primary">{slot.subject}</div>
                           <div className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
                             <User className="w-3 h-3" /> {slot.teacher_name}
                           </div>
@@ -238,7 +238,7 @@ const AdminTimetablePage = () => {
                       ))}
                       <Button
                         variant="ghost"
-                        className="w-full border border-dashed border-white/10 hover:border-indigo-500/50 text-muted-foreground hover:text-indigo-400 mt-2"
+ className="w-full border border-dashed border-border hover:border-primary/30 text-muted-foreground hover:text-primary mt-2"
                         onClick={() => handleAddSlot(dayKey)}
                       >
                         <Plus className="w-4 h-4 mr-2" /> {t('addSlot')}
@@ -321,7 +321,7 @@ const AdminTimetablePage = () => {
                 <Button
                   type="submit"
                   disabled={saving || classSubjects.length === 0}
-                  className="bg-indigo-600 hover:bg-indigo-700"
+ className="bg-primary hover:bg-primary"
                 >
                   {saving && <Loader2 className="animate-spin mr-2 h-4 w-4" />}
                   {t('saveSlot')}

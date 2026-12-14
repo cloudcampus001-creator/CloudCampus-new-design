@@ -78,7 +78,7 @@ const DocsPage = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
               <Input value={search} onChange={e => setSearch(e.target.value)}
                 placeholder={t('searchFilesSubjects')}
-                className="pl-9 bg-white/5 border-white/10 focus:border-blue-500/40 rounded-xl h-10" />
+ className="pl-9 bg-surface border-border focus:border-blue-500/40 rounded-xl h-10" />
               {search && (
                 <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                   <X className="h-3.5 w-3.5" />
@@ -96,7 +96,7 @@ const DocsPage = () => {
                   'px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200',
                   activeTab === tab.id
                     ? 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white shadow-lg shadow-blue-500/25'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-white/5'
+ : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 )}>
                 {tab.label}
                 {!loading && (
@@ -140,7 +140,7 @@ const DocsPage = () => {
                   <div
                     className={cn(
                       'glass rounded-2xl p-4 flex gap-4 group cursor-pointer',
-                      'hover:border-blue-500/20 hover:bg-white/4 transition-all duration-200 active:scale-[0.99]',
+ 'hover:border-blue-500/20 hover:bg-muted transition-all duration-200 active:scale-[0.99]',
                       isAssignment(doc) ? 'border-l-2 border-l-orange-500/50' : 'border-l-2 border-l-blue-500/50'
                     )}
                     onClick={() => setSelectedDoc(doc)}

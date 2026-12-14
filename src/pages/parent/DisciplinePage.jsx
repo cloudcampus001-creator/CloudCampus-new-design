@@ -154,14 +154,14 @@ const DisciplinePage = () => {
                     <Textarea
                       value={formData.message}
                       onChange={e => setFormData(p => ({ ...p, message: e.target.value }))}
-                      className="bg-white/5 border-white/10 focus:border-blue-500/50 focus:ring-blue-500/20 min-h-[110px] resize-none rounded-xl placeholder:text-muted-foreground/50"
+ className="bg-surface border-border focus:border-blue-500/50 focus:ring-blue-500/20 min-h-[110px] resize-none rounded-xl placeholder:text-muted-foreground/50"
                       placeholder={t('message') + '...'}
                       required
                     />
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-sm font-medium">{t('attachDocument')}</Label>
-                    <label className="flex items-center gap-3 px-4 py-3 rounded-xl border border-dashed border-white/20 bg-white/3 hover:bg-white/5 hover:border-blue-500/40 transition-all cursor-pointer group">
+ <label className="flex items-center gap-3 px-4 py-3 rounded-xl border border-dashed border-border bg-white/3 hover:bg-muted hover:border-blue-500/40 transition-all cursor-pointer group">
                       <Upload className="h-4 w-4 text-muted-foreground group-hover:text-blue-400 transition-colors shrink-0" />
                       <span className="text-sm text-muted-foreground truncate">{fileName || t('attachFilePlaceholder')}</span>
                       <input type="file" onChange={handleFileChange} className="hidden" />
@@ -201,7 +201,7 @@ const DisciplinePage = () => {
                     className="space-y-3 max-h-72 overflow-y-auto pr-1">
                     {punishments.map((p) => (
                       <motion.div key={p.id} variants={fadeUp}>
-                        <button onClick={() => setSelectedPunish(p)} className="w-full text-left glass rounded-xl p-4 border-l-2 border-l-orange-500/60 hover:bg-white/5 transition-colors group">
+ <button onClick={() => setSelectedPunish(p)} className="w-full text-left glass rounded-xl p-4 border-l-2 border-l-orange-500/60 hover:bg-muted transition-colors group">
                           <div className="flex justify-between items-start gap-2">
                             <p className="font-semibold text-sm leading-tight">{p.reason}</p>
                             <div className="flex items-center gap-2 shrink-0">
@@ -224,8 +224,8 @@ const DisciplinePage = () => {
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.28 }}>
               <div className="glass rounded-2xl p-6 space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-purple-500/15">
-                    <Clock className="h-5 w-5 text-purple-400" />
+ <div className="p-2.5 rounded-xl bg-primary/10">
+ <Clock className="h-5 w-5 text-primary" />
                   </div>
                   <div>
                     <h2 className="font-bold text-base">{t('justificationHistory')}</h2>
@@ -237,7 +237,7 @@ const DisciplinePage = () => {
                     const s = STATUS_STYLE[j.status] || STATUS_STYLE.pending;
                     return (
                       <motion.div key={j.id} variants={fadeUp}
-                        className="flex items-start justify-between gap-4 p-4 rounded-xl bg-white/3 border border-white/6 hover:bg-white/5 transition-colors">
+ className="flex items-start justify-between gap-4 p-4 rounded-xl bg-white/3 border border-white/6 hover:bg-muted transition-colors">
                         <div className="flex-1 min-w-0">
                           <p className="text-sm leading-relaxed line-clamp-2">{j.message}</p>
                           <p className="text-[10px] text-muted-foreground mt-1.5">

@@ -21,7 +21,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import PageTransition from '@/components/PageTransition';
 import { cn } from '@/lib/utils';
 
-const Skel = ({ className }) => <div className={cn('animate-pulse rounded-2xl bg-white/5', className)} />;
+const Skel = ({ className }) => <div className={cn('animate-pulse rounded-2xl bg-surface', className)} />;
 
 const ConfiguredCard = ({ school, onEdit, t }) => (
   <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
@@ -39,7 +39,7 @@ const ConfiguredCard = ({ school, onEdit, t }) => (
         </div>
       </div>
       <button onClick={onEdit}
-        className="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold border border-white/15 bg-white/5 hover:bg-white/10 transition-all">
+ className="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold border border-border bg-surface hover:bg-muted transition-all">
         <Pencil className="h-3.5 w-3.5" /> {t('edit') || 'Edit'}
       </button>
     </div>
@@ -58,7 +58,7 @@ const ConfiguredCard = ({ school, onEdit, t }) => (
       <div className="flex items-center gap-4">
         <p className="font-bold text-sm">{school.geo_radius_meters ?? 300} <span className="text-muted-foreground font-normal">metres</span></p>
         <div className="flex-1">
-          <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+ <div className="h-2 rounded-full bg-surface overflow-hidden">
             <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-700"
               style={{ width: `${Math.min(100, ((school.geo_radius_meters ?? 300) / 1000) * 100)}%` }} />
           </div>
@@ -185,8 +185,8 @@ const AdminSchoolSettingsPage = () => {
       <div className="p-4 md:p-6 space-y-6 max-w-2xl mx-auto">
         <div className="space-y-1">
           <h1 className="text-2xl font-black flex items-center gap-3">
-            <div className="h-10 w-10 rounded-2xl bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center">
-              <MapPin className="h-5 w-5 text-indigo-400" />
+ <div className="h-10 w-10 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center">
+ <MapPin className="h-5 w-5 text-primary" />
             </div>
             {t('schoolSettings') || 'School Settings'}
           </h1>
@@ -198,7 +198,7 @@ const AdminSchoolSettingsPage = () => {
         {school?.name && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             className="flex items-center gap-3 px-4 py-3 rounded-2xl glass border border-white/8">
-            <Building2 className="h-4 w-4 text-indigo-400 shrink-0" />
+ <Building2 className="h-4 w-4 text-primary shrink-0" />
             <p className="font-bold text-sm">{school.name}</p>
           </motion.div>
         )}
@@ -218,16 +218,16 @@ const AdminSchoolSettingsPage = () => {
               </motion.div>
             ) : (
               <motion.div key="edit" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-                className="glass rounded-2xl p-6 border border-white/10 space-y-6">
+ className="glass rounded-2xl p-6 border border-border space-y-6">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-xl bg-indigo-500/15 border border-indigo-500/20 flex items-center justify-center">
-                      <MapPin className="h-5 w-5 text-indigo-400" />
+ <div className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center">
+ <MapPin className="h-5 w-5 text-primary" />
                     </div>
                     <p className="font-black text-base">{hasCoords ? 'Edit Location' : 'Set Location'}</p>
                   </div>
                   <button onClick={handleGeolocate} disabled={geoLoading}
-                    className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold border border-white/15 bg-white/5 hover:bg-indigo-500/10 hover:border-indigo-500/25 hover:text-indigo-300 transition-all">
+ className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold border border-border bg-surface hover:bg-primary/10 hover:border-primary/30 hover:text-primary transition-all">
                     {geoLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Navigation className="h-3.5 w-3.5" />}
                     {t('useMyLocation') || 'Use my location'}
                   </button>
@@ -238,7 +238,7 @@ const AdminSchoolSettingsPage = () => {
                       <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground/80">{lbl}</Label>
                       <Input type="number" step="any" placeholder={ph} value={form[key]}
                         onChange={e => setForm(p => ({ ...p, [key]: e.target.value }))}
-                        className="bg-white/5 border-white/10 font-mono" />
+ className="bg-surface border-border font-mono" />
                     </div>
                   ))}
                 </div>
@@ -246,11 +246,11 @@ const AdminSchoolSettingsPage = () => {
                   <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground/80">Allowed Radius (metres)</Label>
                   <Input type="number" min="50" max="5000" step="50" value={form.geo_radius_meters}
                     onChange={e => setForm(p => ({ ...p, geo_radius_meters: e.target.value }))}
-                    className="bg-white/5 border-white/10 max-w-[180px]" />
+ className="bg-surface border-border max-w-[180px]" />
                   <p className="text-xs text-muted-foreground">Recommended: 100–500 m. Minimum 50 m.</p>
                   {form.geo_radius_meters && (
                     <div className="h-1.5 rounded-full bg-white/8 overflow-hidden max-w-xs mt-2">
-                      <motion.div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
+ <motion.div className="h-full rounded-full bg-gradient-to-r "
                         initial={{ width: 0 }}
                         animate={{ width: `${Math.min(100, (parseInt(form.geo_radius_meters || 0) / 1000) * 100)}%` }}
                         transition={{ duration: 0.4 }} />
@@ -264,12 +264,12 @@ const AdminSchoolSettingsPage = () => {
                 <div className="flex gap-3 pt-2">
                   {hasCoords && (
                     <button onClick={() => setEditMode(false)}
-                      className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold border border-white/10 bg-white/5 hover:bg-white/10 transition-all">
+ className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold border border-border bg-surface hover:bg-muted transition-all">
                       <X className="h-4 w-4" /> {t('cancel') || 'Cancel'}
                     </button>
                   )}
                   <button onClick={handleSave} disabled={saving}
-                    className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-500 to-violet-500 hover:opacity-90 text-white transition-all shadow-lg shadow-indigo-500/25 ml-auto">
+ className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r hover:opacity-90 text-white transition-all shadow-lg ml-auto">
                     {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                     {t('saveSettings') || 'Save Settings'}
                   </button>

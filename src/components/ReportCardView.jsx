@@ -285,7 +285,7 @@ export const ReportCardView = ({
   /* ── render states ── */
   if (loading) return (
     <div className="flex flex-col items-center justify-center py-24 gap-3">
-      <Loader2 className="h-8 w-8 animate-spin text-indigo-400" />
+ <Loader2 className="h-8 w-8 animate-spin text-primary" />
       <p className="text-sm text-muted-foreground">Building report card…</p>
     </div>
   );
@@ -336,12 +336,12 @@ export const ReportCardView = ({
           </div>
           <div className="flex items-center gap-2">
             <button onClick={handlePrint}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 hover:bg-indigo-500/30 transition-all text-sm font-semibold">
+ className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 border border-primary/30 text-primary hover:bg-primary/10 transition-all text-sm font-semibold">
               <Printer className="h-4 w-4" /> Imprimer / PDF
             </button>
             {onClose && (
               <button onClick={onClose}
-                className="h-9 w-9 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 flex items-center justify-center text-muted-foreground hover:text-foreground transition-all">
+ className="h-9 w-9 rounded-xl border border-border bg-surface hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-all">
                 <X className="h-4 w-4" />
               </button>
             )}
@@ -370,10 +370,10 @@ const TermCard = ({ td, school, student, year, absences }) => {
   const { term, sequences, subjects, generalAvg, rank, totalStudents, comment } = td;
 
   return (
-    <div className="rc-section glass rounded-3xl border border-white/10 overflow-hidden print:rounded-none print:border-gray-400">
+ <div className="rc-section glass rounded-3xl border border-border overflow-hidden print:rounded-none print:border-gray-400">
 
       {/* Header */}
-      <div className="px-6 py-4 border-b border-white/10 print:border-gray-300 bg-white/3">
+ <div className="px-6 py-4 border-b border-border print:border-gray-300 bg-white/3">
         <div className="flex items-start justify-between gap-4">
           {/* School */}
           <div>
@@ -395,7 +395,7 @@ const TermCard = ({ td, school, student, year, absences }) => {
       </div>
 
       {/* Stats row */}
-      <div className="grid grid-cols-4 divide-x divide-white/10 border-b border-white/10 print:divide-gray-300 print:border-gray-300">
+ <div className="grid grid-cols-4 divide-x divide-white/10 border-b border-border print:divide-gray-300 print:border-gray-300">
         {[
           { label: 'Moyenne Générale', value: fmt(generalAvg), highlight: true },
           { label: 'Rang', value: rank ? `${rank}e / ${totalStudents}` : '—' },
@@ -413,7 +413,7 @@ const TermCard = ({ td, school, student, year, absences }) => {
       <div className="max-w-full overflow-x-auto">
         <table className="rc-table w-full text-xs">
           <thead>
-            <tr className="border-b border-white/10 bg-white/3 print:border-gray-300">
+ <tr className="border-b border-border bg-white/3 print:border-gray-300">
               <th className="text-left px-4 py-2 font-bold text-muted-foreground uppercase tracking-wider w-44">Matière</th>
               <th className="px-3 py-2 text-center font-bold text-muted-foreground w-12">Coef.</th>
               {sequences.map(seq => (
@@ -421,7 +421,7 @@ const TermCard = ({ td, school, student, year, absences }) => {
                   {seq.name}
                 </th>
               ))}
-              <th className="px-3 py-2 text-center font-bold text-foreground bg-white/5 min-w-[70px]">Moy. Trim.</th>
+ <th className="px-3 py-2 text-center font-bold text-foreground bg-surface min-w-[70px]">Moy. Trim.</th>
               <th className="px-3 py-2 text-center font-bold text-muted-foreground min-w-[60px]">Min cl.</th>
               <th className="px-3 py-2 text-center font-bold text-muted-foreground min-w-[60px]">Max cl.</th>
               <th className="px-3 py-2 text-center font-bold text-muted-foreground min-w-[60px]">Moy cl.</th>
@@ -430,7 +430,7 @@ const TermCard = ({ td, school, student, year, absences }) => {
           </thead>
           <tbody>
             {subjects.map((row, i) => (
-              <tr key={row.subject} className={cn('border-b border-white/5 print:border-gray-200', i % 2 === 0 ? 'bg-transparent' : 'bg-white/2')}>
+ <tr key={row.subject} className={cn('border-b border-border print:border-gray-200', i % 2 === 0 ? 'bg-transparent' : 'bg-white/2')}>
                 <td className="px-4 py-2 font-semibold text-foreground">{row.subject}</td>
                 <td className="px-3 py-2 text-center text-muted-foreground">{row.coeff}</td>
                 {sequences.map(seq => (
@@ -450,7 +450,7 @@ const TermCard = ({ td, school, student, year, absences }) => {
               </tr>
             ))}
             {/* General average row */}
-            <tr className="border-t-2 border-white/20 bg-white/5 font-black print:border-gray-400">
+ <tr className="border-t-2 border-border bg-surface font-black print:border-gray-400">
               <td className="px-4 py-2.5 font-black text-foreground" colSpan={2}>MOYENNE GÉNÉRALE</td>
               <td colSpan={sequences.length} />
               <td className={cn('px-3 py-2.5 text-center text-base font-black', scoreColor(generalAvg))}>
@@ -466,13 +466,13 @@ const TermCard = ({ td, school, student, year, absences }) => {
       </div>
 
       {/* Comments */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 px-6 py-4 border-t border-white/10 print:border-gray-300">
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-3 px-6 py-4 border-t border-border print:border-gray-300">
         <CommentBox label="Appréciation du Titulaire" value={comment?.teacher_comment} />
         <CommentBox label="Appréciation du Censeur" value={comment?.vp_comment} />
         <div className="space-y-2">
           <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Conduite</p>
           {comment?.conduct ? (
-            <span className="inline-flex px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/15 border border-indigo-500/25 text-indigo-300">
+ <span className="inline-flex px-3 py-1 rounded-full text-xs font-bold bg-primary/10 border border-primary/30 text-primary">
               {comment.conduct}
             </span>
           ) : (
@@ -482,7 +482,7 @@ const TermCard = ({ td, school, student, year, absences }) => {
       </div>
 
       {/* Signature block */}
-      <div className="grid grid-cols-3 divide-x divide-white/10 px-6 py-3 border-t border-white/10 text-center print:divide-gray-300 print:border-gray-300">
+ <div className="grid grid-cols-3 divide-x divide-white/10 px-6 py-3 border-t border-border text-center print:divide-gray-300 print:border-gray-300">
         {['Signature du Parent', 'Signature du Titulaire', 'Signature du Censeur'].map(label => (
           <div key={label} className="px-4">
             <p className="text-[10px] text-muted-foreground mb-6">{label}</p>
@@ -499,16 +499,16 @@ const AnnualCard = ({ data, school, student, year, absences, punishments, promot
   if (!subjects.length) return null;
 
   return (
-    <div className="rc-section glass rounded-3xl border border-white/15 overflow-hidden print:rounded-none print:border-gray-400 mt-6">
+ <div className="rc-section glass rounded-3xl border border-border overflow-hidden print:rounded-none print:border-gray-400 mt-6">
       {/* Header */}
-      <div className="px-6 py-4 border-b border-white/10 print:border-gray-300 bg-indigo-500/5">
+ <div className="px-6 py-4 border-b border-border print:border-gray-300 bg-primary/10">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="font-black text-base text-foreground">{school?.name}</p>
             <p className="text-xs text-muted-foreground">{school?.address}</p>
           </div>
           <div className="text-center">
-            <p className="font-black text-sm uppercase tracking-wider text-indigo-300">BILAN ANNUEL</p>
+ <p className="font-black text-sm uppercase tracking-wider text-primary">BILAN ANNUEL</p>
             <p className="text-xs text-muted-foreground">Année Scolaire {year?.name}</p>
           </div>
           <div className="text-right">
@@ -519,7 +519,7 @@ const AnnualCard = ({ data, school, student, year, absences, punishments, promot
       </div>
 
       {/* Annual stats */}
-      <div className="grid grid-cols-2 md:grid-cols-5 divide-x divide-white/10 border-b border-white/10 print:divide-gray-300 print:border-gray-300">
+ <div className="grid grid-cols-2 md:grid-cols-5 divide-x divide-white/10 border-b border-border print:divide-gray-300 print:border-gray-300">
         {[
           { label: 'Moyenne Annuelle', value: fmt(generalAvg), highlight: true },
           { label: 'Rang Final', value: rank ? `${rank}e / ${totalStudents}` : '—' },
@@ -544,13 +544,13 @@ const AnnualCard = ({ data, school, student, year, absences, punishments, promot
       <div className="max-w-full overflow-x-auto">
         <table className="rc-table w-full text-xs">
           <thead>
-            <tr className="border-b border-white/10 bg-white/3 print:border-gray-300">
+ <tr className="border-b border-border bg-white/3 print:border-gray-300">
               <th className="text-left px-4 py-2 font-bold text-muted-foreground uppercase tracking-wider w-44">Matière</th>
               <th className="px-3 py-2 text-center font-bold text-muted-foreground w-12">Coef.</th>
               {termNames.map((name, i) => (
                 <th key={i} className="px-3 py-2 text-center font-bold text-muted-foreground min-w-[70px]">{name}</th>
               ))}
-              <th className="px-3 py-2 text-center font-bold text-foreground bg-white/5 min-w-[80px]">Moy. Ann.</th>
+ <th className="px-3 py-2 text-center font-bold text-foreground bg-surface min-w-[80px]">Moy. Ann.</th>
               <th className="px-3 py-2 text-center font-bold text-muted-foreground min-w-[60px]">Min cl.</th>
               <th className="px-3 py-2 text-center font-bold text-muted-foreground min-w-[60px]">Max cl.</th>
               <th className="px-3 py-2 text-center font-bold text-muted-foreground min-w-[60px]">Moy cl.</th>
@@ -559,7 +559,7 @@ const AnnualCard = ({ data, school, student, year, absences, punishments, promot
           </thead>
           <tbody>
             {subjects.map((row, i) => (
-              <tr key={row.subject} className={cn('border-b border-white/5 print:border-gray-200', i%2===0?'':'bg-white/2')}>
+ <tr key={row.subject} className={cn('border-b border-border print:border-gray-200', i%2===0?'':'bg-white/2')}>
                 <td className="px-4 py-2 font-semibold text-foreground">{row.subject}</td>
                 <td className="px-3 py-2 text-center text-muted-foreground">{row.coeff}</td>
                 {row.termAvgs.map((avg, ti) => (
@@ -580,7 +580,7 @@ const AnnualCard = ({ data, school, student, year, absences, punishments, promot
                 </td>
               </tr>
             ))}
-            <tr className="border-t-2 border-white/20 bg-white/5 print:border-gray-400">
+ <tr className="border-t-2 border-border bg-surface print:border-gray-400">
               <td className="px-4 py-2.5 font-black text-foreground" colSpan={2}>MOYENNE GÉNÉRALE</td>
               <td colSpan={termNames.length} />
               <td className={cn('px-3 py-2.5 text-center text-base font-black', scoreColor(generalAvg))}>
@@ -596,13 +596,13 @@ const AnnualCard = ({ data, school, student, year, absences, punishments, promot
       </div>
 
       {/* Annual comments */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 px-6 py-4 border-t border-white/10 print:border-gray-300">
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-3 px-6 py-4 border-t border-border print:border-gray-300">
         <CommentBox label="Appréciation du Titulaire" value={comment?.teacher_comment} />
         <CommentBox label="Appréciation du Censeur / Principal" value={comment?.vp_comment} />
         <div className="space-y-2">
           <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Conduite Annuelle</p>
           {comment?.conduct ? (
-            <span className="inline-flex px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/15 border border-indigo-500/25 text-indigo-300">
+ <span className="inline-flex px-3 py-1 rounded-full text-xs font-bold bg-primary/10 border border-primary/30 text-primary">
               {comment.conduct}
             </span>
           ) : (
@@ -615,7 +615,7 @@ const AnnualCard = ({ data, school, student, year, absences, punishments, promot
       </div>
 
       {/* Signature block */}
-      <div className="grid grid-cols-3 divide-x divide-white/10 px-6 py-4 border-t border-white/10 text-center print:divide-gray-300 print:border-gray-300">
+ <div className="grid grid-cols-3 divide-x divide-white/10 px-6 py-4 border-t border-border text-center print:divide-gray-300 print:border-gray-300">
         {['Signature du Parent / Tuteur', 'Signature du Prof. Principal', 'Cachet & Signature du Censeur'].map(label => (
           <div key={label} className="px-4">
             <p className="text-[10px] text-muted-foreground mb-8">{label}</p>
@@ -630,7 +630,7 @@ const AnnualCard = ({ data, school, student, year, absences, punishments, promot
 const CommentBox = ({ label, value }) => (
   <div className="space-y-1.5">
     <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{label}</p>
-    <div className="min-h-[48px] rounded-xl border border-white/10 bg-white/3 px-3 py-2 text-xs text-foreground print:border-gray-300">
+ <div className="min-h-[48px] rounded-xl border border-border bg-white/3 px-3 py-2 text-xs text-foreground print:border-gray-300">
       {value || <span className="text-muted-foreground italic">—</span>}
     </div>
   </div>

@@ -12,7 +12,7 @@ export function ThemeToggle() {
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
       onClick={toggleTheme}
-      className="relative w-10 h-10 md:w-12 md:h-12 rounded-full bg-background/50 backdrop-blur-md flex items-center justify-center overflow-hidden group border border-primary/20 hover:border-primary transition-colors shadow-lg hover:shadow-primary/20"
+ className="relative w-10 h-10 md:w-12 md:h-12 rounded-full bg-background/50 flex items-center justify-center overflow-hidden group border border-primary/20 hover:border-primary transition-colors shadow-lg hover:shadow-primary/20"
       aria-label="Toggle theme"
     >
       <AnimatePresence mode='wait'>
@@ -24,7 +24,7 @@ export function ThemeToggle() {
             exit={{ y: -20, opacity: 0, rotate: 90 }}
             transition={{ duration: 0.2 }}
           >
-            <Sun className="h-5 w-5 md:h-6 md:w-6 text-orange-500 drop-shadow-[0_0_8px_rgba(249,115,22,0.5)]" />
+ <Sun className="h-5 w-5 md:h-6 md:w-6 text-orange-500 " />
           </motion.div>
         ) : (
           <motion.div
@@ -34,7 +34,7 @@ export function ThemeToggle() {
             exit={{ y: -20, opacity: 0, rotate: -90 }}
             transition={{ duration: 0.2 }}
           >
-            <Moon className="h-5 w-5 md:h-6 md:w-6 text-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]" />
+ <Moon className="h-5 w-5 md:h-6 md:w-6 text-primary " />
           </motion.div>
         )}
       </AnimatePresence>

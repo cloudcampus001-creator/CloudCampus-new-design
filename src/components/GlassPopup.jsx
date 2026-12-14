@@ -86,8 +86,8 @@ const GlassPopup = ({
                 'w-full overflow-hidden',
                 /* iOS frosted glass */
                 'bg-white/80 dark:bg-gray-950/85',
-                'backdrop-blur-3xl',
-                'border border-white/60 dark:border-white/10',
+ '',
+ 'border border-white/60 dark:border-border',
                 'shadow-[0_20px_80px_rgba(0,0,0,0.25)]',
                 isSheet ? 'rounded-3xl' : 'rounded-3xl',
                 maxWidth,

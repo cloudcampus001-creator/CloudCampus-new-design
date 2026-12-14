@@ -21,7 +21,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/lib/utils';
 
 /* ── Skeleton ──────────────────────────────────────────── */
-const Skel = ({ className }) => <div className={cn('animate-pulse rounded-2xl bg-white/5', className)} />;
+const Skel = ({ className }) => <div className={cn('animate-pulse rounded-2xl bg-surface', className)} />;
 
 /* ── Animated stat bar ─────────────────────────────────── */
 const StatBar = ({ label, value, max, color, delay = 0 }) => {
@@ -144,7 +144,7 @@ const AdminHome = () => {
         target_type: newNotif.target_type, school_id: parseInt(schoolId),
       }]);
       if (error) throw error;
-      toast({ title: '✓ ' + t('notifPublished'), className: 'bg-indigo-500/10 border-indigo-500/50 text-indigo-400' });
+ toast({ title: '✓ ' + t('notifPublished'), className: 'bg-primary/10 border-primary/30 text-primary' });
       setNewNotif({ title: '', content: '', target_type: 'school' });
       setShowForm(false);
       fetchNotifications();
@@ -200,16 +200,16 @@ const AdminHome = () => {
         <motion.div variants={fadeUp} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-muted-foreground text-sm">
-              <Sparkles className="h-4 w-4 text-indigo-400" />
+ <Sparkles className="h-4 w-4 text-primary" />
               <span>{greet}</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-black tracking-tight">
-              {userName.split(' ')[0]} <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-violet-500">👋</span>
+ {userName.split(' ')[0]} <span className="bg-clip-text text-transparent bg-gradient-to-r ">👋</span>
             </h1>
             <p className="text-muted-foreground text-sm">{t('adminHomeDesc')}</p>
           </div>
-          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-muted-foreground shrink-0 self-start sm:self-auto">
-            <Calendar className="h-3.5 w-3.5 text-indigo-400" />
+ <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-surface border border-border text-xs text-muted-foreground shrink-0 self-start sm:self-auto">
+ <Calendar className="h-3.5 w-3.5 text-primary" />
             <span className="capitalize">{dateStr}</span>
           </div>
         </motion.div>
@@ -250,7 +250,7 @@ const AdminHome = () => {
             {/* Distribution bars */}
             <div className="glass rounded-2xl p-6 border border-white/8">
               <div className="flex items-center gap-2 mb-5">
-                <TrendingUp className="h-5 w-5 text-indigo-400" />
+ <TrendingUp className="h-5 w-5 text-primary" />
                 <h3 className="font-black text-lg">{t('schoolDistribution')}</h3>
               </div>
               {loading ? (
@@ -286,15 +286,15 @@ const AdminHome = () => {
 
           {/* RIGHT: Notification centre */}
           <motion.div variants={fadeUp} className="lg:col-span-3">
-            <div className="glass rounded-2xl border border-indigo-500/25 overflow-hidden h-full flex flex-col"
+ <div className="glass rounded-2xl border border-primary/30 overflow-hidden h-full flex flex-col"
               style={{ borderTop: '2px solid #6366f1' }}>
 
               {/* Header */}
               <div className="p-5 border-b border-white/8">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="h-9 w-9 rounded-xl bg-indigo-500/15 border border-indigo-500/20 flex items-center justify-center">
-                      <Bell className="h-4.5 w-4.5 text-indigo-400" />
+ <div className="h-9 w-9 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center">
+ <Bell className="h-4.5 w-4.5 text-primary" />
                     </div>
                     <div>
                       <h3 className="font-black">{t('broadcastCentre')}</h3>
@@ -304,8 +304,8 @@ const AdminHome = () => {
                   <button onClick={() => { setShowForm(v => !v); setShowBroadcasts(false); }}
                     className={cn('flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all',
                       showForm
-                        ? 'bg-white/8 border-white/15 text-muted-foreground'
-                        : 'bg-indigo-500/15 border-indigo-500/35 text-indigo-300 hover:bg-indigo-500/20')}>
+ ? 'bg-white/8 border-border text-muted-foreground'
+ : 'bg-primary/10 border-primary/30 text-primary hover:bg-primary/10')}>
                     {showForm ? <X className="h-3.5 w-3.5" /> : <Radio className="h-3.5 w-3.5" />}
                     {showForm ? t('cancel') : t('broadcast')}
                   </button>
@@ -321,7 +321,7 @@ const AdminHome = () => {
                       <div className="space-y-1.5">
                         <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t('targetLabel')}</Label>
                         <Select value={newNotif.target_type} onValueChange={v => setNewNotif({ ...newNotif, target_type: v })}>
-                          <SelectTrigger className="h-10 bg-white/5 border-white/10 rounded-xl text-sm focus:border-indigo-500/50">
+ <SelectTrigger className="h-10 bg-surface border-border rounded-xl text-sm focus:border-primary/30">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -332,13 +332,13 @@ const AdminHome = () => {
                       <div className="space-y-1.5">
                         <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t('vpNotifyTitleLabel')}</Label>
                         <Input placeholder="e.g. Emergency Staff Meeting"
-                          className="h-10 bg-white/5 border-white/10 rounded-xl focus:border-indigo-500/50"
+ className="h-10 bg-surface border-border rounded-xl focus:border-primary/30"
                           value={newNotif.title} onChange={e => setNewNotif({ ...newNotif, title: e.target.value })} required />
                       </div>
                       <div className="space-y-1.5">
                         <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t('notifMessage')}</Label>
                         <Textarea placeholder={t('vpNotifyContentPlaceholder')}
-                          className="min-h-[80px] bg-white/5 border-white/10 rounded-xl focus:border-indigo-500/50 text-sm resize-none"
+ className="min-h-[80px] bg-surface border-border rounded-xl focus:border-primary/30 text-sm resize-none"
                           value={newNotif.content} onChange={e => setNewNotif({ ...newNotif, content: e.target.value })} required />
                       </div>
                       <button type="submit" disabled={notifLoading}
@@ -375,10 +375,10 @@ const AdminHome = () => {
                       <div className="space-y-1 p-3">
                         {notifications.map(notif => (
                           <div key={notif.id}
-                            className="group flex items-start gap-3 p-3 rounded-xl hover:bg-white/5 border border-transparent hover:border-indigo-500/20 transition-all">
+ className="group flex items-start gap-3 p-3 rounded-xl hover:bg-muted border border-transparent hover:border-primary/30 transition-all">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 mb-1">
-                                <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/12 border border-indigo-500/25 text-indigo-400">
+ <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-primary/10 border border-primary/30 text-primary">
                                   {notif.target_type.replace('_', ' ')}
                                 </span>
                                 <span className="text-[10px] text-muted-foreground">
@@ -403,8 +403,8 @@ const AdminHome = () => {
               {/* Default collapsed state */}
               {!showForm && !showBroadcasts && (
                 <div className="flex-1 flex flex-col items-center justify-center gap-4 p-8 text-center">
-                  <div className="h-16 w-16 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
-                    <Bell className="h-8 w-8 text-indigo-400/50" />
+ <div className="h-16 w-16 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center">
+ <Bell className="h-8 w-8 text-primary/50" />
                   </div>
                   <div>
                     <p className="font-bold text-sm">{t('broadcastCentre')}</p>

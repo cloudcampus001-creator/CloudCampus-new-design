@@ -51,9 +51,9 @@ const fmtSize = (bytes) => {
 };
 
 const GRADIENTS = [
-  'from-blue-500 to-cyan-400', 'from-purple-500 to-pink-400',
+ 'from-blue-500 to-cyan-400', ' ',
   'from-emerald-500 to-teal-400', 'from-orange-500 to-amber-400',
-  'from-indigo-500 to-violet-400', 'from-rose-500 to-pink-400',
+ ' ', 'from-rose-500 ',
 ];
 const gradientFor = (s = '') => GRADIENTS[(s.charCodeAt(0) || 0) % GRADIENTS.length];
 
@@ -84,7 +84,7 @@ const FileDropZone = ({ accept, label, hint, file, onFile, disabled }) => {
         disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer',
         over ? 'border-emerald-500/60 bg-emerald-500/8'
           : file ? 'border-green-500/40 bg-green-500/6'
-          : 'border-white/15 hover:border-white/25 hover:bg-white/4',
+ : 'border-border hover:border-white/25 hover:bg-muted',
       )}>
       <input ref={ref} type="file" accept={accept} className="hidden"
         onChange={e => { if (e.target.files?.[0]) onFile(e.target.files[0]); }} />
@@ -206,7 +206,7 @@ const AdminSubjectsLibraryPage = () => {
         .map(([subject_name, coef]) => ({ school_id: sid, class_id: parseInt(selectedClass), subject_name, coefficient: parseFloat(coef) }));
       const { error } = await supabase.from('subject_coefficients').upsert(rows, { onConflict: 'class_id,subject_name' });
       if (error) throw error;
-      toast({ title: '✓ ' + t('save'), className: 'bg-indigo-500/10 border-indigo-500/50 text-indigo-400' });
+ toast({ title: '✓ ' + t('save'), className: 'bg-primary/10 border-primary/30 text-primary' });
     } catch (err) { toast({ variant: 'destructive', title: t('error'), description: err.message }); }
     finally { setSavingCoef(false); }
   };
@@ -332,11 +332,11 @@ const AdminSubjectsLibraryPage = () => {
         </motion.div>
 
         {/* ═══ Subjects ═══ */}
-        <motion.div variants={fadeUp} className="glass rounded-2xl p-6 border border-violet-500/20" style={{ borderTop: '2px solid #8b5cf650' }}>
+ <motion.div variants={fadeUp} className="glass rounded-2xl p-6 border border-primary/30" style={{ borderTop: '2px solid #8b5cf650' }}>
           <SectionHeader icon={BookMarked} title={t('subjectCatalogue')} color="#8b5cf6" desc={t('subjectCatalogueDesc')} />
           <div className="flex gap-2 mb-5">
             <Input placeholder={t('subjectInputPlaceholder')}
-              className="h-11 bg-white/5 border-white/10 rounded-xl focus:border-violet-500/50"
+ className="h-11 bg-surface border-border rounded-xl focus:border-primary/30"
               value={newSubject} onChange={e => setNewSubject(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddSubject(); } }} />
             <button onClick={handleAddSubject} disabled={addingSubj || !newSubject.trim()}
@@ -346,7 +346,7 @@ const AdminSubjectsLibraryPage = () => {
             </button>
           </div>
           {subjLoading ? (
-            <div className="flex gap-2 flex-wrap">{[1,2,3,4].map(i => <div key={i} className="animate-pulse h-8 w-24 rounded-full bg-white/5" />)}</div>
+ <div className="flex gap-2 flex-wrap">{[1,2,3,4].map(i => <div key={i} className="animate-pulse h-8 w-24 rounded-full bg-surface" />)}</div>
           ) : subjects.length === 0 ? (
             <p className="text-sm text-muted-foreground italic text-center py-4">{t('noSubjectsAddFirst')}</p>
           ) : (
@@ -357,7 +357,7 @@ const AdminSubjectsLibraryPage = () => {
                   style={{ background: '#8b5cf615', border: '1px solid #8b5cf630', color: '#c4b5fd' }}>
                   {s.name}
                   <button onClick={() => handleDeleteSubject(s.id, s.name)}
-                    className="h-5 w-5 rounded-full flex items-center justify-center hover:bg-violet-500/30 transition-colors">
+ className="h-5 w-5 rounded-full flex items-center justify-center hover:bg-primary/10 transition-colors">
                     <X className="h-3 w-3" />
                   </button>
                 </motion.div>
@@ -370,12 +370,12 @@ const AdminSubjectsLibraryPage = () => {
         </motion.div>
 
         {/* ═══ Coefficients ═══ */}
-        <motion.div variants={fadeUp} className="glass rounded-2xl p-6 border border-indigo-500/20" style={{ borderTop: '2px solid #6366f150' }}>
+ <motion.div variants={fadeUp} className="glass rounded-2xl p-6 border border-primary/30" style={{ borderTop: '2px solid #6366f150' }}>
           <SectionHeader icon={Hash} title={t('subjectCoefficients')} color="#6366f1" desc={t('subjectCoefficientsDesc')} />
           <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center mb-5">
             <span className="text-sm font-semibold shrink-0 text-muted-foreground">{t('selectClassLabel')}</span>
             <Select value={selectedClass} onValueChange={setSelectedClass}>
-              <SelectTrigger className="h-11 w-full sm:w-64 bg-white/5 border-white/10 rounded-xl">
+ <SelectTrigger className="h-11 w-full sm:w-64 bg-surface border-border rounded-xl">
                 <SelectValue placeholder={t('chooseClassPlaceholder')} />
               </SelectTrigger>
               <SelectContent>{classes.map(c => <SelectItem key={c.id} value={c.id.toString()}>{c.name}</SelectItem>)}</SelectContent>
@@ -384,18 +384,18 @@ const AdminSubjectsLibraryPage = () => {
           {!selectedClass ? (
             <p className="text-sm text-muted-foreground italic text-center py-6">{t('configureCoefficients')}</p>
           ) : coefLoading ? (
-            <div className="flex justify-center py-6"><Loader2 className="h-6 w-6 animate-spin text-indigo-400" /></div>
+ <div className="flex justify-center py-6"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
           ) : subjects.length === 0 ? (
             <p className="text-sm text-muted-foreground italic text-center py-6">{t('noSubjectsAddFirst')}</p>
           ) : (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mb-4">
                 {subjects.map(s => (
-                  <div key={s.name} className="flex items-center justify-between p-3 rounded-xl bg-white/4 border border-white/8 hover:border-indigo-500/25 transition-colors">
+ <div key={s.name} className="flex items-center justify-between p-3 rounded-xl bg-white/4 border border-white/8 hover:border-primary/30 transition-colors">
                     <span className="text-sm font-medium truncate mr-2">{s.name}</span>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className="text-xs text-muted-foreground">×</span>
-                      <Input type="number" className="w-16 h-8 text-center text-sm bg-white/5 border-white/10 rounded-lg px-1"
+ <Input type="number" className="w-16 h-8 text-center text-sm bg-surface border-border rounded-lg px-1"
                         value={coefficients[s.name] ?? '1'}
                         onChange={e => { const v = e.target.value; if (v === '' || (parseFloat(v) >= 0 && parseFloat(v) <= 20)) setCoefficients(p => ({ ...p, [s.name]: v })); }}
                         step="0.5" min="0" max="20" />
@@ -421,7 +421,7 @@ const AdminSubjectsLibraryPage = () => {
             <button
               onClick={() => { setShowBookForm(v => !v); if (showBookForm) { setNewBook(EMPTY_BOOK); setBookFile(null); setCoverFile(null); } }}
               className={cn('flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-sm border transition-all shrink-0 mt-0.5',
-                showBookForm ? 'bg-white/8 border-white/15 text-muted-foreground' : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/20')}>
+ showBookForm ? 'bg-white/8 border-border text-muted-foreground' : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/20')}>
               {showBookForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
               {showBookForm ? t('cancel') : t('addBook')}
             </button>
@@ -443,13 +443,13 @@ const AdminSubjectsLibraryPage = () => {
                     <div className="space-y-1.5">
                       <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t('titleLabel')} <span className="text-red-400">*</span></Label>
                       <Input placeholder="e.g. Advanced Mathematics Vol. 1"
-                        className="h-11 bg-white/5 border-white/10 rounded-xl focus:border-emerald-500/40"
+ className="h-11 bg-surface border-border rounded-xl focus:border-emerald-500/40"
                         value={newBook.title} onChange={e => setNewBook(p => ({ ...p, title: e.target.value }))} />
                     </div>
                     <div className="space-y-1.5">
                       <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t('authorLabel')}</Label>
                       <Input placeholder="e.g. P. Tchatchoua"
-                        className="h-11 bg-white/5 border-white/10 rounded-xl focus:border-emerald-500/40"
+ className="h-11 bg-surface border-border rounded-xl focus:border-emerald-500/40"
                         value={newBook.author} onChange={e => setNewBook(p => ({ ...p, author: e.target.value }))} />
                     </div>
                   </div>
@@ -457,7 +457,7 @@ const AdminSubjectsLibraryPage = () => {
                   <div className="space-y-1.5">
                     <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t('subjectSelectLabel')}</Label>
                     <Select value={newBook.subject || "__none__"} onValueChange={v => setNewBook(p => ({ ...p, subject: v === "__none__" ? "" : v }))}>
-                      <SelectTrigger className="h-11 bg-white/5 border-white/10 rounded-xl">
+ <SelectTrigger className="h-11 bg-surface border-border rounded-xl">
                         <SelectValue placeholder="— none —" />
                       </SelectTrigger>
                       <SelectContent>
@@ -470,7 +470,7 @@ const AdminSubjectsLibraryPage = () => {
                   <div className="space-y-1.5">
                     <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Description (optional)</Label>
                     <Textarea placeholder="Short description of the book content…"
-                      className="bg-white/5 border-white/10 rounded-xl focus:border-emerald-500/40 resize-none min-h-[72px]"
+ className="bg-surface border-border rounded-xl focus:border-emerald-500/40 resize-none min-h-[72px]"
                       value={newBook.description} onChange={e => setNewBook(p => ({ ...p, description: e.target.value }))} />
                   </div>
 
@@ -493,7 +493,7 @@ const AdminSubjectsLibraryPage = () => {
                           <div className="h-px flex-1 bg-white/8" />
                         </div>
                         <Input placeholder={t('externalPDFLink')}
-                          className="h-11 bg-white/5 border-white/10 rounded-xl focus:border-emerald-500/40 font-mono text-xs"
+ className="h-11 bg-surface border-border rounded-xl focus:border-emerald-500/40 font-mono text-xs"
                           value={newBook.file_url} onChange={e => setNewBook(p => ({ ...p, file_url: e.target.value }))} />
                       </>
                     )}
@@ -533,7 +533,7 @@ const AdminSubjectsLibraryPage = () => {
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                 <Input placeholder="Search books, authors…" value={libSearch} onChange={e => setLibSearch(e.target.value)}
-                  className="pl-9 h-10 bg-white/5 border-white/10 rounded-xl focus:border-emerald-500/40 text-sm" />
+ className="pl-9 h-10 bg-surface border-border rounded-xl focus:border-emerald-500/40 text-sm" />
                 {libSearch && (
                   <button onClick={() => setLibSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                     <X className="h-3.5 w-3.5" />
@@ -544,7 +544,7 @@ const AdminSubjectsLibraryPage = () => {
                 <div className="flex items-center gap-1.5 shrink-0">
                   <Filter className="h-3.5 w-3.5 text-muted-foreground" />
                   <Select value={libFilter} onValueChange={setLibFilter}>
-                    <SelectTrigger className="h-10 w-[160px] bg-white/5 border-white/10 rounded-xl text-sm">
+ <SelectTrigger className="h-10 w-[160px] bg-surface border-border rounded-xl text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -560,7 +560,7 @@ const AdminSubjectsLibraryPage = () => {
 
           {/* Book list */}
           {booksLoading ? (
-            <div className="space-y-3">{[1,2,3].map(i => <div key={i} className="animate-pulse h-20 rounded-2xl bg-white/5" />)}</div>
+ <div className="space-y-3">{[1,2,3].map(i => <div key={i} className="animate-pulse h-20 rounded-2xl bg-surface" />)}</div>
           ) : books.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-14 text-muted-foreground">
               <Library className="h-12 w-12 opacity-15 mb-3" />
@@ -576,10 +576,10 @@ const AdminSubjectsLibraryPage = () => {
             <motion.div variants={stagger} initial="hidden" animate="visible" className="space-y-2">
               {filteredBooks.map(book => (
                 <motion.div key={book.id} variants={fadeUp}
-                  className="group flex items-center gap-4 p-4 rounded-2xl border border-white/8 hover:border-emerald-500/25 bg-white/3 hover:bg-white/5 transition-all duration-200">
+ className="group flex items-center gap-4 p-4 rounded-2xl border border-white/8 hover:border-emerald-500/25 bg-white/3 hover:bg-muted transition-all duration-200">
                   {book.cover_image_url ? (
                     <img src={book.cover_image_url} alt={book.title}
-                      className="w-10 h-14 object-cover rounded-xl shrink-0 border border-white/10" />
+ className="w-10 h-14 object-cover rounded-xl shrink-0 border border-border" />
                   ) : (
                     <div className={cn('w-10 h-14 rounded-xl flex items-center justify-center shrink-0 bg-gradient-to-br', gradientFor(book.title))}>
                       <BookOpen className="h-5 w-5 text-white/70" />

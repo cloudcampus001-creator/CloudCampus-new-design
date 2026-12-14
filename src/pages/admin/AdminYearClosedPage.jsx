@@ -18,9 +18,9 @@ const StatCard = ({ label, value, sub, color, icon: Icon }) => {
     emerald: { bg: 'bg-emerald-500/10', border: 'border-emerald-500/20', icon: 'text-emerald-400', val: 'text-emerald-300' },
     amber:   { bg: 'bg-amber-500/10',   border: 'border-amber-500/20',   icon: 'text-amber-400',   val: 'text-amber-300' },
     red:     { bg: 'bg-red-500/10',     border: 'border-red-500/20',     icon: 'text-red-400',     val: 'text-red-300' },
-    violet:  { bg: 'bg-violet-500/10',  border: 'border-violet-500/20',  icon: 'text-violet-400',  val: 'text-violet-300' },
-    indigo:  { bg: 'bg-indigo-500/10',  border: 'border-indigo-500/20',  icon: 'text-indigo-400',  val: 'text-indigo-300' },
-  }[color] || { bg:'bg-white/5', border:'border-white/10', icon:'text-muted-foreground', val:'text-foreground' };
+ violet: { bg: 'bg-primary/10', border: 'border-primary/30', icon: 'text-primary', val: 'text-primary' },
+ indigo: { bg: 'bg-primary/10', border: 'border-primary/30', icon: 'text-primary', val: 'text-primary' },
+ }[color] || { bg:'bg-surface', border:'border-border', icon:'text-muted-foreground', val:'text-foreground' };
   return (
     <motion.div variants={fadeUp} className={cn('glass rounded-2xl p-5 border', c.border, c.bg)}>
       <div className="flex items-start justify-between gap-3">
@@ -71,10 +71,10 @@ const AdminYearClosedPage = ({ closedYear }) => {
     <div className="p-4 md:p-6 space-y-6 max-w-4xl mx-auto">
       {/* Hero banner */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-        className="glass rounded-3xl p-6 border border-white/10 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-violet-500/5 pointer-events-none" />
+ className="glass rounded-3xl p-6 border border-border relative overflow-hidden">
+ <div className="absolute inset-0 bg-gradient-to-br pointer-events-none" />
         <div className="relative flex flex-wrap items-center gap-4">
-          <div className="h-16 w-16 rounded-3xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+ <div className="h-16 w-16 rounded-3xl bg-surface border border-border flex items-center justify-center shrink-0">
             <Archive className="h-8 w-8 text-muted-foreground" />
           </div>
           <div className="flex-1 min-w-0">
@@ -85,7 +85,7 @@ const AdminYearClosedPage = ({ closedYear }) => {
             <p className="text-sm text-muted-foreground">The school year has been archived. Create and activate a new year to resume operations.</p>
           </div>
           <Link to="/dashboard/administrator/academic-year"
-            className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-500 hover:opacity-90 text-white text-sm font-bold transition-all shadow-lg shadow-indigo-500/25 shrink-0">
+ className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r hover:opacity-90 text-white text-sm font-bold transition-all shadow-lg shrink-0">
             <Plus className="h-4 w-4" /> Start New Year
           </Link>
         </div>
@@ -93,7 +93,7 @@ const AdminYearClosedPage = ({ closedYear }) => {
 
       {loading ? (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {[1,2,3,4].map(i => <div key={i} className="animate-pulse h-28 rounded-2xl bg-white/5" />)}
+ {[1,2,3,4].map(i => <div key={i} className="animate-pulse h-28 rounded-2xl bg-surface" />)}
         </div>
       ) : (
         <>
@@ -114,14 +114,14 @@ const AdminYearClosedPage = ({ closedYear }) => {
               { label: 'Promoted',         value: stats.promoted,  color: '#10b981', bg: 'bg-emerald-500' },
               { label: 'Council Decision', value: stats.council,   color: '#f59e0b', bg: 'bg-amber-500' },
               { label: 'Repeating',        value: stats.repeating, color: '#ef4444', bg: 'bg-red-500' },
-              { label: 'Excluded',         value: stats.excluded,  color: '#8b5cf6', bg: 'bg-violet-500' },
+ { label: 'Excluded', value: stats.excluded, color: '#8b5cf6', bg: 'bg-primary' },
             ].map(row => (
               <div key={row.label} className="space-y-1.5">
                 <div className="flex justify-between text-xs font-semibold">
                   <span className="text-muted-foreground">{row.label}</span>
                   <span style={{ color: row.color }}>{row.value} — {pct(row.value)}%</span>
                 </div>
-                <div className="h-2 rounded-full bg-white/5 overflow-hidden">
+ <div className="h-2 rounded-full bg-surface overflow-hidden">
                   <motion.div className={cn('h-full rounded-full', row.bg)}
                     initial={{ width: 0 }} animate={{ width: `${pct(row.value)}%` }}
                     transition={{ duration: 0.9, ease: 'easeOut' }} />
@@ -131,9 +131,9 @@ const AdminYearClosedPage = ({ closedYear }) => {
           </div>
 
           {/* Next steps */}
-          <div className="glass rounded-2xl p-5 border border-indigo-500/15 space-y-4">
+ <div className="glass rounded-2xl p-5 border border-primary/30 space-y-4">
             <p className="font-black text-sm flex items-center gap-2">
-              <ArrowRight className="h-4 w-4 text-indigo-400" /> Next Steps to Open New Year
+ <ArrowRight className="h-4 w-4 text-primary" /> Next Steps to Open New Year
             </p>
             {[
               { step: 1, text: 'Go to Academic Year Engine → create new year with dates & thresholds', done: false },
@@ -142,7 +142,7 @@ const AdminYearClosedPage = ({ closedYear }) => {
               { step: 4, text: 'Monitor parent enrollment decisions in Year-End Mode', done: false },
             ].map(item => (
               <div key={item.step} className="flex items-center gap-3">
-                <div className="h-7 w-7 rounded-full bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center text-[11px] font-black text-indigo-400 shrink-0">
+ <div className="h-7 w-7 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-[11px] font-black text-primary shrink-0">
                   {item.step}
                 </div>
                 <p className="text-sm text-muted-foreground">{item.text}</p>

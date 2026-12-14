@@ -7,8 +7,10 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const TeacherYearClosedPage = ({ closedYear }) => {
+  const { t } = useLanguage();
   const schoolId  = localStorage.getItem('schoolId');
   const teacherId = localStorage.getItem('userId');
   const [stats,   setStats]   = useState(null);
@@ -47,39 +49,39 @@ const TeacherYearClosedPage = ({ closedYear }) => {
     <div className="p-4 md:p-6 space-y-6 max-w-2xl mx-auto">
       {/* Hero */}
       <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
-        className="glass rounded-3xl p-8 border border-white/10 text-center space-y-4 relative overflow-hidden">
+ className="glass rounded-3xl p-8 border border-border text-center space-y-4 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-teal-500/5 pointer-events-none" />
         <div className="h-20 w-20 rounded-3xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto relative">
           <BookOpen className="h-9 w-9 text-emerald-400" />
         </div>
         <div className="relative">
           <p className="font-black text-2xl">{closedYear?.name}</p>
-          <p className="text-muted-foreground text-sm mt-1">Academic year complete — your contributions are saved.</p>
+          <p className="text-muted-foreground text-sm mt-1">{t('teacherYearClosedHero')}</p>
         </div>
         {!loading && stats && (
           <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 font-bold text-sm relative">
             <Award className="h-4 w-4" />
-            {stats.totalMarks} marks entered across {stats.subjects} subject{stats.subjects !== 1 ? 's' : ''}
+            {(stats.subjects !== 1 ? t('teacherYearClosedSummary') : t('teacherYearClosedSummaryOne')).replace('{count}', stats.totalMarks).replace('{subjects}', stats.subjects)}
           </div>
         )}
       </motion.div>
 
       {loading ? (
-        <div className="space-y-3">{[1,2].map(i => <div key={i} className="animate-pulse h-20 rounded-2xl bg-white/5" />)}</div>
+ <div className="space-y-3">{[1,2].map(i => <div key={i} className="animate-pulse h-20 rounded-2xl bg-surface" />)}</div>
       ) : (
         <>
           {/* Stats grid */}
           <div className="grid grid-cols-2 gap-3">
             {[
-              { label: 'Marks Entered',     val: stats.totalMarks,       color: 'emerald', icon: Star },
-              { label: 'Logbook Entries',   val: stats.logbookEntries,   color: 'blue',    icon: BookOpen },
-              { label: 'Approved Logbooks', val: stats.approvedLogbook,  color: 'indigo',  icon: CheckCircle2 },
-              { label: 'Subjects Taught',   val: stats.subjects,         color: 'amber',   icon: BarChart3 },
+              { label: t('teacherYearClosedMarksEntered'),     val: stats.totalMarks,       color: 'emerald', icon: Star },
+              { label: t('teacherYearClosedLogbookEntries'),   val: stats.logbookEntries,   color: 'blue',    icon: BookOpen },
+              { label: t('teacherYearClosedApprovedLogbooks'), val: stats.approvedLogbook,  color: 'indigo',  icon: CheckCircle2 },
+              { label: t('teacherYearClosedSubjectsTaught'),   val: stats.subjects,         color: 'amber',   icon: BarChart3 },
             ].map(s => {
               const colors = {
                 emerald: 'border-emerald-500/20 bg-emerald-500/8 text-emerald-300',
                 blue:    'border-blue-500/20 bg-blue-500/8 text-blue-300',
-                indigo:  'border-indigo-500/20 bg-indigo-500/8 text-indigo-300',
+ indigo: 'border-primary/30 bg-primary/10 text-primary',
                 amber:   'border-amber-500/20 bg-amber-500/8 text-amber-300',
               }[s.color];
               const Icon = s.icon;
@@ -99,13 +101,13 @@ const TeacherYearClosedPage = ({ closedYear }) => {
           {stats.avgPerSubject.length > 0 && (
             <div className="glass rounded-2xl border border-white/8 overflow-hidden">
               <div className="p-4 border-b border-white/8">
-                <p className="font-bold text-sm">Class Averages by Subject</p>
+                <p className="font-bold text-sm">{t('teacherYearClosedAveragesTitle')}</p>
               </div>
               <div className="divide-y divide-white/5">
                 {stats.avgPerSubject.map(s => (
                   <div key={s.subject} className="flex items-center gap-4 px-4 py-3">
                     <p className="flex-1 font-semibold text-sm">{s.subject}</p>
-                    <p className="text-xs text-muted-foreground">{s.count} mark{s.count !== 1 ? 's' : ''}</p>
+                    <p className="text-xs text-muted-foreground">{(s.count !== 1 ? t('teacherYearClosedMarkCount') : t('teacherYearClosedMarkCountOne')).replace('{count}', s.count)}</p>
                     <p className="font-mono font-black text-sm text-emerald-400">{s.avg}/20</p>
                   </div>
                 ))}
@@ -117,8 +119,8 @@ const TeacherYearClosedPage = ({ closedYear }) => {
           <div className="flex items-center gap-3 p-4 rounded-2xl bg-white/3 border border-white/8">
             <Clock className="h-5 w-5 text-muted-foreground shrink-0" />
             <div>
-              <p className="font-bold text-sm">Standby for next year</p>
-              <p className="text-xs text-muted-foreground mt-0.5">The administration will notify you when the new academic year begins.</p>
+              <p className="font-bold text-sm">{t('teacherYearClosedStandbyTitle')}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{t('teacherYearClosedStandbyDesc')}</p>
             </div>
           </div>
         </>

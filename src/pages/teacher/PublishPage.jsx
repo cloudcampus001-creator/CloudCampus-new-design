@@ -51,7 +51,7 @@ const PublishPage = () => {
 
   const teacherId   = localStorage.getItem('userId');
   const schoolId    = localStorage.getItem('schoolId');
-  const teacherName = localStorage.getItem('userName') || 'Teacher';
+  const teacherName = localStorage.getItem('userName') || t('role_teacher');
 
   /* ── load teacher's classes ─────────────────────────── */
   useEffect(() => {
@@ -96,7 +96,7 @@ const PublishPage = () => {
   const handlePublish = async (e) => {
     e.preventDefault();
     if (!file || !selectedClass) {
-      toast({ variant: 'destructive', title: t('error'), description: 'Class and file are required.' }); return;
+      toast({ variant: 'destructive', title: t('error'), description: t('publishClassFileRequired') }); return;
     }
     setLoading(true);
     try {
@@ -113,10 +113,11 @@ const PublishPage = () => {
       if (dbErr) throw new Error(dbErr.message);
       // auto-notification (non-critical)
       try {
+        const typeLabel = DOC_TYPES.find(d => d.id === docType)?.label || docType;
         await supabase.from('notifications').insert({
           sender_name: teacherName, sender_role: 'teacher',
-          title: `New ${docType}: ${subject || fileName}`,
-          content: `A new ${docType} "${fileName}" has been uploaded for ${subject || 'your class'}.`,
+          title: t('publishNotifTitle').replace('{type}', typeLabel).replace('{subject}', subject || fileName),
+          content: t('publishNotifContent').replace('{type}', typeLabel).replace('{file}', fileName).replace('{subject}', subject || t('publishYourClass')),
           target_type: 'class', target_id: parseInt(selectedClass),
           school_id: parseInt(schoolId), file_url: publicUrl, audience_type: 'parent',
           expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
@@ -147,10 +148,10 @@ const PublishPage = () => {
           supabase.from('notifications').insert({ ...payload, target_type: 'class', target_id: cls.id, audience_type: 'parent', audience_id: null })
         ));
       } else if (notifType === 'class') {
-        if (!notifClass) throw new Error('Select a class');
+        if (!notifClass) throw new Error(t('notifySelectClassError'));
         await supabase.from('notifications').insert({ ...payload, target_type: 'class', target_id: parseInt(notifClass), audience_type: 'parent', audience_id: null });
       } else {
-        if (!selectedStudent) throw new Error('Select a student');
+        if (!selectedStudent) throw new Error(t('notifySelectStudentError'));
         await supabase.from('notifications').insert({ ...payload, target_type: 'class', target_id: parseInt(notifClass), audience_type: 'student', student_matricule: selectedStudent, audience_id: null });
       }
       toast({ title: `✓ ${t('success')}`, description: t('notifSent') });
@@ -186,7 +187,7 @@ const PublishPage = () => {
             className="flex items-center gap-4">
             {mode && (
               <button onClick={() => setMode(null)}
-                className="p-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all active:scale-95">
+ className="p-2 rounded-xl bg-surface border border-border hover:bg-muted transition-all active:scale-95">
                 <ArrowLeft className="h-4 w-4" />
               </button>
             )}
@@ -209,7 +210,7 @@ const PublishPage = () => {
                 <div className="grid sm:grid-cols-2 gap-4">
                   {/* Document card */}
                   <motion.button variants={fadeIn} onClick={() => setMode('document')}
-                    className="group relative overflow-hidden glass rounded-2xl p-8 text-left border border-white/10 hover:border-emerald-500/40 hover:bg-emerald-500/5 transition-all duration-300 active:scale-[0.98]">
+ className="group relative overflow-hidden glass rounded-2xl p-8 text-left border border-border hover:border-emerald-500/40 hover:bg-emerald-500/5 transition-all duration-300 active:scale-[0.98]">
                     <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-teal-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                     <div className="relative">
                       <div className="p-4 rounded-2xl bg-emerald-500/15 group-hover:bg-emerald-500/25 w-fit transition-colors mb-5">
@@ -225,7 +226,7 @@ const PublishPage = () => {
 
                   {/* Notification card */}
                   <motion.button variants={fadeIn} onClick={() => setMode('notification')}
-                    className="group relative overflow-hidden glass rounded-2xl p-8 text-left border border-white/10 hover:border-teal-500/40 hover:bg-teal-500/5 transition-all duration-300 active:scale-[0.98]">
+ className="group relative overflow-hidden glass rounded-2xl p-8 text-left border border-border hover:border-teal-500/40 hover:bg-teal-500/5 transition-all duration-300 active:scale-[0.98]">
                     <div className="absolute inset-0 bg-gradient-to-br from-teal-500/10 to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                     <div className="relative">
                       <div className="p-4 rounded-2xl bg-teal-500/15 group-hover:bg-teal-500/25 w-fit transition-colors mb-5">
@@ -266,7 +267,7 @@ const PublishPage = () => {
                             'relative flex flex-col items-center gap-2.5 p-4 rounded-2xl border transition-all duration-200 active:scale-[0.97]',
                             docType === dt.id
                               ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-400'
-                              : 'bg-white/3 border-white/8 text-muted-foreground hover:bg-white/6 hover:border-white/15'
+ : 'bg-white/3 border-white/8 text-muted-foreground hover:bg-muted hover:border-border'
                           )}>
                           <dt.icon className="h-5 w-5" />
                           <span className="text-xs font-semibold">{dt.label}</span>
@@ -289,7 +290,7 @@ const PublishPage = () => {
                           const cls = classes.find(c => c.id.toString() === val);
                           if (cls?.defaultSubject) setSubject(cls.defaultSubject);
                         }}>
-                          <SelectTrigger className="bg-white/5 border-white/10 focus:border-emerald-500/50 rounded-xl h-11">
+ <SelectTrigger className="bg-surface border-border focus:border-emerald-500/50 rounded-xl h-11">
                             <SelectValue placeholder={t('selectClass')} />
                           </SelectTrigger>
                           <SelectContent>
@@ -300,8 +301,8 @@ const PublishPage = () => {
                       <div className="space-y-1.5">
                         <Label className="text-sm font-medium">{t('subjectTitle')}</Label>
                         <Input value={subject} onChange={e => setSubject(e.target.value)}
-                          className="bg-white/5 border-white/10 focus:border-emerald-500/50 rounded-xl h-11"
-                          placeholder="e.g. Mathematics Ch. 5" />
+ className="bg-surface border-border focus:border-emerald-500/50 rounded-xl h-11"
+                          placeholder={t('publishSubjectPlaceholder')} />
                       </div>
                     </div>
 
@@ -312,7 +313,7 @@ const PublishPage = () => {
                         'relative flex flex-col items-center justify-center py-12 px-6 rounded-2xl border-2 border-dashed cursor-pointer transition-all duration-300 group text-center',
                         file
                           ? 'border-emerald-500/50 bg-emerald-500/5'
-                          : 'border-white/15 hover:border-emerald-500/40 hover:bg-emerald-500/3'
+ : 'border-border hover:border-emerald-500/40 hover:bg-emerald-500/3'
                       )}>
                         <input type="file" onChange={handleFileChange} className="hidden"
                           accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" />
@@ -368,7 +369,7 @@ const PublishPage = () => {
                               'flex-1 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200',
                               notifType === type.id
                                 ? 'bg-gradient-to-r from-teal-500 to-cyan-500 text-white shadow-md'
-                                : 'text-muted-foreground hover:text-foreground hover:bg-white/5'
+ : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                             )}>
                             {type.label}
                           </button>
@@ -381,7 +382,7 @@ const PublishPage = () => {
                       <div className="space-y-1.5">
                         <Label className="text-sm font-medium">{t('classLabel')}</Label>
                         <Select value={notifClass} onValueChange={setNotifClass}>
-                          <SelectTrigger className="bg-white/5 border-white/10 focus:border-teal-500/50 rounded-xl h-11">
+ <SelectTrigger className="bg-surface border-border focus:border-teal-500/50 rounded-xl h-11">
                             <SelectValue placeholder={t('selectClass')} />
                           </SelectTrigger>
                           <SelectContent>
@@ -397,7 +398,7 @@ const PublishPage = () => {
                         <Label className="text-sm font-medium">{t('selectStudent')}</Label>
                         <SearchableStudentSelect
                           students={students} value={selectedStudent} onChange={setSelectedStudent}
-                          loading={fetchingStuds} placeholder="Search by name or matricule…" />
+                          loading={fetchingStuds} placeholder={t('publishSearchStudentPlaceholder')} />
                       </div>
                     )}
 
@@ -405,13 +406,13 @@ const PublishPage = () => {
                     <div className="space-y-1.5">
                       <Label className="text-sm font-medium">{t('notifTitle')}</Label>
                       <Input value={notifTitle} onChange={e => setNotifTitle(e.target.value)}
-                        className="bg-white/5 border-white/10 focus:border-teal-500/50 rounded-xl h-11"
-                        placeholder="Important Announcement" required />
+ className="bg-surface border-border focus:border-teal-500/50 rounded-xl h-11"
+                        placeholder={t('notifyTitlePlaceholder')} required />
                     </div>
                     <div className="space-y-1.5">
                       <Label className="text-sm font-medium">{t('notifMessage')}</Label>
                       <Textarea value={notifMessage} onChange={e => setNotifMessage(e.target.value)}
-                        className="bg-white/5 border-white/10 focus:border-teal-500/50 min-h-[130px] resize-none rounded-xl"
+ className="bg-surface border-border focus:border-teal-500/50 min-h-[130px] resize-none rounded-xl"
                         placeholder={t('notifMessagePlaceholder')} required />
                     </div>
 

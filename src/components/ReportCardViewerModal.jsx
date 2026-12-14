@@ -77,9 +77,9 @@ export function ReportCardViewerModal({
         onInteractOutside={(e) => e.preventDefault()}
       >
         {/* ── Toolbar ── */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900/80 backdrop-blur-md z-10 shrink-0">
+ <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900/80 z-10 shrink-0">
           <div className="flex items-center gap-3 overflow-hidden min-w-0">
-            <div className="p-2 bg-indigo-500/15 rounded-xl text-indigo-400 shrink-0 hidden sm:flex">
+ <div className="p-2 bg-primary/10 rounded-xl text-primary shrink-0 hidden sm:flex">
               <GraduationCap className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -92,7 +92,7 @@ export function ReportCardViewerModal({
             {canDownload && onDownload && (
               <button
                 onClick={onDownload}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-500/30 hover:bg-indigo-500/30 text-indigo-300 text-xs font-semibold transition-all"
+ className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 border border-primary/30 hover:bg-primary/10 text-primary text-xs font-semibold transition-all"
               >
                 <Printer className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Imprimer / PDF</span>
@@ -116,7 +116,7 @@ export function ReportCardViewerModal({
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 className="flex flex-col items-center gap-4"
               >
-                <Loader2 className="h-10 w-10 text-indigo-400 animate-spin" />
+ <Loader2 className="h-10 w-10 text-primary animate-spin" />
                 <div className="text-center space-y-1">
                   <p className="text-sm font-medium text-slate-300">Chargement du bulletin…</p>
                   <p className="text-xs text-slate-500">Préparation du document</p>

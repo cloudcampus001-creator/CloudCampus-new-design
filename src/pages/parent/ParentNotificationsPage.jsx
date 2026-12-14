@@ -16,9 +16,9 @@ import { cn } from '@/lib/utils';
 
 /* ── notification type metadata ─────────────────────── */
 const TYPE = {
-  school: { key: 'notifSchoolWide', gradient: 'from-indigo-500 to-violet-500', bg: 'bg-indigo-500/12', border: 'border-indigo-500/20', icon: Megaphone, dot: 'bg-indigo-400' },
+ school: { key: 'notifSchoolWide', gradient: ' ', bg: 'bg-primary/10', border: 'border-primary/30', icon: Megaphone, dot: 'bg-primary' },
   class:  { key: 'notifYourClass',  gradient: 'from-blue-500 to-cyan-500',     bg: 'bg-blue-500/12',   border: 'border-blue-500/20',   icon: BookOpen,  dot: 'bg-blue-400'   },
-  parent: { key: 'notifPersonal',   gradient: 'from-purple-500 to-pink-500',   bg: 'bg-purple-500/12', border: 'border-purple-500/20', icon: User,      dot: 'bg-purple-400' },
+ parent: { key: 'notifPersonal', gradient: ' ', bg: 'bg-primary/10', border: 'border-primary/30', icon: User, dot: 'bg-primary' },
 };
 const getMeta = (type) => TYPE[type] || TYPE.school;
 
@@ -162,7 +162,7 @@ const ParentNotificationsPage = () => {
                       'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200',
                       filter === f
                         ? 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white border-transparent shadow-md shadow-blue-500/25'
-                        : 'bg-white/5 border-white/10 text-muted-foreground hover:text-foreground hover:border-white/20'
+ : 'bg-surface border-border text-muted-foreground hover:text-foreground hover:border-border'
                     )}>
                     {f !== 'all' && <span className={cn('w-1.5 h-1.5 rounded-full', m.dot)} />}
                     {f === 'all' ? `${t('all')} (${count})` : `${t(m.key)} (${count})`}
@@ -371,7 +371,7 @@ const ParentNotificationsPage = () => {
             {isBulletin(selected) && (
               <button
                 onClick={() => { setSelected(null); navigate('/dashboard/parent/report-card'); }}
-                className="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 hover:bg-indigo-500/25 transition-colors">
+ className="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-primary/10 border border-primary/30 text-primary hover:bg-primary/10 transition-colors">
                 <BookMarked className="h-4 w-4 shrink-0" />
                 <span className="text-sm font-bold flex-1">Voir mes Bulletins</span>
                 <ExternalLink className="h-3.5 w-3.5 shrink-0" />

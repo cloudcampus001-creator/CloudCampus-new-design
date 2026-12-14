@@ -23,6 +23,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LogOut, Bot, Info, Mail, X, GraduationCap, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 /* ── tiny helper ─────────────────────────────────────────── */
 const getInitials = (name = '') =>
@@ -35,7 +36,7 @@ const QuickLink = ({ icon: Icon, label, onClick, accent = false }) => (
     className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-200 text-left
       ${accent
         ? 'bg-info-soft border border-info-border text-info hover:bg-info-soft/70'
-        : 'hover:bg-white/8 text-foreground/80 hover:text-foreground border border-transparent hover:border-white/10'
+ : 'hover:bg-muted text-foreground/80 hover:text-foreground border border-transparent hover:border-border'
       }`}
   >
     <span className={`p-2 rounded-xl ${accent ? 'bg-info/10' : 'bg-white/8'}`}>
@@ -59,6 +60,7 @@ const ProfileSheet = ({
   studentClass = '',
 }) => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   const go = (path) => { onClose(); navigate(path); };
   const signOut = () => { onClose(); onSignOut?.(); };
@@ -94,17 +96,17 @@ const ProfileSheet = ({
           >
             <div className="mx-auto max-w-md w-full">
               {/* ── Glass card ─────────────────────────────────── */}
-              <div className="bg-card/70 backdrop-blur-3xl border border-white/15 rounded-3xl shadow-[0_-8px_60px_rgba(0,0,0,0.5)] overflow-hidden">
+ <div className="bg-card border border-border rounded-3xl shadow-[0_-8px_60px_rgba(0,0,0,0.5)] overflow-hidden">
 
                 {/* drag handle */}
                 <div className="flex justify-center pt-3 pb-1">
-                  <div className="w-10 h-1 rounded-full bg-white/20" />
+ <div className="w-10 h-1 rounded-full bg-muted" />
                 </div>
 
                 {/* close button */}
                 <button
                   onClick={onClose}
-                  className="absolute top-4 right-4 p-2 rounded-full bg-white/8 hover:bg-white/15 transition-colors"
+ className="absolute top-4 right-4 p-2 rounded-full bg-white/8 hover:bg-muted transition-colors"
                 >
                   <X className="h-4 w-4 text-muted-foreground" />
                 </button>
@@ -124,7 +126,7 @@ const ProfileSheet = ({
 
                   {/* Name */}
                   <h2 className="text-lg font-bold tracking-tight text-foreground">
-                    {displayName || 'Unknown'}
+                    {displayName || t('profileSheetUnknown')}
                   </h2>
 
                   {/* Role / Class badge */}
@@ -136,7 +138,7 @@ const ProfileSheet = ({
                   {isParent && userName && (
                     <p className="mt-2 text-xs text-muted-foreground flex items-center gap-1">
                       <User className="h-3 w-3" />
-                      Parent: {userName}
+                      {t('profileSheetParentLabel').replace('{name}', userName)}
                     </p>
                   )}
                 </div>
@@ -148,18 +150,18 @@ const ProfileSheet = ({
                 <div className="px-3 py-3 space-y-1">
                   <QuickLink
                     icon={Bot}
-                    label="Cloud AI Assistant"
+                    label={t('landingAITitle')}
                     onClick={() => go('/cloud-ai')}
                     accent
                   />
                   <QuickLink
                     icon={Info}
-                    label="About CloudCampus"
+                    label={t('profileSheetAboutLabel')}
                     onClick={() => go('/about')}
                   />
                   <QuickLink
                     icon={Mail}
-                    label="Contact Us"
+                    label={t('contactUs')}
                     onClick={() => go('/contact')}
                   />
                 </div>
@@ -174,7 +176,7 @@ const ProfileSheet = ({
                     className="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-2xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 font-semibold transition-all text-sm"
                   >
                     <LogOut className="h-4 w-4" />
-                    Sign Out
+                    {t('profileSheetSignOut')}
                   </button>
                 </div>
 
