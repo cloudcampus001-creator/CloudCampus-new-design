@@ -218,6 +218,8 @@ export const translations = {
     teacherNoUpload: "Your teacher hasn't uploaded anything yet.",
     searchNoResults: "No results for",
     previewDoc: "Preview",
+    docsDueToday: "Due today",
+    docsOverdue: "Overdue",
     schoolLibrary: "School Library",
     searchBooksAuthors: "Search books or authors…",
     libraryEmpty: "Library is empty",
@@ -232,6 +234,7 @@ export const translations = {
     unjustifiedAbsenceHours: "Unjustified Absence Hours",
     noPunishments: "No records — keep it up! 🎉",
     justifyAbsences: "Justify Absences",
+    justifyAbsenceAction: "Justify an absence",
     sentToDM: "Sent directly to the Discipline Master",
     justificationMessage: "Message",
     attachDocument: "Attach a document (optional)",
@@ -1107,6 +1110,10 @@ export const translations = {
     // ─── PARENT NOTIFICATIONS PAGE (ParentNotificationsPage) ──────
     parentNotifNoFilterResults: "No notifications for this filter.",
     parentNotifViewBulletins: "View my report cards",
+    parentNotifMarkAllRead: "Mark all as read",
+    parentNotifSchool: "School",
+    parentNotifMyClass: "My class",
+    parentNotifForChild: "For my child",
 
     // ─── PARENT REPORT CARD PAGE (ParentReportCardPage) ───────────
     parentReportCardTitle: "My report cards",
@@ -1117,6 +1124,7 @@ export const translations = {
     parentReportCardAvailable: "{count} report card available",
     parentReportCardAvailablePlural: "{count} report cards available",
     parentReportCardPublished: "Published",
+    parentReportCardCount: "Published report cards",
     parentReportCardNotice: "You will be notified as soon as a new report card is published by your school. Click View to read it directly in the app.",
     parentReportCardViewerTitle: "Report card — {period}",
     parentReportCardGenerateError: "Unable to generate the report card: {error}",
@@ -1477,6 +1485,8 @@ export const translations = {
     teacherNoUpload: "Votre enseignant n'a rien téléversé encore.",
     searchNoResults: "Aucun résultat pour",
     previewDoc: "Aperçu",
+    docsDueToday: "À rendre aujourd'hui",
+    docsOverdue: "En retard",
     schoolLibrary: "Bibliothèque scolaire",
     searchBooksAuthors: "Rechercher livres ou auteurs…",
     libraryEmpty: "Bibliothèque vide",
@@ -1491,6 +1501,7 @@ export const translations = {
     unjustifiedAbsenceHours: "Heures d'absences injustifiées",
     noPunishments: "Aucun dossier — continuez comme ça ! 🎉",
     justifyAbsences: "Justifier les absences",
+    justifyAbsenceAction: "Justifier une absence",
     sentToDM: "Envoyé au Surveillant Général",
     justificationMessage: "Message",
     attachDocument: "Joindre un document (optionnel)",
@@ -2361,6 +2372,10 @@ export const translations = {
     // ─── PAGE NOTIFICATIONS PARENT (ParentNotificationsPage) ──────
     parentNotifNoFilterResults: "Aucune notification pour ce filtre.",
     parentNotifViewBulletins: "Voir mes bulletins",
+    parentNotifMarkAllRead: "Tout marquer comme lu",
+    parentNotifSchool: "École",
+    parentNotifMyClass: "Ma classe",
+    parentNotifForChild: "Pour mon enfant",
 
     // ─── PAGE BULLETIN PARENT (ParentReportCardPage) ──────────────
     parentReportCardTitle: "Mes bulletins",
@@ -2371,6 +2386,7 @@ export const translations = {
     parentReportCardAvailable: "{count} bulletin disponible",
     parentReportCardAvailablePlural: "{count} bulletins disponibles",
     parentReportCardPublished: "Publié",
+    parentReportCardCount: "Bulletins publiés",
     parentReportCardNotice: "Vous serez notifié(e) dès qu'un nouveau bulletin est publié par votre établissement. Cliquez sur Voir pour le consulter directement dans l'application.",
     parentReportCardViewerTitle: "Bulletin — {period}",
     parentReportCardGenerateError: "Impossible de générer le bulletin : {error}",

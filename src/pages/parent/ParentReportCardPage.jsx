@@ -5,10 +5,8 @@
  * Generated on-demand from live data (no storage dependency).
  */
 import React, { useState, useEffect, useCallback } from 'react';
-import { motion } from 'framer-motion';
 import {
-  GraduationCap, Loader2, FileText,
-  Lock, CheckCircle2, Bell, AlertCircle, Eye,
+  AlertCircle, Bell, Eye, FileText, GraduationCap, Loader2, Lock,
 } from 'lucide-react';
 import { Helmet } from 'react-helmet';
 import { supabase } from '@/lib/customSupabaseClient';
@@ -21,19 +19,19 @@ import {
   computeSeqAvg, computeTermAvgForSubject, computeGeneralAvg,
   fmt, getMention,
 } from '@/lib/reportCardBuilder';
-
-const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.06 } } };
-const fadeUp  = { hidden: { opacity: 0, y: 14 }, visible: { opacity: 1, y: 0, transition: { duration: 0.28 } } };
+import {
+  PageHeader, Segmented, ListCard, ListRow, Chip, EmptyState, ListSkeleton, StatTile,
+} from '@/components/ui/kit';
 
 const scoreColor = (avg) => {
   if (avg == null) return 'text-muted-foreground';
-  if (avg >= 10)  return 'text-success';
-  if (avg >= 8)   return 'text-warning';
-  return 'text-destructive';
+  if (avg >= 10)  return 'text-ok';
+  if (avg >= 8)   return 'text-sun-ink';
+  return 'text-bad';
 };
 
 const ParentReportCardPage = () => {
-  const { t, locale } = useLanguage();
+  const { t, formatDate } = useLanguage();
   const studentMatricule = localStorage.getItem('studentMatricule');
   const classId          = localStorage.getItem('classId');
   const schoolId         = localStorage.getItem('schoolId');
@@ -49,6 +47,7 @@ const ParentReportCardPage = () => {
   const [viewerHtml,    setViewerHtml]    = useState('');
   const [viewerTitle,   setViewerTitle]   = useState('');
   const [generatingId,  setGeneratingId]  = useState(null);
+  const [periodFilter,  setPeriodFilter]  = useState('all');
 
   /* ── Load publications + preview averages ── */
   useEffect(() => {
@@ -215,111 +214,139 @@ const ParentReportCardPage = () => {
     }
   }, [currentYear, schoolId, classId, studentMatricule, studentName, t]);
 
-  if (loading) return (
-    <div className="flex items-center justify-center py-24">
-      <Loader2 className="h-8 w-8 animate-spin text-primary" />
-    </div>
-  );
-
-  if (error) return (
-    <div className="flex items-center gap-2 text-destructive py-12 justify-center text-sm">
-      <AlertCircle className="h-5 w-5" /> {error}
-    </div>
-  );
+  const filterOptions = [
+    { value: 'all', label: t('all'), count: publications.length },
+    ...(publications.some(p => p.period_type === 'sequence')
+      ? [{ value: 'sequence', label: t('sequence'), count: publications.filter(p => p.period_type === 'sequence').length }]
+      : []),
+    ...(publications.some(p => p.period_type === 'term')
+      ? [{ value: 'term', label: t('term'), count: publications.filter(p => p.period_type === 'term').length }]
+      : []),
+  ];
+  const filteredPubs = periodFilter === 'all'
+    ? publications
+    : publications.filter(p => p.period_type === periodFilter);
+  const latestAvg = publications.length ? previewAvgs[publications[0].id] : null;
 
   return (
-    <PageTransition>
+    <>
       <Helmet>
         <title>{t('parentReportCardTitle')} · CloudCampus</title>
         <meta name="description" content={t('parentReportCardMetaDesc')} />
       </Helmet>
-      <div className="max-w-3xl mx-auto space-y-4">
+      <PageTransition>
+        <div className="mx-auto max-w-3xl space-y-4">
+          <PageHeader
+            title={t('parentReportCardTitle')}
+            subtitle={[studentName, currentYear?.name].filter(Boolean).join(' · ')}
+          />
 
-        <motion.div variants={fadeUp} initial="hidden" animate="visible" className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <GraduationCap className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-display font-semibold tracking-tight">{t('parentReportCardTitle')}</h1>
-            <p className="text-sm text-muted-foreground">{studentName} · {currentYear?.name || '—'}</p>
-          </div>
-        </motion.div>
+          {loading && <ListSkeleton rows={3} />}
 
-        {!publications.length ? (
-          <motion.div variants={fadeUp} initial="hidden" animate="visible"
-            className="bg-card border border-border rounded-xl p-10 text-center space-y-4">
-            <div className="h-16 w-16 rounded-xl bg-surface border border-border flex items-center justify-center mx-auto">
-              <Lock className="h-8 w-8 text-muted-foreground/40" />
-            </div>
-            <div>
-              <p className="font-semibold">{t('parentReportCardEmptyTitle')}</p>
-              <p className="text-sm text-muted-foreground mt-1">
-                {t('parentReportCardEmptyDesc')}
-              </p>
-            </div>
-            <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-              <Bell className="h-3.5 w-3.5" /> {t('parentReportCardEmptyHint')}
-            </div>
-          </motion.div>
-        ) : (
-          <motion.div variants={stagger} initial="hidden" animate="visible" className="space-y-3">
-            <p className="text-xs text-muted-foreground px-1">
-              <span className="font-medium text-foreground">{publications.length}</span>{' '}
-              {publications.length > 1 ? t('parentReportCardAvailablePlural') : t('parentReportCardAvailable')}
-            </p>
+          {!loading && error && (
+            <EmptyState icon={AlertCircle} title={t('error')} text={error} />
+          )}
 
-            {publications.map(pub => {
-              const myAvg  = previewAvgs[pub.id];
-              const isGen  = generatingId === pub.id;
-              return (
-                <motion.div key={pub.id} variants={fadeUp}
-                  className="bg-card border border-border rounded-xl hover:bg-muted transition-colors overflow-hidden">
-                  <div className="flex items-center gap-3 p-3">
-                    <div className="h-10 w-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                      <FileText className="h-5 w-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-medium text-sm">{pub.period_name}</p>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-success-soft border border-success-border text-success">
-                          <CheckCircle2 className="h-2.5 w-2.5" /> {t('parentReportCardPublished')}
+          {!loading && !error && !publications.length && (
+            <EmptyState
+              icon={Lock}
+              title={t('parentReportCardEmptyTitle')}
+              text={t('parentReportCardEmptyDesc')}
+              action={(
+                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Bell className="h-3.5 w-3.5" />
+                  {t('parentReportCardEmptyHint')}
+                </p>
+              )}
+            />
+          )}
+
+          {!loading && !error && publications.length > 0 && (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <StatTile
+                  icon={GraduationCap}
+                  tone={latestAvg == null ? 'ink' : latestAvg >= 10 ? 'ok' : 'bad'}
+                  value={latestAvg != null ? fmt(latestAvg) : '—'}
+                  label={t('average')}
+                  chip={latestAvg != null ? getMention(latestAvg) : undefined}
+                  chipTone={latestAvg == null ? 'ink' : latestAvg >= 10 ? 'ok' : 'bad'}
+                />
+                <StatTile
+                  icon={FileText}
+                  tone="primary"
+                  value={publications.length}
+                  label={t('parentReportCardCount')}
+                  chip={t('parentReportCardPublished')}
+                  chipTone="ok"
+                />
+              </div>
+
+              {filterOptions.length > 2 && (
+                <Segmented options={filterOptions} value={periodFilter} onChange={setPeriodFilter} />
+              )}
+
+              <ListCard
+                title={
+                  filteredPubs.length === 1
+                    ? t('parentReportCardAvailable').replace('{count}', filteredPubs.length)
+                    : t('parentReportCardAvailablePlural').replace('{count}', filteredPubs.length)
+                }
+              >
+                {filteredPubs.map((pub) => {
+                  const myAvg = previewAvgs[pub.id];
+                  const isGen = generatingId === pub.id;
+                  const typeLabel = pub.period_type === 'sequence' ? t('sequence') : t('term');
+                  return (
+                    <ListRow
+                      key={pub.id}
+                      icon={FileText}
+                      tone={pub.period_type === 'sequence' ? 'sun' : 'primary'}
+                      title={(
+                        <span className="flex items-center gap-2">
+                          <span className="min-w-0 truncate">{pub.period_name}</span>
+                          <Chip tone={pub.period_type === 'sequence' ? 'sun' : 'info'} className="shrink-0 px-2 py-0.5 text-[10px]">
+                            {typeLabel}
+                          </Chip>
                         </span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-medium border bg-primary/10 border-primary/20 text-primary">
-                          {pub.period_type === 'sequence' ? t('sequence') : t('term')}
-                        </span>
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {new Date(pub.published_at).toLocaleDateString(locale)} · {pub.published_by_vp_name || t('role_vp')}
-                      </p>
-                    </div>
+                      )}
+                      subtitle={`${t('parentReportCardPublished')} · ${formatDate(pub.published_at)} · ${pub.published_by_vp_name || t('role_vp')}`}
+                      right={(
+                        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+                          {myAvg != null && (
+                            <span className="hidden text-right sm:block">
+                              <span className={cn('block font-display text-lg font-bold leading-none tabular-nums', scoreColor(myAvg))}>
+                                {fmt(myAvg)}
+                              </span>
+                              <span className="mt-0.5 block text-[10px] text-muted-foreground">
+                                {getMention(myAvg)}
+                              </span>
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => openViewer(pub)}
+                            disabled={isGen}
+                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 active:scale-95 disabled:opacity-60"
+                          >
+                            {isGen ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}
+                            <span>{isGen ? t('loading') : t('view')}</span>
+                          </button>
+                        </div>
+                      )}
+                    />
+                  );
+                })}
+              </ListCard>
+            </>
+          )}
 
-                    {myAvg != null && (
-                      <div className="text-right shrink-0 mr-2 hidden sm:block">
-                        <p className={cn('text-2xl font-display tabular-nums', scoreColor(myAvg))}>{fmt(myAvg)}</p>
-                        <p className="text-[10px] text-muted-foreground">{getMention(myAvg)}</p>
-                      </div>
-                    )}
-
-                    <button
-                      onClick={() => openViewer(pub)}
-                      disabled={isGen}
-                      className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium transition-colors hover:bg-primary/90 active:scale-95 shrink-0 disabled:opacity-60">
-                      {isGen ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}
-                      <span className="hidden sm:inline">{isGen ? t('loading') : t('view')}</span>
-                    </button>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </motion.div>
-        )}
-
-        <motion.div variants={fadeUp} initial="hidden" animate="visible"
-          className="flex items-start gap-3 p-3 rounded-xl bg-primary-soft border border-primary/20 text-xs text-muted-foreground">
-          <Bell className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-          <p>{t('parentReportCardNotice')}</p>
-        </motion.div>
-      </div>
+          <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 text-xs text-muted-foreground">
+            <Bell className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            <p>{t('parentReportCardNotice')}</p>
+          </div>
+        </div>
+      </PageTransition>
 
       <ReportCardViewerModal
         isOpen={viewerOpen}
@@ -329,7 +356,7 @@ const ParentReportCardPage = () => {
         subtitle={studentName}
         canDownload={false}
       />
-    </PageTransition>
+    </>
   );
 };
 

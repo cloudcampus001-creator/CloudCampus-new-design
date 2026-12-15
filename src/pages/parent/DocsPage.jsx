@@ -1,32 +1,29 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { FileText, BookOpen, Search, Eye, Calendar, User, X } from 'lucide-react';
+import { FileText, BookOpen, Search, X } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Input } from '@/components/ui/input';
 import { Helmet } from 'react-helmet';
 import { DocumentViewerModal } from '@/components/DocumentViewerModal';
 import PageTransition from '@/components/PageTransition';
-import { DocSkeleton } from '@/components/Skeletons';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { cn } from '@/lib/utils';
-
-const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.05 } } };
-const card    = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.32 } } };
+import {
+  PageHeader, Segmented, ListCard, ListRow, Chip, EmptyState, ListSkeleton, StatTile,
+} from '@/components/ui/kit';
 
 const DocsPage = () => {
-  const { t } = useLanguage();
-  const [docs, setDocs]           = useState([]);
-  const [loading, setLoading]     = useState(true);
-  const [search, setSearch]       = useState('');
-  const [activeTab, setActiveTab] = useState('all');
+  const { t, formatDate } = useLanguage();
+  const [docs, setDocs]             = useState([]);
+  const [loading, setLoading]       = useState(true);
+  const [search, setSearch]         = useState('');
+  const [activeTab, setActiveTab]   = useState('all');
   const [selectedDoc, setSelectedDoc] = useState(null);
 
   const classId = localStorage.getItem('classId');
 
   const TABS = [
-    { id: 'all',        label: t('allFiles')    },
-    { id: 'document',   label: t('notesSlides') },
-    { id: 'assignment', label: t('assignments') },
+    { value: 'all',        label: t('all') },
+    { value: 'assignment', label: t('assignments') },
+    { value: 'document',   label: t('documents') },
   ];
 
   useEffect(() => {
@@ -54,6 +51,21 @@ const DocsPage = () => {
     return matchSearch && matchTab;
   });
 
+  const assignmentChip = (doc) => {
+    if (!isAssignment(doc)) return null;
+    const raw = doc.due_date || doc.dueDate || doc.created_at;
+    if (!raw) return null;
+    const due = new Date(raw);
+    if (Number.isNaN(due.getTime())) return null;
+    const today = new Date();
+    const startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const startDue = new Date(due.getFullYear(), due.getMonth(), due.getDate());
+    const diff = Math.round((startDue - startToday) / 86400000);
+    if (diff === 0) return { tone: 'sun', label: t('docsDueToday') };
+    if (diff < 0) return { tone: 'bad', label: t('docsOverdue') };
+    return { tone: 'ink', label: formatDate(raw) };
+  };
+
   return (
     <>
       <Helmet>
@@ -61,111 +73,75 @@ const DocsPage = () => {
         <meta name="description" content={t('accessDocuments')} />
       </Helmet>
       <PageTransition>
-        <div className="max-w-3xl mx-auto space-y-4">
+        <div className="mx-auto max-w-3xl space-y-4">
+          <PageHeader
+            title={t('studyMaterials')}
+            subtitle={loading ? t('loading') : `${docs.length} ${t('documents').toLowerCase()}`}
+          />
 
-          {/* Header */}
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h1 className="text-xl font-display font-semibold tracking-tight">
-                {t('studyMaterials')}
-              </h1>
-              <p className="text-muted-foreground text-sm mt-0.5">
-                {loading ? t('loading') : `${docs.length} ${t('documents').toLowerCase()}`}
-              </p>
-            </div>
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-              <Input value={search} onChange={e => setSearch(e.target.value)}
+          <div className="space-y-3">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={e => setSearch(e.target.value)}
                 placeholder={t('searchFilesSubjects')}
-                className="pl-9 bg-card border-border rounded-xl h-10" />
+                className="h-11 rounded-xl border-border bg-card pl-9 pr-9"
+              />
               {search && (
-                <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
-                  <X className="h-3.5 w-3.5" />
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  aria-label={t('close')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
                 </button>
               )}
             </div>
-          </motion.div>
 
-          {/* Tabs */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}
-            className="flex gap-1 p-1 bg-surface border border-border rounded-xl w-fit">
-            {TABS.map(tab => (
-              <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-                className={cn(
-                  'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
-                  activeTab === tab.id
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                )}>
-                {tab.label}
-                {!loading && (
-                  <span className={cn('ml-2 text-[10px]', activeTab === tab.id ? 'text-primary-foreground/70' : 'text-muted-foreground')}>
-                    {tab.id === 'all'        ? docs.length :
-                     tab.id === 'assignment' ? docs.filter(isAssignment).length :
-                     docs.filter(d => d.document_type === 'document').length}
-                  </span>
-                )}
-              </button>
-            ))}
-          </motion.div>
+            <Segmented
+              options={TABS}
+              value={activeTab}
+              onChange={setActiveTab}
+            />
+          </div>
 
-          {/* Skeletons */}
-          {loading && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {[0,1,2,3,4,5].map(i => <DocSkeleton key={i} />)}
-            </div>
-          )}
+          {loading && <ListSkeleton rows={5} />}
 
-          {/* Empty */}
           {!loading && filtered.length === 0 && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              className="bg-card border border-border rounded-xl p-10 flex flex-col items-center text-center gap-3">
-              <div className="p-4 rounded-xl bg-primary/10 text-primary"><FileText className="h-8 w-8" /></div>
-              <div>
-                <h2 className="font-semibold text-base">
-                  {search ? `${t('searchNoResults')} "${search}"` : t('noFilesYet')}
-                </h2>
-                <p className="text-sm text-muted-foreground mt-1">{t('teacherNoUpload')}</p>
-              </div>
-            </motion.div>
+            <EmptyState
+              icon={FileText}
+              title={search ? `${t('searchNoResults')} "${search}"` : t('noFilesYet')}
+              text={t('teacherNoUpload')}
+            />
           )}
 
-          {/* Grid */}
           {!loading && filtered.length > 0 && (
-            <motion.div variants={stagger} initial="hidden" animate="visible"
-              className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {filtered.map((doc) => (
-                <motion.div key={doc.id} variants={card}>
-                  <div
-                    className="bg-card border border-border rounded-xl p-3 flex gap-3 group cursor-pointer hover:bg-muted transition-colors active:scale-[0.99]"
+            <ListCard>
+              {filtered.map((doc) => {
+                const Icon = isAssignment(doc) ? BookOpen : FileText;
+                const chip = assignmentChip(doc);
+                const subtitle = [doc.subject, doc.teacher_name].filter(Boolean).join(' · ');
+                return (
+                  <ListRow
+                    key={doc.id}
+                    icon={Icon}
+                    tone={isAssignment(doc) ? 'sun' : 'primary'}
+                    title={<span className="font-bold">{doc.file_name}</span>}
+                    subtitle={subtitle}
+                    meta={(
+                      <span className="flex items-center gap-2">
+                        <span>{formatDate(doc.created_at)}</span>
+                        {chip && <Chip tone={chip.tone}>{chip.label}</Chip>}
+                      </span>
+                    )}
                     onClick={() => setSelectedDoc(doc)}
-                  >
-                    <div className="p-2.5 rounded-lg bg-primary/10 text-primary shrink-0">
-                      {isAssignment(doc)
-                        ? <BookOpen className="h-5 w-5" />
-                        : <FileText  className="h-5 w-5" />}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm leading-tight truncate">{doc.file_name}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{doc.subject}</p>
-                      <div className="flex items-center gap-3 mt-2 text-[10px] text-muted-foreground">
-                        <span className="flex items-center gap-1"><User className="h-2.5 w-2.5" />{doc.teacher_name}</span>
-                        <span className="flex items-center gap-1"><Calendar className="h-2.5 w-2.5" />{new Date(doc.created_at).toLocaleDateString()}</span>
-                      </div>
-                    </div>
-                    <div className="flex flex-col gap-1 shrink-0">
-                      <button onClick={e => { e.stopPropagation(); setSelectedDoc(doc); }}
-                        className="p-2 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary transition-colors" title={t('previewDoc')}>
-                        <Eye className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </motion.div>
+                  />
+                );
+              })}
+            </ListCard>
           )}
-
         </div>
       </PageTransition>
 
