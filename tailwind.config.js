@@ -4,6 +4,9 @@
 // `<alpha-value>` keeps opacity modifiers (bg-primary/10) working.
 const c = (name) => `hsl(var(--${name}) / <alpha-value>)`;
 
+const shadowBase = '0 1px 2px rgba(14,34,51,.06)';
+const shadowSoft = '0 1px 2px rgba(14,34,51,.06), 0 12px 28px -14px rgba(14,34,51,.22)';
+
 // Status colours share one shape: DEFAULT (text/dot), foreground (on solid fill),
 // soft (chip background), border (chip hairline).
 const status = (name) => ({
@@ -35,32 +38,19 @@ module.exports = {
 			},
 		},
 
-		// ── Flat system: no shadows anywhere ────────────────────────────────────
-		// Overriding (not extending) the scale means shadow-lg, shadow-xl,
-		// shadow-2xl and coloured variants like shadow-indigo-500/30 all resolve
-		// to nothing. Hierarchy comes from hairlines, tone and rules.
-		// (Focus rings use `ring-*`, which is separate and unaffected.)
+		// Soft elevation from the navy ink.
 		boxShadow: {
-			DEFAULT: 'none',
-			sm: 'none',
-			md: 'none',
-			lg: 'none',
-			xl: 'none',
-			'2xl': 'none',
-			inner: 'none',
+			DEFAULT: shadowBase,
+			sm: shadowBase,
+			md: shadowSoft,
+			lg: shadowSoft,
+			xl: shadowSoft,
+			'2xl': shadowSoft,
+			inner: 'inset 0 2px 4px 0 rgba(14,34,51,.06)',
 			none: 'none',
-			paper: 'none',
-			raised: 'none',
-			overlay: 'none',
-		},
-		dropShadow: {
-			DEFAULT: 'none',
-			sm: 'none',
-			md: 'none',
-			lg: 'none',
-			xl: 'none',
-			'2xl': 'none',
-			none: 'none',
+			paper: shadowBase,
+			raised: shadowSoft,
+			overlay: shadowSoft,
 		},
 
 		extend: {
@@ -91,6 +81,7 @@ module.exports = {
 				primary: {
 					DEFAULT: c('primary'),
 					foreground: c('primary-foreground'),
+					soft: c('primary-soft'),
 				},
 				secondary: {
 					DEFAULT: c('secondary'),
@@ -116,7 +107,22 @@ module.exports = {
 					DEFAULT: c('gold'),
 					foreground: c('gold-foreground'),
 					ink: c('gold-ink'),
+					soft: c('gold-soft'),
 				},
+				sun: {
+					DEFAULT: c('sun'),
+					soft: c('sun-soft'),
+					ink: c('sun-ink'),
+				},
+				ok: {
+					DEFAULT: c('ok'),
+					soft: c('ok-soft'),
+				},
+				bad: {
+					DEFAULT: c('bad'),
+					soft: c('bad-soft'),
+				},
+				'ink-soft': c('ink-soft'),
 				destructive: status('destructive'),
 				success: status('success'),
 				warning: status('warning'),
@@ -141,21 +147,17 @@ module.exports = {
 				},
 			},
 
-			// ── Square system: every radius key resolves to 0 ───────────────────
-			// This includes `full`, so legacy pills and circles (rounded-full) square
-			// up on every unmigrated page. Components keep their `rounded-*` classes
-			// as semantic hooks; the token decides the value. For the rare true
-			// circle (the loading spinner) use the arbitrary value `rounded-[50%]`.
+			// Radius follows --radius (0.875rem).
 			borderRadius: {
 				none: '0px',
-				sm: '0px',
-				DEFAULT: '0px',
-				md: '0px',
-				lg: '0px',
-				xl: '0px',
-				'2xl': '0px',
-				'3xl': '0px',
-				full: '0px',
+				sm: 'calc(var(--radius) - 4px)',
+				DEFAULT: 'calc(var(--radius) - 6px)',
+				md: 'calc(var(--radius) - 2px)',
+				lg: 'var(--radius)',
+				xl: 'calc(var(--radius) + 4px)',
+				'2xl': 'calc(var(--radius) + 8px)',
+				'3xl': 'calc(var(--radius) + 12px)',
+				full: '9999px',
 			},
 
 			keyframes: {

@@ -36,9 +36,9 @@ const DisciplinePage = () => {
   const schoolId         = localStorage.getItem('schoolId');
 
   const STATUS_STYLE = {
-    pending:  { label: t('statusPending'),  cls: 'bg-yellow-500/15 text-yellow-500 border-yellow-500/30' },
-    approved: { label: t('statusApproved'), cls: 'bg-green-500/15  text-green-500  border-green-500/30'  },
-    rejected: { label: t('statusRejected'), cls: 'bg-red-500/15    text-red-400    border-red-500/30'    },
+    pending:  { label: t('statusPending'),  cls: 'bg-warning-soft text-warning border-warning-border' },
+    approved: { label: t('statusApproved'), cls: 'bg-success-soft text-success border-success-border' },
+    rejected: { label: t('statusRejected'), cls: 'bg-destructive-soft text-destructive border-destructive-border' },
   };
 
   const fetchData = async () => {
@@ -99,33 +99,28 @@ const DisciplinePage = () => {
         <meta name="description" content={t('disciplineDesc')} />
       </Helmet>
       <PageTransition>
-        <div className="max-w-5xl mx-auto space-y-8">
+        <div className="max-w-3xl mx-auto space-y-4">
 
           {/* Header */}
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-            <h1 className="text-3xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-cyan-400">
+            <h1 className="text-xl font-display font-semibold tracking-tight">
               {t('disciplineCentre')}
             </h1>
-            <p className="text-muted-foreground text-sm mt-1">{t('disciplineDesc')}</p>
+            <p className="text-muted-foreground text-sm mt-0.5">{t('disciplineDesc')}</p>
           </motion.div>
 
           {/* Absence stat */}
           {loading ? <StatCardSkeleton /> : (
-            <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1 }}>
-              <div className={cn(
-                'glass rounded-2xl p-5 flex items-center gap-5',
-                absencesCount > 0 ? 'border-l-4 border-l-red-500 bg-red-500/3' : 'border-l-4 border-l-green-500 bg-green-500/3'
-              )}>
-                <div className={cn('p-4 rounded-2xl', absencesCount > 0 ? 'bg-red-500/15' : 'bg-green-500/15')}>
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+              <div className="border border-border bg-card rounded-xl p-3 flex items-center gap-3">
+                <div className="p-2.5 rounded-lg bg-primary/10 text-primary shrink-0">
                   {absencesCount > 0
-                    ? <AlertTriangle className="h-7 w-7 text-red-400" />
-                    : <CheckCircle   className="h-7 w-7 text-green-400" />}
+                    ? <AlertTriangle className="h-5 w-5" />
+                    : <CheckCircle className="h-5 w-5" />}
                 </div>
-                <div>
-                  <p className="text-sm text-muted-foreground font-medium">{t('unjustifiedAbsenceHours')}</p>
-                  <p className={cn('text-4xl font-black mt-0.5', absencesCount > 0 ? 'text-red-400' : 'text-green-400')}>
-                    {absencesCount}<span className="text-2xl">h</span>
-                  </p>
+                <div className="min-w-0">
+                  <p className="font-display text-2xl tabular-nums">{absencesCount}h</p>
+                  <p className="text-xs text-muted-foreground">{t('unjustifiedAbsenceHours')}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     {absencesCount === 0 ? t('perfectAttendance') : t('submitJustificationHint')}
                   </p>
@@ -134,17 +129,17 @@ const DisciplinePage = () => {
             </motion.div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
 
             {/* Justify form */}
             <motion.div initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 }}>
-              <div className="glass rounded-2xl p-6 h-full space-y-5">
+              <div className="bg-card border border-border rounded-xl p-4 h-full space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-blue-500/15">
-                    <FileText className="h-5 w-5 text-blue-400" />
+                  <div className="p-2.5 rounded-lg bg-primary/10 text-primary">
+                    <FileText className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="font-bold text-base">{t('justifyAbsences')}</h2>
+                    <h2 className="font-semibold text-base">{t('justifyAbsences')}</h2>
                     <p className="text-xs text-muted-foreground">{t('sentToDM')}</p>
                   </div>
                 </div>
@@ -154,21 +149,21 @@ const DisciplinePage = () => {
                     <Textarea
                       value={formData.message}
                       onChange={e => setFormData(p => ({ ...p, message: e.target.value }))}
- className="bg-surface border-border focus:border-blue-500/50 focus:ring-blue-500/20 min-h-[110px] resize-none rounded-xl placeholder:text-muted-foreground/50"
+                      className="bg-surface border-border min-h-[110px] resize-none rounded-xl placeholder:text-muted-foreground/50"
                       placeholder={t('message') + '...'}
                       required
                     />
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-sm font-medium">{t('attachDocument')}</Label>
- <label className="flex items-center gap-3 px-4 py-3 rounded-xl border border-dashed border-border bg-white/3 hover:bg-muted hover:border-blue-500/40 transition-all cursor-pointer group">
-                      <Upload className="h-4 w-4 text-muted-foreground group-hover:text-blue-400 transition-colors shrink-0" />
+                    <label className="flex items-center gap-3 px-4 py-3 rounded-xl border border-dashed border-border bg-surface hover:bg-muted transition-colors cursor-pointer group">
+                      <Upload className="h-4 w-4 text-muted-foreground shrink-0" />
                       <span className="text-sm text-muted-foreground truncate">{fileName || t('attachFilePlaceholder')}</span>
                       <input type="file" onChange={handleFileChange} className="hidden" />
                     </label>
                   </div>
                   <button type="submit" disabled={submitting}
-                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-semibold shadow-lg shadow-blue-500/25 transition-all active:scale-[0.98] disabled:opacity-60">
+                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-primary-foreground font-semibold transition-colors hover:bg-primary/90 active:scale-[0.99] disabled:opacity-60">
                     {submitting
                       ? <><Loader2 className="h-4 w-4 animate-spin" />{t('submitting')}</>
                       : <><Upload className="h-4 w-4" />{t('submit')}</>}
@@ -179,13 +174,13 @@ const DisciplinePage = () => {
 
             {/* Punishments */}
             <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }}>
-              <div className="glass rounded-2xl p-6 h-full space-y-5">
+              <div className="bg-card border border-border rounded-xl p-4 h-full space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-orange-500/15">
-                    <Shield className="h-5 w-5 text-orange-400" />
+                  <div className="p-2.5 rounded-lg bg-primary/10 text-primary">
+                    <Shield className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="font-bold text-base">{t('conductRecords')}</h2>
+                    <h2 className="font-semibold text-base">{t('conductRecords')}</h2>
                     <p className="text-xs text-muted-foreground">{t('tapForDetails')}</p>
                   </div>
                 </div>
@@ -193,20 +188,20 @@ const DisciplinePage = () => {
                   <div className="space-y-3">{[0,1,2].map(i => <PunishSkeleton key={i} />)}</div>
                 ) : punishments.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-10 gap-3 text-center">
-                    <div className="p-4 rounded-2xl bg-green-500/10"><CheckCircle className="h-8 w-8 text-green-400" /></div>
-                    <p className="font-semibold text-sm">{t('noPunishments')}</p>
+                    <div className="p-4 rounded-xl bg-success-soft text-success"><CheckCircle className="h-8 w-8" /></div>
+                    <p className="font-medium text-sm">{t('noPunishments')}</p>
                   </div>
                 ) : (
                   <motion.div variants={stagger} initial="hidden" animate="visible"
-                    className="space-y-3 max-h-72 overflow-y-auto pr-1">
+                    className="space-y-2 max-h-72 overflow-y-auto pr-1">
                     {punishments.map((p) => (
                       <motion.div key={p.id} variants={fadeUp}>
- <button onClick={() => setSelectedPunish(p)} className="w-full text-left glass rounded-xl p-4 border-l-2 border-l-orange-500/60 hover:bg-muted transition-colors group">
+                        <button onClick={() => setSelectedPunish(p)} className="w-full text-left bg-surface border border-border rounded-xl p-3 hover:bg-muted transition-colors group">
                           <div className="flex justify-between items-start gap-2">
-                            <p className="font-semibold text-sm leading-tight">{p.reason}</p>
+                            <p className="font-medium text-sm leading-tight">{p.reason}</p>
                             <div className="flex items-center gap-2 shrink-0">
                               <span className="text-[10px] text-muted-foreground">{new Date(p.created_at).toLocaleDateString()}</span>
-                              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40 group-hover:text-muted-foreground transition-colors" />
+                              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
                             </div>
                           </div>
                           <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{p.punishment}</p>
@@ -222,29 +217,29 @@ const DisciplinePage = () => {
           {/* Justification history */}
           {!loading && justifications.length > 0 && (
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.28 }}>
-              <div className="glass rounded-2xl p-6 space-y-4">
+              <div className="bg-card border border-border rounded-xl p-4 space-y-4">
                 <div className="flex items-center gap-3">
- <div className="p-2.5 rounded-xl bg-primary/10">
- <Clock className="h-5 w-5 text-primary" />
+                  <div className="p-2.5 rounded-lg bg-primary/10 text-primary">
+                    <Clock className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="font-bold text-base">{t('justificationHistory')}</h2>
+                    <h2 className="font-semibold text-base">{t('justificationHistory')}</h2>
                     <p className="text-xs text-muted-foreground">{justifications.length} {t('justifications').toLowerCase()}</p>
                   </div>
                 </div>
-                <motion.div variants={stagger} initial="hidden" animate="visible" className="space-y-3">
+                <motion.div variants={stagger} initial="hidden" animate="visible" className="space-y-2">
                   {justifications.map((j) => {
                     const s = STATUS_STYLE[j.status] || STATUS_STYLE.pending;
                     return (
                       <motion.div key={j.id} variants={fadeUp}
- className="flex items-start justify-between gap-4 p-4 rounded-xl bg-white/3 border border-white/6 hover:bg-muted transition-colors">
+                        className="flex items-start justify-between gap-4 p-3 rounded-xl bg-surface border border-border">
                         <div className="flex-1 min-w-0">
                           <p className="text-sm leading-relaxed line-clamp-2">{j.message}</p>
                           <p className="text-[10px] text-muted-foreground mt-1.5">
                             {new Date(j.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
                           </p>
                         </div>
-                        <span className={cn('text-[10px] font-bold px-2.5 py-1 rounded-full border shrink-0', s.cls)}>
+                        <span className={cn('text-[10px] font-medium px-2.5 py-1 rounded-full border shrink-0', s.cls)}>
                           {s.label}
                         </span>
                       </motion.div>
@@ -269,15 +264,15 @@ const DisciplinePage = () => {
       >
         {selectedPunish && (
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-orange-500/8 border border-orange-500/20">
-              <p className="text-xs font-bold uppercase tracking-wider text-orange-500 mb-1">{t('reason')}</p>
-              <p className="text-sm text-gray-800 dark:text-white font-medium">{selectedPunish.reason}</p>
+            <div className="p-4 rounded-xl bg-warning-soft border border-warning-border">
+              <p className="text-xs font-medium uppercase tracking-wider text-warning mb-1">{t('reason')}</p>
+              <p className="text-sm font-medium">{selectedPunish.reason}</p>
             </div>
-            <div className="p-4 rounded-2xl bg-black/3 dark:bg-white/3">
-              <p className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1">{t('punishment')}</p>
-              <p className="text-sm text-gray-700 dark:text-gray-200">{selectedPunish.punishment}</p>
+            <div className="p-4 rounded-xl bg-surface border border-border">
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-1">{t('punishment')}</p>
+              <p className="text-sm">{selectedPunish.punishment}</p>
             </div>
-            <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 px-1">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground px-1">
               <Info className="h-3.5 w-3.5 shrink-0" />
               <span>{t('reportedBy')}: <span className="font-semibold capitalize">{selectedPunish.signaled_by_role?.replace('_', ' ')}</span></span>
             </div>

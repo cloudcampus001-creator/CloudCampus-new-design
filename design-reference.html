@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CloudCampus: new design direction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== DESIGN TOKENS (copy these into src/index.css) ===== */
+:root{
+  --ink:#0E2233; --ink-2:#17344B;
+  --teal:#0B7A75; --teal-soft:#E3F3F1;
+  --sun:#F5A524; --sun-soft:#FFF3DC;
+  --info:#2F6FED; --info-soft:#E8F0FE;
+  --bad:#D6454B; --bad-soft:#FDECEC; --ok:#1A9E5C; --ok-soft:#E4F5EC;
+  --bg:#F2F5F8; --card:#fff; --line:#E2E8EE; --muted:#5D7183;
+  --r:16px; --r-sm:10px;
+  --sh:0 1px 2px rgba(14,34,51,.06),0 12px 28px -14px rgba(14,34,51,.22);
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Manrope",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:500 15px/1.5 var(--body);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+h1{font-size:26px} h2{font-size:17px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.muted{color:var(--muted)} .small{font-size:13px}
+
+/* preview switcher (not part of the app) */
+.demo{position:sticky;top:0;z-index:50;display:flex;gap:6px;align-items:center;padding:8px 12px;background:var(--ink);color:#fff;overflow-x:auto;font-size:13px}
+.demo b{margin-right:6px;white-space:nowrap}
+.demo button{padding:6px 12px;border-radius:99px;color:#C9D6E2;white-space:nowrap;transition:background .15s,color .15s}
+.demo button.on{background:#fff;color:var(--ink);font-weight:700}
+
+/* shell */
+.shell{display:grid;min-height:calc(100dvh - 44px)}
+.side{display:none}
+.main{min-width:0;padding-bottom:84px}
+.top{position:sticky;top:44px;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(242,245,248,.92);backdrop-filter:blur(8px)}
+.logo{display:flex;align-items:center;gap:10px;font:700 17px var(--display)}
+.mark{width:32px;height:32px;border-radius:10px;background:var(--teal);color:#fff;display:grid;place-items:center;font:700 16px var(--display)}
+.top .sp{flex:1}
+.icbtn{position:relative;width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+.icbtn .dot{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--bad);color:#fff;font:700 11px/18px var(--body);text-align:center}
+.av{width:40px;height:40px;border-radius:12px;background:var(--sun);color:var(--ink);display:grid;place-items:center;font-weight:700}
+.page{padding:6px 16px 24px;display:grid;gap:14px;max-width:1180px;margin:0 auto}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bnav button{flex:1;min-height:52px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:11.5px;font-weight:600;color:var(--muted);border-radius:12px}
+.bnav button .pill{padding:3px 16px;border-radius:99px;transition:background .15s}
+.bnav button.on{color:var(--teal)} .bnav button.on .pill{background:var(--teal-soft)}
+
+/* components */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.pad{padding:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:var(--teal-soft);color:var(--teal);font-size:12.5px;font-weight:700}
+.chip.sun{background:var(--sun-soft);color:#8A5A00} .chip.bad{background:var(--bad-soft);color:var(--bad)} .chip.ok{background:var(--ok-soft);color:var(--ok)}
+.tile{display:grid;gap:8px;padding:14px}
+.tic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center}
+.t-teal{background:var(--teal-soft);color:var(--teal)} .t-sun{background:var(--sun-soft);color:#8A5A00}
+.t-bad{background:var(--bad-soft);color:var(--bad)} .t-info{background:var(--info-soft);color:var(--info)} .t-ink{background:#E7ECF1;color:var(--ink)}
+.num{font:700 30px/1 var(--display);letter-spacing:-.02em}
+.row{display:flex;align-items:center;gap:12px}
+.nrow{display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left;width:100%}
+.nrow .grow,.li .grow{flex:1;min-width:0}
+.nrow .t{font-weight:700}
+.nrow .s,.li .s{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{min-width:26px;height:26px;padding:0 8px;border-radius:99px;background:var(--bad);color:#fff;font:700 13px/26px var(--body);text-align:center}
+.li{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li.now{background:var(--teal-soft);box-shadow:inset 3px 0 0 var(--teal)}
+.time{width:52px;font-weight:700;font-size:13.5px}
+.head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+.link{color:var(--teal);font-weight:700;font-size:13.5px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 16px 16px}
+.qa button{display:flex;align-items:center;gap:10px;padding:12px;border-radius:var(--r-sm);background:var(--bg);font-weight:700;font-size:14px;text-align:left;transition:background .15s}
+.qa button:hover{background:var(--teal-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:12px;background:var(--teal);color:#fff;font-weight:700}
+.greet{padding:4px 0 2px;display:grid;gap:6px}
+
+/* role selection */
+.auth{display:grid;min-height:calc(100dvh - 44px)}
+.brand{display:none}
+.pick{padding:20px 16px 28px;display:grid;gap:14px;align-content:start;max-width:520px;width:100%;margin:0 auto}
+.role{display:flex;align-items:center;gap:14px;padding:12px 14px;min-height:62px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;transition:border-color .15s,transform .1s}
+.role:hover{border-color:var(--teal)} .role:active{transform:scale(.99)}
+.role .tic{width:40px;height:40px}
+.role b{display:block} .role span.s{font-size:13px;color:var(--muted)}
+.role svg.go{margin-left:auto;color:var(--muted)}
+
+@media(min-width:900px){
+  .shell{grid-template-columns:248px 1fr}
+  .side{display:flex;flex-direction:column;gap:18px;position:sticky;top:44px;height:calc(100dvh - 44px);padding:20px 14px;background:var(--ink);color:#fff}
+  .side .logo{padding:0 8px;color:#fff}
+  .school{margin:0 4px;padding:10px 12px;border-radius:12px;background:var(--ink-2);font-size:13px;color:#C9D6E2}
+  .side nav{display:grid;gap:4px}
+  .side nav button{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:#B7C6D4;font-weight:600;text-align:left;transition:background .15s,color .15s}
+  .side nav button:hover{background:var(--ink-2);color:#fff}
+  .side nav button.on{background:var(--teal);color:#fff}
+  .me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:var(--ink-2)}
+  .bnav{display:none} .main{padding-bottom:24px} .top{top:44px;padding:16px 28px}
+  .top .logo{display:none} .page{padding:6px 28px 32px}
+  h1{font-size:32px}
+  .home{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
+  .stack{display:grid;gap:14px}
+  .auth{grid-template-columns:1.1fr 1fr}
+  .brand{display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:56px;background:var(--ink);color:#fff}
+  .brand h1{font-size:44px;max-width:14ch} .brand p{color:#B7C6D4;max-width:38ch}
+  .pick{align-content:center;padding:40px}
+}
+@media(max-width:899px){.home,.stack{display:grid;gap:14px}.top{padding-top:calc(10px + env(safe-area-inset-top))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 8H4c0-1 2-2 2-8zM10 21h4"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></symbol>
+<symbol id="scale" viewBox="0 0 24 24"><path d="M12 4v16M6 20h12M5 8h14M5 8l-3 7a3 3 0 006 0zM19 8l-3 7a3 3 0 006 0z"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-5 12-5 14 0M16 5a3.5 3.5 0 010 7M18 14c2 .8 3.5 2.6 4 5"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 21V5"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</defs></svg>
+
+<div class="demo"><b>Design preview</b>
+  <button data-s="roles">Role selection</button><button data-s="parent">Parent home</button>
+  <button data-s="teacher">Teacher home</button><button data-s="dm">Discipline home</button>
+</div>
+<div id="app"></div>
+
+<script>
+const I=(n,c='')=>`<svg class="i ${c}"><use href="#${n}"/></svg>`;
+const NAV={
+  parent:{who:'Mme Ngo',items:[['home','Home'],['doc','Report card'],['scale','Discipline'],['book','Documents'],['chat','Chat']]},
+  teacher:{who:'M. Tchoua',items:[['home','Home'],['check','Marks'],['doc','Publish'],['send','Notify'],['chat','Chat']]},
+  dm:{who:'M. Fouda',items:[['home','Home'],['check','Registers'],['scale','Punishments'],['doc','Justifications'],['chat','Chat']]}
+};
+const bellRow=(n,sub)=>`<button class="card nrow"><span class="tic t-teal">${I('bell')}</span><span class="grow"><span class="t">${n} new notifications</span><div class="s">${sub}</div></span><span class="badge">${n}</span>${I('go')}</button>`;
+const tile=(c,ic,num,label,chip)=>`<div class="card tile"><span class="tic ${c}">${I(ic)}</span><div class="num">${num}</div><div class="small muted">${label}</div>${chip||''}</div>`;
+const li=(t,a,b,extra='',cls='')=>`<div class="li ${cls}"><span class="time">${t}</span><span class="grow"><b>${a}</b><div class="s">${b}</div></span>${extra}</div>`;
+
+const S={
+roles:()=>`<div class="auth"><aside class="brand"><div class="logo"><span class="mark">C</span>CloudCampus</div><h1>Your school, in one place.</h1><p>Marks, attendance, discipline and messages for every family and every teacher.</p></aside>
+<main class="pick"><div class="logo" style="display:flex"><span class="mark">C</span>CloudCampus</div>
+<div class="greet"><h1>Welcome back</h1><p class="muted">Choose how you sign in.</p></div>
+<div style="display:grid;gap:10px">
+${[['t-sun','user','Parent','Follow marks, absences and messages'],['t-teal','book','Teacher','Marks, timetable and e-logbook'],['t-bad','scale','Discipline master','Registers, punishments, justifications'],['t-info','users','Vice principal','Promotions and class oversight'],['t-ink','shield','Administrator','School setup and accounts']]
+.map(r=>`<button class="role"><span class="tic ${r[0]}">${I(r[1])}</span><span><b>${r[2]}</b><span class="s">${r[3]}</span></span>${I('go','go')}</button>`).join('')}
+</div></main></div>`,
+
+parent:()=>`<div class="greet"><h1>Good morning, Mme Ngo</h1><div class="row"><span class="chip">Amina · 4ème A</span><span class="small muted">Sequence 3 is open</span></div></div>
+<div class="home"><div class="card"><div class="head"><h2>Notifications</h2><button class="link">View all</button></div>
+${[['Marks published','Mathematics, sequence 3','2h'],['Absence recorded','Tuesday, 2 hours','Yesterday'],['Meeting reminder','Parents’ evening on Friday','Mon']].map(n=>li('',n[0],n[1],`<span class="small muted">${n[2]}</span>`).replace('<span class="time"></span>','')).join('')}
+</div>
+<div class="g2">${tile('t-sun','book','2','Assignments due today','<span class="chip sun">Maths, French</span>')}${tile('t-bad','clock','6 h','Total absence hours','<span class="chip bad">2 h unjustified</span>')}</div></div>`,
+
+teacher:()=>`<div class="greet"><h1>Good morning, M. Tchoua</h1><p class="muted">You have 4 classes today.</p></div>
+${bellRow(2,'Marks window closes on Friday')}
+<div class="home"><div class="card"><div class="head"><h2>Today’s timetable</h2><span class="small muted">Mon 14 Dec</span></div>
+${li('08:00','Mathematics','4ème A · Room 12','<span class="chip ok">Done</span>')}${li('10:00','Mathematics','3ème B · Room 7','<span class="chip">Now</span>','now')}${li('13:00','Mathematics','5ème C · Room 3')}${li('15:00','Study hall','4ème A · Room 12')}</div>
+<div class="card"><div class="head"><h2>Quick actions</h2></div><div class="qa">${[['check','Enter marks'],['doc','Publish a file'],['send','Notify parents'],['book','Log a lesson']].map(a=>`<button>${I(a[0])}${a[1]}</button>`).join('')}</div></div></div>
+<div class="card"><div class="head"><h2>e-Log activity</h2><span class="chip">Last 30 days</span></div><div class="pad" style="padding-top:6px">
+<svg viewBox="0 0 600 140" width="100%" height="150" role="img" aria-label="e-Log entries per day, rising"><path d="M0 110 C60 100 90 70 150 80 S250 40 300 55 S420 100 470 60 S560 25 600 30 V140 H0Z" fill="#0B7A75" opacity=".12"/><path d="M0 110 C60 100 90 70 150 80 S250 40 300 55 S420 100 470 60 S560 25 600 30" fill="none" stroke="#0B7A75" stroke-width="3" stroke-linecap="round"/></svg></div></div>`,
+
+dm:()=>`<div class="greet"><h1>Good morning, M. Fouda</h1><p class="muted">3 registers are waiting for review.</p></div>
+${bellRow(5,'New justification from 4ème A')}
+<div class="g2">${tile('t-info','doc','7','Pending justifications','<span class="chip">2 new today</span>')}${tile('t-bad','scale','12','Punishments issued','<span class="chip sun">This term</span>')}</div>
+<div class="card"><div class="head"><h2>Registers to review</h2><button class="link">Open registers</button></div>
+${li('08:00','4ème A','Taken by Mme Atangana','<span class="chip sun">To review</span>')}${li('09:00','3ème B','Taken by M. Essomba','<span class="chip sun">To review</span>')}${li('10:00','5ème C','Taken by Mme Biya','<span class="chip ok">Reviewed</span>')}</div>`
+};
+
+function shell(k){
+  const n=NAV[k];
+  const side=n.items.map((x,i)=>`<button class="${i?'':'on'}">${I(x[0])}${x[1]}</button>`).join('');
+  const bot=n.items.map((x,i)=>`<button class="${i?'':'on'}"><span class="pill">${I(x[0])}</span>${x[1]}</button>`).join('');
+  return `<div class="shell"><aside class="side"><div class="logo"><span class="mark">C</span>CloudCampus</div><div class="school">Collège Les Cèdres</div><nav>${side}</nav><div class="me"><span class="av">${n.who.split(' ')[1][0]}</span><div><b>${n.who}</b><div class="small" style="color:#B7C6D4">Sign out</div></div></div></aside>
+  <div class="main"><header class="top"><div class="logo"><span class="mark">C</span>CloudCampus</div><span class="sp"></span><button class="icbtn" aria-label="Notifications">${I('bell')}<span class="dot">${k==='teacher'?2:k==='dm'?5:3}</span></button><span class="av">${n.who.split(' ')[1][0]}</span></header>
+  <div class="page">${S[k]()}</div></div><nav class="bnav">${bot}</nav></div>`;
+}
+function show(k){
+  document.getElementById('app').innerHTML=k==='roles'?S.roles():shell(k);
+  document.querySelectorAll('.demo button').forEach(b=>b.classList.toggle('on',b.dataset.s===k));
+  location.hash=k;
+}
+document.querySelectorAll('.demo button').forEach(b=>b.onclick=()=>show(b.dataset.s));
+show(['roles','parent','teacher','dm'].includes(location.hash.slice(1))?location.hash.slice(1):'roles');
+</script>
+</body>
+</html>

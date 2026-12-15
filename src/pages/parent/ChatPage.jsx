@@ -30,18 +30,13 @@ const ChatPage = () => {
     schoolId: Number.isFinite(parsedSchoolId) ? parsedSchoolId : null,
   };
 
-  const chatHeight = 'calc(100vh - 130px)';
-
   return (
     <>
       <Helmet>
         <title>{t('chat')} - {t('role_parent')}</title>
         <meta name="description" content={t('chatWelcomeDesc')} />
       </Helmet>
-      <div
-        className="-mx-4 -mt-4 -mb-24 md:-mx-8 md:-mt-8 md:-mb-8 overflow-hidden md:h-screen h-dvh"
-        style={{ height: chatHeight }}
-      >
+      <div className="h-[calc(100dvh-12rem)] lg:h-[calc(100dvh-7rem)] overflow-hidden rounded-xl border border-border bg-card">
         <ChatInterface
           currentUserRole="parent"
           currentUserId={userId}

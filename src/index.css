@@ -6,13 +6,12 @@
 
 /* ==========================================================================
    CloudCampus — Design tokens
-   Direction: official, institutional, flat. Navy ink on warm paper, hairline
-   borders, serif headings, restrained gold.
+   Direction: navy ink on cool paper, teal primary, sun accent, soft corners
+   and restrained elevation.
 
    RULES
-   - Corners are square. --radius is 0 and every Tailwind radius key maps to 0.
-   - There are no shadows. Hierarchy comes from hairlines, tone (paper / white /
-     surface) and the 2px navy rule — never from depth.
+   - --radius is 0.875rem; Tailwind radius keys follow it.
+   - Shadows are soft and layered from the same navy ink.
    - Colours are HSL channels ("H S% L%") so opacity modifiers work and old
      Android WebViews (no oklch) render correctly inside the Median APK.
    ========================================================================== */
@@ -20,13 +19,13 @@
 @layer base {
   :root {
     /* Typography */
-    --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system,
+    --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system,
       "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-display: "Fraunces Variable", "Fraunces", ui-serif, Georgia,
-      "Times New Roman", serif;
+    --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui,
+      -apple-system, "Segoe UI", sans-serif;
 
-    /* Shape: square */
-    --radius: 0rem;
+    /* Shape */
+    --radius: 0.875rem;
 
     /* Layout (consumed by the app shell + chat pages) */
     --topbar-h: 3.5rem;
@@ -34,141 +33,169 @@
     --sidebar-w: 16rem;
 
     /* Surfaces */
-    --background: 45 44% 96%;          /* paper            #FAF8F2 */
-    --foreground: 225 19% 13%;         /* ink              #1A1D26 */
-    --surface: 47 27% 93%;             /* soft panel       #F3F1EA */
-    --card: 0 0% 100%;                 /* white sheet      #FFFFFF */
-    --card-foreground: 225 19% 13%;
+    --background: 210 30% 96%;
+    --foreground: 208 57% 13%;
+    --surface: 210 30% 94%;
+    --card: 0 0% 100%;
+    --card-foreground: 208 57% 13%;
     --popover: 0 0% 100%;
-    --popover-foreground: 225 19% 13%;
+    --popover-foreground: 208 57% 13%;
 
     /* Brand */
-    --primary: 213 73% 16%;            /* academic navy    #0B2545 */
-    --primary-foreground: 45 44% 96%;
-    --secondary: 215 66% 22%;          /* lighter navy     #13315C */
-    --secondary-foreground: 45 44% 96%;
-    --accent: 209 32% 66%;             /* slate blue       #8DA9C4 */
-    --accent-foreground: 225 19% 13%;
+    --primary: 177 83% 26%;
+    --primary-foreground: 0 0% 100%;
+    --primary-soft: 173 40% 92%;
+    --secondary: 208 57% 13%;
+    --secondary-foreground: 0 0% 100%;
+    --accent: 37 91% 55%;
+    --accent-foreground: 208 57% 13%;
 
     /* Gold — fills, seals and borders. For TEXT use gold-ink (AA contrast). */
-    --gold: 40 57% 51%;                /*                  #C99A3A */
-    --gold-foreground: 225 19% 13%;
-    --gold-ink: 42 63% 33%;            /*                  #8A6A1F */
+    --gold: 37 91% 55%;
+    --gold-foreground: 208 57% 13%;
+    --gold-ink: 37 91% 30%;
+    --gold-soft: 39 100% 93%;
+
+    /* Reference accents */
+    --sun: 37 91% 55%;
+    --sun-soft: 39 100% 93%;
+    --sun-ink: 40 100% 27%;
+    --ok: 150 72% 36%;
+    --ok-soft: 148 46% 93%;
+    --bad: 358 64% 55%;
+    --bad-soft: 0 81% 96%;
+    --ink-soft: 210 25% 92%;
 
     /* Neutrals */
-    --muted: 47 20% 91%;               /*                  #EDEBE4 */
-    --muted-foreground: 217 11% 40%;   /*                  #5B6472 */
-    --border: 215 18% 87%;             /* hairline         #D7DCE3 */
-    --border-strong: 217 11% 53%;      /*                  #7A8494 */
-    --input: 215 18% 87%;
-    --ring: 215 66% 22%;
+    --muted: 210 30% 94%;
+    --muted-foreground: 208 17% 44%;
+    --border: 210 26% 91%;
+    --border-strong: 208 17% 64%;
+    --input: 210 26% 91%;
+    --ring: 177 83% 26%;
 
     /* Status — flat chip system: soft tint + 1px border + dark text */
-    --destructive: 5 59% 44%;          /*                  #B23A2E */
-    --destructive-foreground: 45 44% 96%;
-    --destructive-soft: 5 55% 95%;
-    --destructive-border: 5 40% 80%;
+    --destructive: 358 64% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-soft: 0 81% 96%;
+    --destructive-border: 358 60% 85%;
 
-    --success: 150 55% 27%;
-    --success-foreground: 45 44% 96%;
-    --success-soft: 150 38% 93%;
-    --success-border: 150 28% 78%;
+    --success: 150 72% 36%;
+    --success-foreground: 0 0% 100%;
+    --success-soft: 148 46% 93%;
+    --success-border: 150 40% 80%;
 
-    --warning: 36 88% 27%;
-    --warning-foreground: 45 44% 96%;
-    --warning-soft: 42 78% 91%;
-    --warning-border: 40 55% 74%;
+    --warning: 37 91% 45%;
+    --warning-foreground: 0 0% 100%;
+    --warning-soft: 39 100% 93%;
+    --warning-border: 37 70% 78%;
 
-    --info: 213 60% 32%;
-    --info-foreground: 45 44% 96%;
-    --info-soft: 213 42% 94%;
-    --info-border: 213 30% 80%;
+    --info: 220 84% 56%;
+    --info-foreground: 0 0% 100%;
+    --info-soft: 218 92% 95%;
+    --info-border: 220 60% 84%;
 
     /* Sidebar (navy shell) */
-    --sidebar: 213 73% 16%;
-    --sidebar-foreground: 45 30% 94%;
-    --sidebar-muted: 211 28% 72%;
-    --sidebar-primary: 40 57% 51%;
-    --sidebar-primary-foreground: 225 19% 13%;
-    --sidebar-accent: 215 66% 22%;
-    --sidebar-accent-foreground: 45 30% 96%;
-    --sidebar-border: 215 55% 25%;
-    --sidebar-ring: 40 57% 51%;
+    --sidebar: 208 57% 13%;
+    --sidebar-foreground: 210 30% 96%;
+    --sidebar-muted: 208 20% 70%;
+    --sidebar-primary: 37 91% 55%;
+    --sidebar-primary-foreground: 208 57% 13%;
+    --sidebar-accent: 208 45% 20%;
+    --sidebar-accent-foreground: 210 30% 96%;
+    --sidebar-border: 208 45% 20%;
+    --sidebar-ring: 177 83% 26%;
 
     /* Charts */
-    --chart-1: 215 66% 22%;            /* navy  */
-    --chart-2: 188 40% 38%;            /* teal  */
-    --chart-3: 40 57% 51%;             /* gold  */
-    --chart-4: 12 54% 41%;             /* brick */
-    --chart-5: 140 18% 46%;            /* sage  */
+    --chart-1: 177 83% 26%;
+    --chart-2: 37 91% 55%;
+    --chart-3: 220 84% 56%;
+    --chart-4: 358 64% 55%;
+    --chart-5: 150 72% 36%;
 
-    /* Elevation: none. Kept as tokens so `shadow-*` classes stay harmless. */
-    --shadow-paper: none;
-    --shadow-raised: none;
-    --shadow-overlay: none;
+    /* Elevation */
+    --shadow-paper: 0 1px 2px rgba(14, 34, 51, 0.06);
+    --shadow-raised: 0 12px 28px -14px rgba(14, 34, 51, 0.22);
+    --shadow-overlay: 0 1px 2px rgba(14, 34, 51, 0.06),
+      0 12px 28px -14px rgba(14, 34, 51, 0.22);
 
     color-scheme: light;
   }
 
   .dark {
-    --background: 225 24% 9%;
-    --foreground: 45 20% 95%;
-    --surface: 225 22% 14%;
-    --card: 225 25% 12%;
-    --card-foreground: 45 20% 95%;
-    --popover: 225 25% 12%;
-    --popover-foreground: 45 20% 95%;
+    --background: 208 45% 8%;
+    --foreground: 210 30% 96%;
+    --surface: 208 40% 13%;
+    --card: 208 40% 11%;
+    --card-foreground: 210 30% 96%;
+    --popover: 208 40% 11%;
+    --popover-foreground: 210 30% 96%;
 
-    --primary: 212 40% 73%;            /* light slate-blue */
-    --primary-foreground: 225 24% 9%;
-    --secondary: 215 50% 26%;
-    --secondary-foreground: 45 20% 95%;
-    --accent: 215 45% 27%;
-    --accent-foreground: 45 20% 95%;
+    --primary: 177 60% 42%;
+    --primary-foreground: 208 45% 8%;
+    --primary-soft: 177 40% 18%;
+    --secondary: 208 40% 18%;
+    --secondary-foreground: 210 30% 96%;
+    --accent: 37 91% 55%;
+    --accent-foreground: 208 57% 13%;
 
-    --gold: 40 57% 51%;
-    --gold-foreground: 225 19% 13%;
-    --gold-ink: 42 62% 62%;
+    --gold: 37 91% 55%;
+    --gold-foreground: 208 57% 13%;
+    --gold-ink: 37 91% 65%;
+    --gold-soft: 37 45% 18%;
 
-    --muted: 225 18% 17%;
-    --muted-foreground: 220 12% 68%;
-    --border: 222 16% 22%;
-    --border-strong: 222 12% 38%;
-    --input: 222 16% 24%;
-    --ring: 212 40% 73%;
+    /* Reference accents */
+    --sun: 37 91% 55%;
+    --sun-soft: 37 45% 18%;
+    --sun-ink: 40 100% 70%;
+    --ok: 150 60% 45%;
+    --ok-soft: 150 35% 15%;
+    --bad: 358 64% 60%;
+    --bad-soft: 358 40% 16%;
+    --ink-soft: 210 25% 20%;
 
-    --destructive: 7 60% 52%;
-    --destructive-foreground: 45 20% 97%;
-    --destructive-soft: 7 35% 14%;
-    --destructive-border: 7 30% 28%;
+    --muted: 208 35% 16%;
+    --muted-foreground: 208 17% 66%;
+    --border: 208 30% 20%;
+    --border-strong: 208 20% 38%;
+    --input: 208 30% 20%;
+    --ring: 177 60% 42%;
 
-    --success: 150 42% 64%;
-    --success-foreground: 225 24% 9%;
-    --success-soft: 150 28% 13%;
-    --success-border: 150 24% 26%;
+    --destructive: 358 64% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-soft: 358 40% 16%;
+    --destructive-border: 358 35% 30%;
 
-    --warning: 40 78% 64%;
-    --warning-foreground: 225 24% 9%;
-    --warning-soft: 40 38% 13%;
-    --warning-border: 40 32% 27%;
+    --success: 150 60% 45%;
+    --success-foreground: 208 45% 8%;
+    --success-soft: 150 35% 15%;
+    --success-border: 150 30% 26%;
 
-    --info: 212 55% 74%;
-    --info-foreground: 225 24% 9%;
-    --info-soft: 213 35% 15%;
-    --info-border: 213 28% 30%;
+    --warning: 37 91% 60%;
+    --warning-foreground: 208 57% 13%;
+    --warning-soft: 37 40% 16%;
+    --warning-border: 37 35% 28%;
 
-    --sidebar: 225 30% 7%;
-    --sidebar-foreground: 45 20% 94%;
-    --sidebar-muted: 220 12% 62%;
-    --sidebar-accent: 215 40% 16%;
-    --sidebar-accent-foreground: 45 20% 96%;
-    --sidebar-border: 222 20% 16%;
+    --info: 220 84% 66%;
+    --info-foreground: 208 45% 8%;
+    --info-soft: 220 40% 17%;
+    --info-border: 220 35% 30%;
 
-    --chart-1: 212 45% 66%;
-    --chart-2: 188 40% 54%;
-    --chart-3: 40 60% 58%;
-    --chart-4: 12 55% 58%;
-    --chart-5: 140 22% 58%;
+    --sidebar: 208 45% 7%;
+    --sidebar-foreground: 210 30% 96%;
+    --sidebar-muted: 208 17% 62%;
+    --sidebar-primary: 37 91% 55%;
+    --sidebar-primary-foreground: 208 57% 13%;
+    --sidebar-accent: 208 35% 16%;
+    --sidebar-accent-foreground: 210 30% 96%;
+    --sidebar-border: 208 30% 18%;
+    --sidebar-ring: 177 60% 42%;
+
+    --chart-1: 177 60% 42%;
+    --chart-2: 37 91% 55%;
+    --chart-3: 220 84% 66%;
+    --chart-4: 358 64% 60%;
+    --chart-5: 150 60% 45%;
 
     color-scheme: dark;
   }
@@ -200,12 +227,12 @@ body {
     transition: background-color 150ms ease, color 150ms ease;
   }
 
-  /* Display type: Fraunces, semi-bold, tightly tracked. */
+  /* Display type: Bricolage Grotesque, bold, tightly tracked. */
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.15;
     font-optical-sizing: auto;
@@ -218,11 +245,25 @@ body {
 
   h4 {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: -0.01em;
     line-height: 1.25;
     font-optical-sizing: auto;
     text-wrap: balance;
+  }
+
+  b,
+  strong {
+    font-weight: 700;
+  }
+
+  .font-display {
+    font-weight: 700;
+  }
+
+  /* TabsTrigger defaults to semibold (its font-medium utility is overridden). */
+  [role="tab"] {
+    font-weight: 600 !important;
   }
 
   p {
@@ -250,7 +291,7 @@ body {
     outline-offset: 2px;
   }
 
-  /* Quiet, thin, square scrollbars */
+  /* Quiet, thin scrollbars */
   * {
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--border-strong) / 0.45) transparent;
@@ -264,7 +305,7 @@ body {
   }
   ::-webkit-scrollbar-thumb {
     background-color: hsl(var(--border-strong) / 0.4);
-    border-radius: 0;
+    border-radius: 9999px;
     border: 2px solid transparent;
     background-clip: content-box;
   }
@@ -367,18 +408,9 @@ body {
    TEMP-COMPAT — remove in Phase 6
    The old UI was built on dark glass with glows. Until each page is migrated:
    - white/N overlays (invisible on paper) map to hairline / surface tokens
-     in light mode (dark mode is untouched);
-   - inline `style={{ boxShadow }}` and `style={{ borderRadius }}` are neutralised.
+     in light mode (dark mode is untouched).
    Focus rings are NOT affected (Tailwind rings are class-based, not inline).
    ========================================================================== */
-
-/* Inline glows and curves */
-[style*="box-shadow"] {
-  box-shadow: none !important;
-}
-[style*="border-radius"] {
-  border-radius: 0 !important;
-}
 
 /* Hairlines */
 :root:not(.dark) .border-white\/5,
@@ -417,7 +449,7 @@ body {
   background-color: hsl(var(--muted));
 }
 
-/* Legacy headings used font-black / font-extrabold; Fraunces looks heavy there. */
+/* Legacy headings used font-black / font-extrabold; keep them at the display weight. */
 h1.font-black,
 h2.font-black,
 h3.font-black,
@@ -426,5 +458,5 @@ h1.font-extrabold,
 h2.font-extrabold,
 h3.font-extrabold,
 h4.font-extrabold {
-  font-weight: 600;
+  font-weight: 700;
 }

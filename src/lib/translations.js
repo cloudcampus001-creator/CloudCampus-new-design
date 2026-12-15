@@ -1099,6 +1099,28 @@ export const translations = {
     parentOverviewNoAssignmentsToday: "No assignments due today",
     parentOverviewTotalAbsenceHours: "Total absence hours",
 
+    // ─── PARENT LIBRARY PAGE (LibraryPage) ────────────────────────
+    libraryRead: "Read",
+    libraryLoadingDocument: "Loading document…",
+    libraryViewOnly: "CloudCampus — Viewing only · Not available for download",
+
+    // ─── PARENT NOTIFICATIONS PAGE (ParentNotificationsPage) ──────
+    parentNotifNoFilterResults: "No notifications for this filter.",
+    parentNotifViewBulletins: "View my report cards",
+
+    // ─── PARENT REPORT CARD PAGE (ParentReportCardPage) ───────────
+    parentReportCardTitle: "My report cards",
+    parentReportCardMetaDesc: "View your child's report cards and academic results.",
+    parentReportCardEmptyTitle: "No report cards available",
+    parentReportCardEmptyDesc: "Your report cards will appear here as soon as they are published by the Vice Principal.",
+    parentReportCardEmptyHint: "You will be notified as soon as a report card is available",
+    parentReportCardAvailable: "{count} report card available",
+    parentReportCardAvailablePlural: "{count} report cards available",
+    parentReportCardPublished: "Published",
+    parentReportCardNotice: "You will be notified as soon as a new report card is published by your school. Click View to read it directly in the app.",
+    parentReportCardViewerTitle: "Report card — {period}",
+    parentReportCardGenerateError: "Unable to generate the report card: {error}",
+
     // ─── CHAT INTERFACE (ChatInterface) ───────────────────────────
     chatGroupAdministration: "Administration",
     chatGroupVicePrincipals: "Vice principals",
@@ -1108,6 +1130,9 @@ export const translations = {
     chatErrorSessionNotFound: "User session not found. Please refresh.",
     chatErrorSchoolMissing: "School not identified. Please log out and log in again.",
     chatErrorLoadContacts: "Could not load contacts.",
+
+    // ─── APP SHELL (AppShell) ─────────────────────────────────────
+    appShellMore: "More",
 
     // ─── PROFILE SHEET (ProfileSheet) ─────────────────────────────
     profileSheetUnknown: "Unknown",
@@ -2328,6 +2353,28 @@ export const translations = {
     parentOverviewNoAssignmentsToday: "Aucun devoir à rendre aujourd'hui",
     parentOverviewTotalAbsenceHours: "Total des heures d'absence",
 
+    // ─── PAGE BIBLIOTHÈQUE PARENT (LibraryPage) ───────────────────
+    libraryRead: "Lire",
+    libraryLoadingDocument: "Chargement du document…",
+    libraryViewOnly: "CloudCampus — Consultation uniquement · Téléchargement non disponible",
+
+    // ─── PAGE NOTIFICATIONS PARENT (ParentNotificationsPage) ──────
+    parentNotifNoFilterResults: "Aucune notification pour ce filtre.",
+    parentNotifViewBulletins: "Voir mes bulletins",
+
+    // ─── PAGE BULLETIN PARENT (ParentReportCardPage) ──────────────
+    parentReportCardTitle: "Mes bulletins",
+    parentReportCardMetaDesc: "Consultez les bulletins et les résultats scolaires de votre enfant.",
+    parentReportCardEmptyTitle: "Aucun bulletin disponible",
+    parentReportCardEmptyDesc: "Vos bulletins apparaîtront ici dès qu'ils seront publiés par le censeur.",
+    parentReportCardEmptyHint: "Vous serez notifié(e) dès qu'un bulletin est disponible",
+    parentReportCardAvailable: "{count} bulletin disponible",
+    parentReportCardAvailablePlural: "{count} bulletins disponibles",
+    parentReportCardPublished: "Publié",
+    parentReportCardNotice: "Vous serez notifié(e) dès qu'un nouveau bulletin est publié par votre établissement. Cliquez sur Voir pour le consulter directement dans l'application.",
+    parentReportCardViewerTitle: "Bulletin — {period}",
+    parentReportCardGenerateError: "Impossible de générer le bulletin : {error}",
+
     // ─── INTERFACE DE MESSAGERIE (ChatInterface) ──────────────────
     chatGroupAdministration: "Administration",
     chatGroupVicePrincipals: "Censeurs",
@@ -2337,6 +2384,9 @@ export const translations = {
     chatErrorSessionNotFound: "Session utilisateur introuvable. Veuillez actualiser.",
     chatErrorSchoolMissing: "École non identifiée. Veuillez vous déconnecter puis vous reconnecter.",
     chatErrorLoadContacts: "Impossible de charger les contacts.",
+
+    // ─── COQUE APPLICATIVE (AppShell) ─────────────────────────────
+    appShellMore: "Plus",
 
     // ─── FEUILLE DE PROFIL (ProfileSheet) ─────────────────────────
     profileSheetUnknown: "Inconnu",

@@ -28,7 +28,7 @@ const NotificationsPage = () => {
 
       if (error) throw error;
 
-      const filtered = data.filter(notif => 
+      const filtered = data.filter(notif =>
         notif.target_type === 'school' ||
         (notif.target_type === 'class' && notif.target_id === parseInt(classId)) ||
         (notif.target_type === 'parent' && notif.target_id === studentMatricule)
@@ -49,40 +49,40 @@ const NotificationsPage = () => {
         <meta name="description" content={t('notificationsPageDesc')} />
       </Helmet>
 
-      <div className="p-6 max-w-6xl mx-auto">
+      <div className="max-w-3xl mx-auto space-y-4">
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.3 }}
         >
-          <h1 className="text-3xl font-bold text-white mb-6">{t('notifications')}</h1>
+          <h1 className="text-xl font-display font-semibold tracking-tight mb-4">{t('notifications')}</h1>
 
           {loading ? (
-            <div className="text-center text-slate-400 py-12">{t('notificationsLoading')}</div>
+            <div className="text-center text-muted-foreground py-12">{t('notificationsLoading')}</div>
           ) : notifications.length === 0 ? (
- <div className="bg-slate-900/50 rounded-2xl p-12 text-center border border-slate-800">
-              <Bell className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-              <h2 className="text-2xl font-bold text-white mb-2">{t('notificationsAllCaughtUp')}</h2>
-              <p className="text-slate-400">{t('notificationsEmptyDesc')}</p>
+            <div className="bg-card border border-border rounded-xl p-10 text-center">
+              <Bell className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
+              <h2 className="text-lg font-semibold mb-1">{t('notificationsAllCaughtUp')}</h2>
+              <p className="text-sm text-muted-foreground">{t('notificationsEmptyDesc')}</p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {notifications.map((notification, index) => (
                 <motion.div
                   key={notification.id}
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.1 }}
- className="bg-slate-900/50 rounded-xl p-6 border border-slate-800 hover:border-primary/30 transition-all duration-300"
+                  className="bg-card border border-border rounded-xl p-4 hover:bg-muted transition-colors"
                 >
                   <div className="flex items-start gap-4">
- <div className="w-12 h-12 bg-gradient-to-br rounded-full flex items-center justify-center flex-shrink-0">
-                      <Bell className="w-6 h-6 text-white" />
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                      <Bell className="w-5 h-5" />
                     </div>
-                    <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-white mb-1">{notification.title}</h3>
-                      <p className="text-slate-400 mb-2">{notification.content}</p>
-                      <div className="flex items-center gap-4 text-sm text-slate-500">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-sm font-medium mb-1">{notification.title}</h3>
+                      <p className="text-sm text-muted-foreground mb-2">{notification.content}</p>
+                      <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
                         <span>{t('notificationsFrom').replace('{name}', notification.sender_name).replace('{role}', notification.sender_role)}</span>
                         <span>•</span>
                         <span>{new Date(notification.created_at).toLocaleDateString()}</span>
@@ -92,7 +92,7 @@ const NotificationsPage = () => {
                           href={notification.file_url}
                           target="_blank"
                           rel="noopener noreferrer"
- className="inline-block mt-3 text-primary hover:text-primary underline"
+                          className="inline-block mt-3 text-sm text-primary hover:underline"
                         >
                           {t('viewAttachment')}
                         </a>

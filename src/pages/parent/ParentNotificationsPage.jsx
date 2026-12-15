@@ -1,9 +1,8 @@
-
 import React, { useEffect, useState, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   Bell, Calendar, User, Paperclip, ExternalLink,
-  Megaphone, BookOpen, ChevronDown, BookMarked
+  Megaphone, BookOpen, BookMarked
 } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useNavigate } from 'react-router-dom';
@@ -16,9 +15,9 @@ import { cn } from '@/lib/utils';
 
 /* ── notification type metadata ─────────────────────── */
 const TYPE = {
- school: { key: 'notifSchoolWide', gradient: ' ', bg: 'bg-primary/10', border: 'border-primary/30', icon: Megaphone, dot: 'bg-primary' },
-  class:  { key: 'notifYourClass',  gradient: 'from-blue-500 to-cyan-500',     bg: 'bg-blue-500/12',   border: 'border-blue-500/20',   icon: BookOpen,  dot: 'bg-blue-400'   },
- parent: { key: 'notifPersonal', gradient: ' ', bg: 'bg-primary/10', border: 'border-primary/30', icon: User, dot: 'bg-primary' },
+  school: { key: 'notifSchoolWide', icon: Megaphone },
+  class:  { key: 'notifYourClass',  icon: BookOpen  },
+  parent: { key: 'notifPersonal',   icon: User      },
 };
 const getMeta = (type) => TYPE[type] || TYPE.school;
 
@@ -42,10 +41,8 @@ const dayLabel = (date, t) => {
   return d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 };
 
-/* check if notification is a bulletin distribution */
 const isBulletin = (n) => n?.title?.includes('Bulletin') || n?.title?.includes('bulletin') || n?.title?.includes('📊');
 
-/* groups notifications by calendar day */
 const groupByDay = (notifs) => {
   const groups = {};
   notifs.forEach(n => {
@@ -56,17 +53,14 @@ const groupByDay = (notifs) => {
   return Object.entries(groups);
 };
 
-/* ── filter pills ────────────────────────────────────── */
 const FILTERS = ['all', 'school', 'class', 'parent'];
 
-/* ── animations ─────────────────────────────────────── */
 const listItem = {
   hidden:  { opacity: 0, x: -12 },
   visible: { opacity: 1, x: 0,  transition: { duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] } },
 };
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.04 } } };
 
-/* ─────────────────────────────────────────────────── */
 const ParentNotificationsPage = () => {
   const { t }    = useLanguage();
   const navigate = useNavigate();
@@ -85,7 +79,6 @@ const ParentNotificationsPage = () => {
     (n.target_type === 'parent' && String(n.target_id) === String(studentMatricule)),
   [classId, studentMatricule]);
 
-  /* ── fetch ──────────────────────────────────────── */
   useEffect(() => {
     if (!schoolId) return;
     (async () => {
@@ -100,7 +93,6 @@ const ParentNotificationsPage = () => {
     })();
   }, [schoolId, isRelevant]);
 
-  /* ── realtime ───────────────────────────────────── */
   useEffect(() => {
     if (!schoolId) return;
     const ch = supabase.channel(`notif_page_${schoolId}_${studentMatricule}`)
@@ -111,7 +103,6 @@ const ParentNotificationsPage = () => {
     return () => supabase.removeChannel(ch);
   }, [schoolId, isRelevant, studentMatricule]);
 
-  /* ── mark all read on mount ─────────────────────── */
   useEffect(() => {
     const key = `notif_read_at_${schoolId}_${studentMatricule}`;
     localStorage.setItem(key, new Date().toISOString());
@@ -131,21 +122,16 @@ const ParentNotificationsPage = () => {
         <meta name="description" content={t('viewAllNotifications')} />
       </Helmet>
       <PageTransition>
-        <div className="max-w-2xl mx-auto space-y-6">
+        <div className="max-w-3xl mx-auto space-y-4">
 
           {/* ── Header ──────────────────────────────── */}
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <h1 className="text-3xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-cyan-400">
-                  {t('notifications')}
-                </h1>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {loading ? t('loading') : `${notifications.length} ${t('notifications').toLowerCase()}`}
-                </p>
-              </div>
-              {/* unread badge if any remain */}
-            </div>
+            <h1 className="text-xl font-display font-semibold tracking-tight">
+              {t('notifications')}
+            </h1>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              {loading ? t('loading') : `${notifications.length} ${t('notifications').toLowerCase()}`}
+            </p>
           </motion.div>
 
           {/* ── Filter pills ────────────────────────── */}
@@ -159,12 +145,11 @@ const ParentNotificationsPage = () => {
                 return (
                   <button key={f} onClick={() => setFilter(f)}
                     className={cn(
-                      'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200',
+                      'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors',
                       filter === f
-                        ? 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white border-transparent shadow-md shadow-blue-500/25'
- : 'bg-surface border-border text-muted-foreground hover:text-foreground hover:border-border'
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted'
                     )}>
-                    {f !== 'all' && <span className={cn('w-1.5 h-1.5 rounded-full', m.dot)} />}
                     {f === 'all' ? `${t('all')} (${count})` : `${t(m.key)} (${count})`}
                   </button>
                 );
@@ -182,12 +167,12 @@ const ParentNotificationsPage = () => {
           {/* ── Empty ───────────────────────────────── */}
           {!loading && notifications.length === 0 && (
             <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
-              className="glass rounded-2xl p-16 flex flex-col items-center justify-center text-center gap-4">
-              <div className="p-5 rounded-3xl bg-blue-500/10">
-                <Bell className="h-10 w-10 text-blue-400" />
+              className="bg-card border border-border rounded-xl p-10 flex flex-col items-center justify-center text-center gap-3">
+              <div className="p-4 rounded-xl bg-primary/10 text-primary">
+                <Bell className="h-8 w-8" />
               </div>
               <div>
-                <h2 className="font-bold text-lg">{t('noNotifications')}</h2>
+                <h2 className="font-semibold text-lg">{t('noNotifications')}</h2>
                 <p className="text-sm text-muted-foreground mt-1">{t('noNotificationsDesc')}</p>
               </div>
             </motion.div>
@@ -195,24 +180,21 @@ const ParentNotificationsPage = () => {
 
           {/* ── Timeline ────────────────────────────── */}
           {!loading && filtered.length > 0 && (
-            <div className="space-y-8">
+            <div className="space-y-6">
               {grouped.map(([dayKey, dayNotifs]) => (
                 <div key={dayKey} className="space-y-1">
 
-                  {/* Day divider */}
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="h-px flex-1 bg-white/8" />
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70 px-2 flex items-center gap-1.5">
+                    <div className="h-px flex-1 bg-border" />
+                    <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground px-2 flex items-center gap-1.5">
                       <Calendar className="h-3 w-3" />
                       {dayLabel(dayNotifs[0].created_at, t)}
                     </span>
-                    <div className="h-px flex-1 bg-white/8" />
+                    <div className="h-px flex-1 bg-border" />
                   </div>
 
-                  {/* Notifications for this day */}
                   <motion.div variants={stagger} initial="hidden" animate="visible" className="space-y-2 relative">
-                    {/* Timeline line */}
-                    <div className="absolute left-[19px] top-5 bottom-5 w-px bg-white/8 pointer-events-none" />
+                    <div className="absolute left-[19px] top-5 bottom-5 w-px bg-border pointer-events-none" />
 
                     {dayNotifs.map((n) => {
                       const m = getMeta(n.target_type);
@@ -221,26 +203,16 @@ const ParentNotificationsPage = () => {
                         <motion.div key={n.id} variants={listItem}>
                           <button onClick={() => setSelected(n)} className="w-full text-left group pl-10 relative">
 
-                            {/* Timeline dot */}
-                            <span className={cn('absolute left-[14px] top-5 w-[11px] h-[11px] rounded-full border-2 border-background z-10', m.dot)} />
+                            <span className="absolute left-[14px] top-5 w-[11px] h-[11px] rounded-full border-2 border-background z-10 bg-primary" />
 
-                            {/* Card */}
-                            <div className={cn(
-                              'glass rounded-2xl p-4 border transition-all duration-200 active:scale-[0.99]',
-                              m.border, m.bg,
-                              'group-hover:shadow-lg group-hover:translate-x-0.5'
-                            )}>
+                            <div className="bg-card border border-border rounded-xl p-3 transition-colors active:scale-[0.99] group-hover:bg-muted">
                               <div className="flex items-start justify-between gap-3">
                                 <div className="flex items-start gap-3 flex-1 min-w-0">
-                                  {/* Icon */}
-                                  <div className={cn('p-2 rounded-xl shrink-0 mt-0.5 transition-transform group-hover:scale-110', m.bg)}>
-                                    <IconComp className={cn('h-3.5 w-3.5 bg-gradient-to-br bg-clip-text', m.gradient)}
-                                      style={{ color: n.target_type === 'school' ? '#818cf8' : n.target_type === 'class' ? '#60a5fa' : '#c084fc' }}
-                                    />
+                                  <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0 mt-0.5">
+                                    <IconComp className="h-3.5 w-3.5" />
                                   </div>
-                                  {/* Text */}
                                   <div className="flex-1 min-w-0">
-                                    <p className="font-semibold text-sm leading-tight group-hover:text-blue-400 transition-colors">
+                                    <p className="font-medium text-sm leading-tight">
                                       {n.title}
                                     </p>
                                     <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
@@ -249,23 +221,18 @@ const ParentNotificationsPage = () => {
                                   </div>
                                 </div>
 
-                                {/* Meta — time + type badge */}
                                 <div className="flex flex-col items-end gap-1.5 shrink-0">
                                   <span className="text-[10px] text-muted-foreground font-medium whitespace-nowrap">
                                     {relTime(n.created_at, t)}
                                   </span>
-                                  <span className={cn(
-                                    'text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gradient-to-r text-white',
-                                    m.gradient
-                                  )}>
+                                  <span className="text-[9px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary">
                                     {t(m.key)}
                                   </span>
                                 </div>
                               </div>
 
-                              {/* Footer row */}
                               {(n.sender_name || n.file_url) && (
-                                <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-white/6">
+                                <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-border">
                                   {n.sender_name && (
                                     <span className="text-[10px] text-muted-foreground flex items-center gap-1">
                                       <User className="h-2.5 w-2.5" />
@@ -275,7 +242,7 @@ const ParentNotificationsPage = () => {
                                     </span>
                                   )}
                                   {n.file_url && (
-                                    <span className="ml-auto flex items-center gap-1 text-[10px] text-blue-400">
+                                    <span className="ml-auto flex items-center gap-1 text-[10px] text-primary">
                                       <Paperclip className="h-2.5 w-2.5" />
                                       {t('notifAttachment')}
                                     </span>
@@ -296,10 +263,10 @@ const ParentNotificationsPage = () => {
           {/* ── No filter results ───────────────────── */}
           {!loading && notifications.length > 0 && filtered.length === 0 && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              className="glass rounded-2xl p-12 flex flex-col items-center text-center gap-3">
+              className="bg-card border border-border rounded-xl p-10 flex flex-col items-center text-center gap-3">
               <Bell className="h-8 w-8 text-muted-foreground opacity-30" />
-              <p className="text-sm text-muted-foreground">No notifications for this filter.</p>
-              <button onClick={() => setFilter('all')} className="text-xs text-blue-400 hover:underline">
+              <p className="text-sm text-muted-foreground">{t('parentNotifNoFilterResults')}</p>
+              <button onClick={() => setFilter('all')} className="text-xs text-primary hover:underline">
                 {t('all')} →
               </button>
             </motion.div>
@@ -320,36 +287,30 @@ const ParentNotificationsPage = () => {
         {selected && meta && (
           <div className="space-y-4">
 
-            {/* Sender card */}
             {selected.sender_name && (
-              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-black/4 dark:bg-white/4">
-                <div className={cn(
-                  'h-10 w-10 rounded-2xl flex items-center justify-center text-white text-sm font-bold shrink-0 bg-gradient-to-br',
-                  meta.gradient
-                )}>
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-surface border border-border">
+                <div className="h-10 w-10 rounded-xl flex items-center justify-center bg-primary text-primary-foreground text-sm font-bold shrink-0">
                   {selected.sender_name.charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm text-gray-800 dark:text-white">{selected.sender_name}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">
+                  <p className="font-medium text-sm">{selected.sender_name}</p>
+                  <p className="text-xs text-muted-foreground capitalize">
                     {selected.sender_role?.replace('_', ' ')}
                   </p>
                 </div>
-                <span className={cn('text-[9px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-gradient-to-r text-white shrink-0', meta.gradient)}>
+                <span className="text-[9px] font-medium uppercase tracking-wider px-2.5 py-1 rounded-full bg-primary/10 text-primary shrink-0">
                   {t(meta.key)}
                 </span>
               </div>
             )}
 
-            {/* Message body */}
-            <div className="p-4 rounded-2xl bg-black/3 dark:bg-white/3 border border-black/5 dark:border-white/8">
-              <p className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed whitespace-pre-wrap">
+            <div className="p-4 rounded-xl bg-surface border border-border">
+              <p className="text-sm leading-relaxed whitespace-pre-wrap">
                 {selected.content}
               </p>
             </div>
 
-            {/* Date */}
-            <div className="flex items-center gap-2 text-xs text-gray-400 dark:text-gray-500 px-1">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground px-1">
               <Calendar className="h-3.5 w-3.5 shrink-0" />
               {new Date(selected.created_at).toLocaleDateString(undefined, {
                 weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
@@ -357,23 +318,21 @@ const ParentNotificationsPage = () => {
               })}
             </div>
 
-            {/* Attachment */}
             {selected.file_url && (
               <a href={selected.file_url} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-3 p-3.5 rounded-2xl bg-blue-500/8 border border-blue-500/20 text-blue-600 dark:text-blue-400 hover:bg-blue-500/15 transition-colors">
+                className="flex items-center gap-3 p-3 rounded-xl bg-primary/10 border border-primary/20 text-primary hover:bg-primary/15 transition-colors">
                 <Paperclip className="h-4 w-4 shrink-0" />
                 <span className="text-sm font-medium flex-1">{t('notifAttachment')}</span>
                 <ExternalLink className="h-3.5 w-3.5 shrink-0" />
               </a>
             )}
 
-            {/* View Bulletin button — shown for bulletin-type notifications */}
             {isBulletin(selected) && (
               <button
                 onClick={() => { setSelected(null); navigate('/dashboard/parent/report-card'); }}
- className="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-primary/10 border border-primary/30 text-primary hover:bg-primary/10 transition-colors">
+                className="w-full flex items-center gap-3 p-3 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">
                 <BookMarked className="h-4 w-4 shrink-0" />
-                <span className="text-sm font-bold flex-1">Voir mes Bulletins</span>
+                <span className="text-sm font-medium flex-1">{t('parentNotifViewBulletins')}</span>
                 <ExternalLink className="h-3.5 w-3.5 shrink-0" />
               </button>
             )}
