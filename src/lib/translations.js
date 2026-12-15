@@ -20,6 +20,7 @@ export const translations = {
     submit: "Submit",
     edit: "Edit",
     view: "View",
+    viewAll: "View all",
     close: "Close",
     add: "Add",
     new: "New",
@@ -359,6 +360,8 @@ export const translations = {
 
     whoAreYou: "Who are you?",
     selectYourRole: "Select your role to access your personalised dashboard.",
+    roleBrandTagline: "Your school, in one place.",
+    roleBrandSubtitle: "Marks, attendance, discipline and messages for every family and every teacher.",
     backToSchools: "Back to School Selection",
 
     roleDesc_parent: "Track your child's progress & communicate",
@@ -1287,6 +1290,7 @@ export const translations = {
     submit: "Soumettre",
     edit: "Modifier",
     view: "Voir",
+    viewAll: "Voir tout",
     close: "Fermer",
     add: "Ajouter",
     new: "Nouveau",
@@ -1621,6 +1625,8 @@ export const translations = {
 
     whoAreYou: "Qui êtes-vous ?",
     selectYourRole: "Sélectionnez votre rôle pour accéder à votre tableau de bord personnalisé.",
+    roleBrandTagline: "Votre école, en un seul endroit.",
+    roleBrandSubtitle: "Notes, absences, discipline et messages pour chaque famille et chaque enseignant.",
     backToSchools: "Retour à la sélection",
 
     roleDesc_parent: "Suivre la progression de votre enfant",

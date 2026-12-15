@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Bell, BookOpen, Calendar, CheckCircle, Clock } from 'lucide-react';
+import { Bell, BookOpen, Calendar, CheckCircle, Clock, Megaphone, User } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Helmet } from 'react-helmet';
 import { useNavigate } from 'react-router-dom';
@@ -9,12 +9,29 @@ import {
   PageHeader, StatTile, ListCard, ListRow, EmptyState, ListSkeleton,
 } from '@/components/ui/kit';
 
-const OverviewPage = ({ unreadCount = 0 }) => {
+const NOTIFICATION_TYPE = {
+  school: { icon: Megaphone, tone: 'ink' },
+  class:  { icon: BookOpen,  tone: 'primary' },
+  parent: { icon: User,      tone: 'sun' },
+};
+const getNotificationMeta = (type) => NOTIFICATION_TYPE[type] || NOTIFICATION_TYPE.school;
+
+const relTime = (date, t) => {
+  const mins = Math.floor((Date.now() - new Date(date).getTime()) / 60000);
+  if (mins < 1) return t('notifJustNow');
+  if (mins < 60) return `${mins}m`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h`;
+  return new Date(date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+};
+
+const OverviewPage = () => {
   const navigate = useNavigate();
   const { t, formatDate } = useLanguage();
-  const [loading, setLoading]           = useState(true);
-  const [assignments, setAssignments]   = useState([]);
-  const [absenceHours, setAbsenceHours] = useState(0);
+  const [loading, setLoading]                       = useState(true);
+  const [assignments, setAssignments]               = useState([]);
+  const [absenceHours, setAbsenceHours]             = useState(0);
+  const [recentNotifications, setRecentNotifications] = useState([]);
 
   const studentMatricule = localStorage.getItem('studentMatricule');
   const classId          = localStorage.getItem('classId');
@@ -25,7 +42,13 @@ const OverviewPage = ({ unreadCount = 0 }) => {
     if (!schoolId) return;
     setLoading(true);
     try {
-      const [{ data: assignData }, { data: absData }] = await Promise.all([
+      const notificationFilter = [
+        'target_type.eq.school',
+        classId ? `and(target_type.eq.class,target_id.eq.${classId})` : null,
+        studentMatricule ? `and(target_type.eq.parent,target_id.eq.${studentMatricule})` : null,
+      ].filter(Boolean).join(',');
+
+      const [{ data: assignData }, { data: absData }, { data: notifData }] = await Promise.all([
         supabase.from('documents')
           .select('*')
           .eq('class_id', parseInt(classId))
@@ -33,6 +56,12 @@ const OverviewPage = ({ unreadCount = 0 }) => {
         supabase.from('absences')
           .select('hours')
           .eq('student_matricule', studentMatricule),
+        supabase.from('notifications')
+          .select('*')
+          .eq('school_id', schoolId)
+          .or(notificationFilter)
+          .order('created_at', { ascending: false })
+          .limit(3),
       ]);
 
       const today = new Date();
@@ -49,6 +78,11 @@ const OverviewPage = ({ unreadCount = 0 }) => {
         isToday(a.created_at) || isToday(a.due_date) || isToday(a.dueDate)
       ));
       setAbsenceHours((absData || []).reduce((sum, a) => sum + (Number(a.hours) || 0), 0));
+      const isRelevant = (n) =>
+        n.target_type === 'school' ||
+        (n.target_type === 'class' && String(n.target_id) === String(classId)) ||
+        (n.target_type === 'parent' && String(n.target_id) === String(studentMatricule));
+      setRecentNotifications((notifData || []).filter(isRelevant).slice(0, 3));
     } catch (err) { console.error(err); }
     finally { setLoading(false); }
   }, [schoolId, classId, studentMatricule]);
@@ -60,6 +94,9 @@ const OverviewPage = ({ unreadCount = 0 }) => {
   const dateLabel    = formatDate(new Date(), { weekday: 'long', month: 'long', day: 'numeric' });
   const subjectChip  = [...new Set(assignments.map(a => a.subject).filter(Boolean))].slice(0, 2).join(', ');
   const notificationsPath = '/dashboard/parent/notifications';
+  const readKey      = `notif_read_at_${schoolId}_${studentMatricule}`;
+  const readAt       = localStorage.getItem(readKey) || '1970-01-01';
+  const isUnread     = (n) => new Date(n.created_at).getTime() > new Date(readAt).getTime();
   const assignmentTitle = (a) => a.title || a.file_name || a.subject || t('assignment');
 
   return (
@@ -88,25 +125,46 @@ const OverviewPage = ({ unreadCount = 0 }) => {
           />
 
           <ListCard
-            title={t('notifications')}
+            title={<span className="font-display text-lg font-bold">{t('notifications')}</span>}
             action={(
               <button
                 type="button"
                 onClick={() => navigate(notificationsPath)}
-                className="text-xs font-semibold text-primary transition-colors hover:underline"
+                className="text-sm font-bold text-primary transition-colors hover:underline"
               >
-                {t('view')}
+                {t('viewAll')}
               </button>
             )}
           >
-            <ListRow
-              icon={Bell}
-              tone={unreadCount > 0 ? 'primary' : 'ink'}
-              title={unreadCount > 0 ? `${unreadCount} ${t('unreadNotifications')}` : t('noNotifications')}
-              subtitle={unreadCount > 0 ? t('viewAllNotifications') : t('noNotificationsDesc')}
-              unread={unreadCount > 0}
-              onClick={() => navigate(notificationsPath)}
-            />
+            {loading && (
+              <ListRow icon={Bell} tone="ink" title={t('loading')} />
+            )}
+
+            {!loading && recentNotifications.length === 0 && (
+              <ListRow
+                icon={Bell}
+                tone="ink"
+                title={t('noNotifications')}
+                subtitle={t('noNotificationsDesc')}
+              />
+            )}
+
+            {!loading && recentNotifications.map((notification) => {
+              const meta = getNotificationMeta(notification.target_type);
+              const unread = isUnread(notification);
+              return (
+                <ListRow
+                  key={notification.id}
+                  icon={meta.icon}
+                  tone={meta.tone}
+                  title={notification.title}
+                  subtitle={notification.content}
+                  meta={relTime(notification.created_at, t)}
+                  unread={unread}
+                  onClick={() => navigate(notificationsPath)}
+                />
+              );
+            })}
           </ListCard>
 
           <div className="grid grid-cols-2 gap-3">
