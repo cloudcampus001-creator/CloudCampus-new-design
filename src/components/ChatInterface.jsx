@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Send, Paperclip, Search, ChevronLeft,
   MessageSquare, Plus, User, Loader2, FileText, Check, X,
-  RefreshCcw,
 } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Button } from '@/components/ui/button';
@@ -13,7 +12,6 @@ import { useToast } from '@/components/ui/use-toast';
 import { format } from 'date-fns';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Chip, EmptyState, ListSkeleton } from '@/components/ui/kit';
 
 const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relatedContext }) => {
@@ -198,8 +196,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
 
       const seenParents = new Set();
       (students || []).forEach(student => {
-        const parentName = student.parent_name || student.parentName;
-        if (!parentName) return;
+        const parentName = student.parent_name || student.parentName || `${t('parentOf')} ${student.name || ''}`.trim();
         const parentContactId = String(student.parent_id || student.id);
         const parentKey = `parent:${parentContactId}`;
         if (seenParents.has(parentKey)) return;
@@ -219,6 +216,12 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
         if (seenContacts.has(key)) return false;
         seenContacts.add(key);
         return true;
+      });
+
+      contacts.sort((a, b) => {
+        const groupCompare = (a.group_name || '').localeCompare(b.group_name || '');
+        if (groupCompare !== 0) return groupCompare;
+        return (a.display_name || '').localeCompare(b.display_name || '');
       });
 
       setContacts(contacts);
@@ -803,111 +806,89 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
           NEW CHAT MODAL
           ================================================================ */}
       <Dialog open={showNewChat} onOpenChange={setShowNewChat}>
-        <DialogContent className="max-w-sm sm:max-w-md w-[calc(100vw-2rem)] h-[85vh] sm:h-[80vh] flex flex-col p-0 overflow-hidden gap-0 rounded-2xl">
-          <DialogHeader className="px-4 pt-4 pb-3 border-b border-border shrink-0">
-            <div className="flex items-center justify-between mb-3">
-              <DialogTitle className="text-base font-bold">
-                {currentUserRole === 'parent' ? t('contactAdministration') : t('newChat')}
-              </DialogTitle>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8"
-                onClick={fetchContacts}
-                disabled={contactsLoading}
-                title={t('refresh')}
-              >
-                <RefreshCcw className={`w-4 h-4 ${contactsLoading ? 'animate-spin' : ''}`} />
-              </Button>
+        <DialogContent className="flex h-[85vh] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:h-[80vh] sm:max-w-md sm:p-0 max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:translate-x-0 max-sm:translate-y-0 max-sm:w-full max-sm:max-w-none max-sm:h-[88dvh] max-sm:rounded-b-none max-sm:rounded-t-3xl">
+          <DialogHeader className="shrink-0 border-b border-border px-4 pt-4 pb-3">
+            <DialogTitle className="text-base font-bold">
+              {t('chatNewDiscussion')}
+            </DialogTitle>
+
+            <div className="relative mt-3">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder={t('chatSearchContacts')}
+                className="h-10 rounded-xl border-0 bg-muted pl-9 text-sm"
+                value={contactFilter}
+                onChange={e => setContactFilter(e.target.value)}
+              />
             </div>
 
-            {/* Filter + Search */}
-            <div className="flex flex-col gap-2">
-              {availableGroups.length > 2 && (
-                <Select value={groupFilter} onValueChange={setGroupFilter}>
-                  <SelectTrigger className="h-9 text-xs bg-muted border-border">
-                    <SelectValue placeholder={t('chatFilterGroup')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">{t('chatAllContacts')}</SelectItem>
-                    {availableGroups.map(group => (
-                      <SelectItem key={group} value={group}>{getGroupLabel(group)}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder={t('chatSearchContacts')}
-                  className="pl-9 h-9 bg-muted border-border text-sm"
-                  value={contactFilter}
-                  onChange={e => setContactFilter(e.target.value)}
-                />
-              </div>
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+              {[{ value: 'all', label: t('all') }, ...availableGroups.map(group => ({ value: group, label: getGroupLabel(group) }))].map(group => {
+                const active = groupFilter === group.value;
+                return (
+                  <button
+                    key={group.value}
+                    type="button"
+                    onClick={() => setGroupFilter(group.value)}
+                    className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors ${active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground'}`}
+                  >
+                    {group.label}
+                  </button>
+                );
+              })}
             </div>
           </DialogHeader>
 
-          <div className="flex-1 min-h-0 overflow-y-auto">
-            <div className="p-3">
-              {contactsLoading ? (
-                <div className="flex justify-center items-center py-12">
-                  <Loader2 className="animate-spin w-6 h-6 text-primary" />
-                </div>
-              ) : sortedGroups.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground flex flex-col items-center gap-2">
-                  <User className="w-10 h-10 opacity-20" />
-                  <p className="text-sm font-medium">{t('noContacts')}</p>
-                  <p className="text-xs opacity-60">{t('chatNoContactsHint')}</p>
-                </div>
-              ) : (
-                <div className="space-y-5">
-                  {sortedGroups.map(([groupName, groupData]) => (
-                    <div key={groupName}>
-                      <div className="flex items-center gap-2 mb-2 px-1">
-                        <h3 className="text-[11px] font-bold text-primary uppercase tracking-wider">{getGroupLabel(groupName)}</h3>
-                        <span className="text-[10px] bg-primary/10 text-primary/70 px-1.5 py-0.5 rounded-full">
-                          {groupData.items.length}
-                        </span>
-                      </div>
-                      <div className="bg-card border border-border rounded-xl overflow-hidden">
-                        {groupData.items.map((contact, i) => {
-                          const tone = getAvatarTone(contact.display_name);
-                          return (
-                            <button
-                              key={contact.contact_id + i}
-                              onClick={() => handleStartChat(contact)}
-                              disabled={startingChat}
-                              className="w-full text-left flex items-center gap-3 p-3 hover:bg-primary/10 active:bg-primary/15 transition-colors border-b border-border last:border-0 disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                              <Avatar className="h-10 w-10 shrink-0">
-                                <AvatarFallback className={tone + ' font-bold'}>
-                                  {contact.display_name[0]}
-                                </AvatarFallback>
-                              </Avatar>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between">
-                                  <p className="font-medium text-sm truncate">{contact.display_name}</p>
-                                  {startingChat && <Loader2 className="w-3 h-3 animate-spin text-muted-foreground shrink-0 ml-2" />}
-                                </div>
-                                <p className="text-[11px] text-muted-foreground truncate opacity-70 mt-0.5">
-                                  {contact.contact_role === 'teacher' ? t('role_teacher') :
-                                    contact.contact_role === 'parent' ? t('role_parent') :
-                                    contact.contact_role === 'vice_principal' ? t('role_vp') :
-                                    contact.contact_role === 'discipline' ? t('role_dm') :
-                                    contact.contact_role === 'administrator' ? t('administratorLabel') :
-                                    t('profileSheetUnknown')}
-                                </p>
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {contactsLoading ? (
+              <div className="p-4">
+                <ListSkeleton rows={5} />
+              </div>
+            ) : sortedGroups.length === 0 ? (
+              <div className="p-4">
+                <EmptyState
+                  icon={User}
+                  title={t('noContacts')}
+                  text={t('chatNoContactsHint')}
+                />
+              </div>
+            ) : (
+              <div>
+                {sortedGroups.map(([groupName, groupData]) => (
+                  <div key={groupName}>
+                    <div className="sticky top-0 z-10 bg-card px-4 py-2 text-xs font-bold text-muted-foreground">
+                      {getGroupLabel(groupName)}
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                    {groupData.items.map((contact, i) => {
+                      const tone = getAvatarTone(contact.display_name);
+                      return (
+                        <button
+                          key={contact.contact_id + i}
+                          onClick={() => handleStartChat(contact)}
+                          disabled={startingChat}
+                          className="flex w-full items-center gap-3 border-b border-border px-4 py-3 text-left transition-colors last:border-0 hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <Avatar className="h-10 w-10 shrink-0">
+                            <AvatarFallback className={tone + ' font-bold'}>
+                              {contact.display_name[0]}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center gap-2">
+                              <span className="truncate text-sm font-bold">{contact.display_name}</span>
+                              <Chip tone={getRoleTone(contact.contact_role)}>
+                                {formatRole(contact.contact_role)}
+                              </Chip>
+                            </span>
+                          </span>
+                          {startingChat && <Loader2 className="h-3 w-3 shrink-0 animate-spin text-muted-foreground" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </DialogContent>
       </Dialog>
