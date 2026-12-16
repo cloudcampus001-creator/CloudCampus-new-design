@@ -1,20 +1,14 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Bell, BookOpen, Calendar, CheckCircle, Clock, Megaphone, User } from 'lucide-react';
+import { BookOpen, Calendar, CheckCircle, Clock } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Helmet } from 'react-helmet';
 import { useNavigate } from 'react-router-dom';
 import PageTransition from '@/components/PageTransition';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { cn } from '@/lib/utils';
 import {
   PageHeader, StatTile, ListCard, ListRow, EmptyState, ListSkeleton,
 } from '@/components/ui/kit';
-
-const NOTIFICATION_TYPE = {
-  school: { icon: Megaphone, tone: 'ink' },
-  class:  { icon: BookOpen,  tone: 'primary' },
-  parent: { icon: User,      tone: 'sun' },
-};
-const getNotificationMeta = (type) => NOTIFICATION_TYPE[type] || NOTIFICATION_TYPE.school;
 
 const relTime = (date, t) => {
   const mins = Math.floor((Date.now() - new Date(date).getTime()) / 60000);
@@ -137,32 +131,41 @@ const OverviewPage = () => {
             )}
           >
             {loading && (
-              <ListRow icon={Bell} tone="ink" title={t('loading')} />
+              <div className="border-t border-border px-4 py-3 text-sm text-muted-foreground">
+                {t('loading')}
+              </div>
             )}
 
             {!loading && recentNotifications.length === 0 && (
-              <ListRow
-                icon={Bell}
-                tone="ink"
-                title={t('noNotifications')}
-                subtitle={t('noNotificationsDesc')}
-              />
+              <div className="border-t border-border px-4 py-3">
+                <div className="text-sm font-semibold">{t('noNotifications')}</div>
+                <div className="text-[13px] text-muted-foreground">{t('noNotificationsDesc')}</div>
+              </div>
             )}
 
             {!loading && recentNotifications.map((notification) => {
-              const meta = getNotificationMeta(notification.target_type);
               const unread = isUnread(notification);
               return (
-                <ListRow
+                <button
                   key={notification.id}
-                  icon={meta.icon}
-                  tone={meta.tone}
-                  title={notification.title}
-                  subtitle={notification.content}
-                  meta={relTime(notification.created_at, t)}
-                  unread={unread}
+                  type="button"
                   onClick={() => navigate(notificationsPath)}
-                />
+                  className="flex w-full items-center gap-3 border-t border-border px-4 py-3 text-left transition-colors duration-fast hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className={cn('block truncate text-[15px]', unread ? 'font-bold' : 'font-semibold')}>
+                      {notification.title}
+                    </span>
+                    {notification.content && (
+                      <span className="block truncate text-[13px] text-muted-foreground">
+                        {notification.content}
+                      </span>
+                    )}
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">
+                    {relTime(notification.created_at, t)}
+                  </span>
+                </button>
               );
             })}
           </ListCard>
