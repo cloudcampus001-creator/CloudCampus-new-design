@@ -460,3 +460,14 @@ h3.font-extrabold,
 h4.font-extrabold {
   font-weight: 700;
 }
+/* Paste at the END of src/index.css (WhatsApp-style chat colours) */
+:root {
+  --chat-wall: 38 22% 91%;   /* chat background */
+  --chat-out: 166 52% 88%;   /* my bubbles */
+  --chat-in: 0 0% 100%;      /* their bubbles */
+}
+.dark {
+  --chat-wall: 200 24% 9%;
+  --chat-out: 177 62% 20%;
+  --chat-in: 204 18% 17%;
+}

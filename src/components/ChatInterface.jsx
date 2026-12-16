@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { createPortal } from 'react-dom';
 import {
   Send, Paperclip, Search, ChevronLeft,
-  MessageSquare, Plus, User, Loader2, FileText, Check, X,
+  MessageSquare, MessageSquarePlus, Plus, User, Loader2, FileText, Check, X,
 } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import { format } from 'date-fns';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Chip, EmptyState, ListSkeleton } from '@/components/ui/kit';
+import { cn } from '@/lib/utils';
 
 const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relatedContext }) => {
   const { toast } = useToast();
@@ -47,6 +48,51 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
   const chatChannelRef = useRef(null);
   const inputRef = useRef(null);
 
+  // -- UNREAD COUNTS + PHONE VIEWPORT (WhatsApp-style extras) --
+  const unreadKey = `cc_chat_unread_${currentUserRole}_${currentUserId}`;
+  const unreadKeyRef = useRef(unreadKey);
+  const [unread, setUnread] = useState({});
+  const activeConvRef = useRef(null);
+  const conversationsRef = useRef([]);
+  const [vv, setVv] = useState(() => ({
+    height: window.visualViewport ? window.visualViewport.height : window.innerHeight,
+    top: window.visualViewport ? window.visualViewport.offsetTop : 0,
+  }));
+
+  const updateUnread = (fn) => {
+    setUnread(prev => {
+      const next = fn(prev);
+      try { localStorage.setItem(unreadKeyRef.current, JSON.stringify(next)); } catch (e) { /* ignore */ }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    unreadKeyRef.current = unreadKey;
+    try { setUnread(JSON.parse(localStorage.getItem(unreadKey) || '{}')); } catch (e) { setUnread({}); }
+  }, [unreadKey]);
+
+  useEffect(() => { activeConvRef.current = activeConv; }, [activeConv]);
+  useEffect(() => { conversationsRef.current = conversations; }, [conversations]);
+
+  useEffect(() => {
+    const id = activeConv?.id;
+    if (id) updateUnread(u => (u[id] ? { ...u, [id]: 0 } : u));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeConv?.id]);
+
+  useEffect(() => {
+    const v = window.visualViewport;
+    if (!v) return undefined;
+    const update = () => setVv({ height: v.height, top: v.offsetTop });
+    v.addEventListener('resize', update);
+    v.addEventListener('scroll', update);
+    return () => {
+      v.removeEventListener('resize', update);
+      v.removeEventListener('scroll', update);
+    };
+  }, []);
+
   // =================================================================================
   // 1. INITIALIZATION & REALTIME
   // =================================================================================
@@ -73,6 +119,13 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
   }, [currentUserId, currentUserRole]);
 
   const handleRealtimeMessage = (newMsg) => {
+    if (
+      String(newMsg.sender_id) !== String(currentUserId) &&
+      activeConvRef.current?.id !== newMsg.conversation_id &&
+      conversationsRef.current.some(c => c.id === newMsg.conversation_id)
+    ) {
+      updateUnread(u => ({ ...u, [newMsg.conversation_id]: (u[newMsg.conversation_id] || 0) + 1 }));
+    }
     setActiveConv(current => {
       if (current && current.id === newMsg.conversation_id) {
         setMessages(prev => {
@@ -470,54 +523,66 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
 
   // =================================================================================
   // 4. RENDER
-  // =================================================================================
-  return (
-    // Full viewport height, no external padding eating into it
-    <div className={`flex w-full bg-background overflow-hidden ${(isMobile && activeConv) ? 'fixed inset-0 z-40 h-dvh' : 'h-full'}`} style={{ minHeight: 0 }}>
-      
-      {/* ================================================================
-          SIDEBAR - Conversation List
-          ================================================================ */}
-      <div className={`
-        flex flex-col border-r border-border
-        w-full md:w-[340px] lg:w-[380px] shrink-0
-        bg-card
-        transition-all duration-300
-        ${(activeConv && isMobile) ? 'hidden' : 'flex'}
-      `}>
-        
-        {/* Sidebar Header */}
-        <div className="flex shrink-0 items-center justify-between px-4 py-3">
-          <h2 className="font-display text-xl font-bold">{t('messages')}</h2>
+
+  const openNewChat = () => { setShowNewChat(true); fetchContacts(); };
+  const overlay = isMobile && Boolean(activeConv);
+
+  // WhatsApp-style palette (CSS variables live in index.css; fallbacks keep it working without them)
+  const OUT_BG = 'hsl(var(--chat-out, 166 52% 88%))';
+  const IN_BG = 'hsl(var(--chat-in, 0 0% 100%))';
+  const wallStyle = {
+    backgroundColor: 'hsl(var(--chat-wall, 38 22% 91%))',
+    backgroundImage: 'radial-gradient(hsl(var(--foreground) / 0.05) 1px, transparent 1px)',
+    backgroundSize: '20px 20px',
+  };
+  const SENDER_TEXT = ['text-primary', 'text-sun-ink', 'text-info', 'text-bad', 'text-ok'];
+  const senderColor = (name = '') => {
+    let h = 0;
+    for (let i = 0; i < name.length; i += 1) h = ((h << 5) - h + name.charCodeAt(i)) | 0;
+    return SENDER_TEXT[Math.abs(h) % SENDER_TEXT.length];
+  };
+  const filteredConvs = conversations.filter(c =>
+    c.display_name?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const body = (
+    <div
+      className={cn('flex w-full overflow-hidden bg-background', overlay ? 'fixed inset-x-0 z-[70]' : 'h-full')}
+      style={overlay ? { top: vv.top, height: vv.height } : { minHeight: 0 }}
+    >
+      {/* ===================== CONVERSATION LIST ===================== */}
+      <div
+        className={cn(
+          'relative w-full shrink-0 flex-col border-r border-border bg-card md:w-[340px] lg:w-[380px]',
+          overlay ? 'hidden' : 'flex'
+        )}
+      >
+        <div className="flex items-center justify-between px-4 pb-2 pt-4">
+          <h2 className="font-display text-[22px] font-bold">{t('messages')}</h2>
           <button
             type="button"
-            onClick={() => { setShowNewChat(true); fetchContacts(); }}
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 active:scale-95"
+            onClick={openNewChat}
+            className="hidden h-10 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 md:inline-flex"
           >
             <Plus className="h-4 w-4" />
             {t('new')}
           </button>
         </div>
 
-        <div className="shrink-0 px-4 pb-3">
+        <div className="px-3 pb-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder={t('searchChats')}
-              className="h-10 rounded-xl border-0 bg-muted pl-9 text-sm"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t('searchChats')}
+              className="h-10 rounded-full border-0 bg-muted pl-10 text-[15px]"
             />
           </div>
         </div>
 
-        {/* Conversation List */}
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          {loading && (
-            <div className="p-3">
-              <ListSkeleton rows={5} />
-            </div>
-          )}
+        <div className="min-h-0 flex-1 overflow-y-auto pb-24 md:pb-0">
+          {loading && <div className="p-3"><ListSkeleton rows={6} /></div>}
 
           {!loading && conversations.length === 0 && (
             <div className="p-4">
@@ -526,275 +591,251 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
                 title={t('chatNoConversations')}
                 text={t('chatNoConversationsHint')}
                 action={(
-                  <button
-                    type="button"
-                    onClick={() => { setShowNewChat(true); fetchContacts(); }}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 active:scale-95"
-                  >
-                    <Plus className="h-4 w-4" />
+                  <Button onClick={openNewChat} className="rounded-xl font-bold">
+                    <Plus className="mr-1.5 h-4 w-4" />
                     {t('chatNewDiscussion')}
-                  </button>
+                  </Button>
                 )}
               />
             </div>
           )}
 
-          {conversations
-            .filter(c => c.display_name?.toLowerCase().includes(searchQuery.toLowerCase()))
-            .map(conv => {
-              const tone = getAvatarTone(conv.display_name);
-              const isActive = activeConv?.id === conv.id;
-              return (
-                <button
-                  key={conv.id}
-                  type="button"
-                  onClick={() => handleSelectConv(conv)}
-                  className={`relative flex w-full items-center gap-3 border-b border-border px-4 py-3 text-left transition-colors ${isActive ? 'bg-primary/10' : 'hover:bg-muted'}`}
-                >
-                  {isActive && (
-                    <span className="absolute bottom-0 left-0 top-0 w-[3px] bg-primary" />
-                  )}
-
-                  <Avatar className="h-11 w-11 shrink-0">
-                    <AvatarFallback className={tone + ' font-bold'}>
-                      {conv.initial}
-                    </AvatarFallback>
-                  </Avatar>
-
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-baseline justify-between gap-2">
-                      <span className="truncate text-sm font-bold text-foreground">{conv.display_name}</span>
-                      {conv.last_message_at && (
-                        <span className="shrink-0 text-xs text-muted-foreground">
-                          {formatConversationTime(conv.last_message_at)}
-                        </span>
-                      )}
+          {filteredConvs.map(conv => {
+            const isActive = activeConv?.id === conv.id;
+            const count = unread[conv.id] || 0;
+            return (
+              <button
+                key={conv.id}
+                type="button"
+                onClick={() => handleSelectConv(conv)}
+                className={cn(
+                  'flex w-full items-center gap-3.5 pl-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                  isActive ? 'bg-muted' : 'hover:bg-muted/60 active:bg-muted'
+                )}
+              >
+                <Avatar className="h-[49px] w-[49px] shrink-0">
+                  <AvatarFallback className={cn(getAvatarTone(conv.display_name), 'text-lg font-bold')}>
+                    {conv.initial}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 flex-1 border-b border-border py-3 pr-4">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="truncate text-base font-semibold">{conv.display_name}</span>
+                    <span className={cn('shrink-0 text-xs', count ? 'font-semibold text-primary' : 'text-muted-foreground')}>
+                      {formatConversationTime(conv.last_message_at)}
                     </span>
-                    <span className="block truncate text-sm text-muted-foreground">
+                  </div>
+                  <div className="mt-0.5 flex items-center justify-between gap-2">
+                    <span className="truncate text-sm text-muted-foreground">
                       {conv.last_message_preview || t('chatStartConversation')}
                     </span>
-                  </span>
-                </button>
-              );
-            })}
+                    {count > 0 && (
+                      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">
+                        {count > 99 ? '99+' : count}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
+
+        {/* New chat button on phones */}
+        <button
+          type="button"
+          onClick={openNewChat}
+          aria-label={t('chatNewDiscussion')}
+          className="absolute bottom-4 right-4 z-10 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg transition-transform active:scale-95 md:hidden"
+        >
+          <MessageSquarePlus className="h-6 w-6" />
+        </button>
       </div>
 
-      {/* ================================================================
-          MAIN CHAT AREA
-          ================================================================ */}
-      <div className={`
-        flex-1 flex flex-col min-w-0
-        ${(!activeConv && isMobile) ? 'hidden' : 'flex'}
-      `}>
+      {/* ===================== CONVERSATION ===================== */}
+      <div className={cn('min-w-0 flex-1 flex-col', !activeConv && isMobile ? 'hidden' : 'flex')}>
         {activeConv ? (
           <>
-            {/* Chat Header */}
-            <div className="flex h-16 shrink-0 items-center gap-2 border-b border-border bg-card px-3">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="md:hidden h-9 w-9 shrink-0 -ml-1"
+            <header className="flex h-14 shrink-0 items-center gap-1.5 bg-primary px-1.5 text-primary-foreground">
+              <button
+                type="button"
                 onClick={() => setActiveConv(null)}
+                aria-label={t('back')}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-primary-foreground/10 md:hidden"
               >
-                <ChevronLeft className="w-5 h-5" />
-              </Button>
-
-              <Avatar className="h-10 w-10 shrink-0">
-                <AvatarFallback className={activeConvTone + ' font-bold'}>
+                <ChevronLeft className="h-6 w-6" />
+              </button>
+              <Avatar className="h-10 w-10 shrink-0 md:ml-2">
+                <AvatarFallback className="bg-primary-foreground/20 font-bold text-primary-foreground">
                   {activeConv.initial}
                 </AvatarFallback>
               </Avatar>
-
-              <h3 className="min-w-0 truncate font-bold">{activeConv.display_name}</h3>
-            </div>
-
-            {/* Messages Area */}
-            <div className="relative flex-1 overflow-hidden bg-muted/40">
-              {/* Messages scroll container — absolute so it fills the relative parent reliably */}
-              <div className="absolute inset-0 overflow-y-auto z-10">
-                <div className="px-3 py-4 pb-4 sm:px-6">
-                  {messageItems.map((item, i) => {
-                    if (item.type === 'date') {
-                      return (
-                        <div key={`date-${i}`} className="my-3 flex justify-center">
-                          <Chip tone="ink">{formatDateSeparator(item.date)}</Chip>
-                        </div>
-                      );
-                    }
-
-                    const { msg, sameGroup } = item;
-                    const isMe = msg.sender_id === String(currentUserId);
-
-                    return (
-                      <motion.div
-                        initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        transition={{ duration: 0.15 }}
-                        key={msg.id}
-                        className={`flex ${isMe ? 'justify-end' : 'justify-start'} ${sameGroup ? 'mt-0.5' : 'mt-3'}`}
-                      >
-                        <div className={`flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[82%] sm:max-w-[65%]`}>
-                          
-                          {/* Sender name for incoming, first message of a group only */}
-                          {!isMe && !sameGroup && (
-                            <div className="flex items-center gap-1.5 mb-1 ml-1">
-                              <span className="text-[11px] font-semibold text-foreground/80">{msg.sender_name}</span>
-                              <Chip tone={getRoleTone(msg.sender_role)}>
-                                {formatRole(msg.sender_role)}
-                              </Chip>
-                            </div>
-                          )}
-
-                          {/* Bubble */}
-                          <div className={`
-                            px-3.5 py-2 text-sm relative
-                            ${isMe
-                              ? 'bg-primary text-primary-foreground rounded-2xl rounded-br-md'
-                              : 'bg-card text-card-foreground border border-border rounded-2xl rounded-bl-md'
-                            }
-                          `}>
-                            
-                            {/* Attachments */}
-                            {msg.chat_attachments && msg.chat_attachments.length > 0 && (
-                              <div className="mb-2 space-y-1">
-                                {msg.chat_attachments.map(att => (
-                                  <div key={att.id} className="rounded-xl overflow-hidden bg-muted">
-                                    {att.file_type.startsWith('image/') ? (
-                                      <img
-                                        src={att.file_url}
-                                        alt={t('notifAttachment')}
-                                        className="max-h-64 max-w-full rounded-xl object-cover cursor-pointer hover:opacity-90 transition-opacity"
-                                        onClick={() => window.open(att.file_url)}
-                                      />
-                                    ) : (
-                                      <a
-                                        href={att.file_url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="flex items-center gap-2 p-1.5 transition-opacity hover:opacity-90"
-                                      >
-                                        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${isMe ? 'bg-primary-foreground/15' : 'bg-primary/10 text-primary'}`}>
-                                          <FileText className="w-4 h-4" />
-                                        </div>
-                                        <span className="truncate text-xs">{att.file_name}</span>
-                                      </a>
-                                    )}
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-
-                            {/* Message Text */}
-                            {msg.content && (
-                              <p className="whitespace-pre-wrap leading-relaxed break-words">{msg.content}</p>
-                            )}
-
-                            {/* Timestamp + Read receipt */}
-                            <div className="mt-1 flex items-center justify-end gap-1 text-[11px] opacity-70">
-                              <span>{format(new Date(msg.created_at), 'HH:mm', { locale: dateFnsLocale })}</span>
-                              {isMe && <Check className="w-3 h-3" />}
-                            </div>
-                          </div>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                  <div ref={messagesEndRef} />
-                </div>
-              </div>
-            </div>
-
-            {/* ---- INPUT BAR ---- */}
-            <div className="border-t border-border bg-card p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 shrink-0">
-              
-              {/* File preview above input */}
-              <AnimatePresence>
-                {selectedFile && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="mb-2 mx-1 bg-muted border border-border rounded-xl px-3 py-2 flex items-center gap-2"
-                  >
-                    <div className="w-7 h-7 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
-                      <Paperclip className="w-3.5 h-3.5 text-primary" />
-                    </div>
-                    <span className="text-xs flex-1 truncate text-muted-foreground">{selectedFile.name}</span>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-6 w-6 shrink-0 hover:bg-destructive/20 hover:text-destructive"
-                      onClick={() => { setSelectedFile(null); if (fileInputRef.current) fileInputRef.current.value = ''; }}
-                    >
-                      <X className="w-3 h-3" />
-                    </Button>
-                  </motion.div>
+              <div className="ml-1 min-w-0 flex-1">
+                <h3 className="truncate text-[17px] font-semibold leading-tight">{activeConv.display_name}</h3>
+                {activeConv.other_role && (
+                  <p className="truncate text-xs text-primary-foreground/80">{formatRole(activeConv.other_role)}</p>
                 )}
-              </AnimatePresence>
-
-              <div className="flex items-center gap-2">
-                
-                {/* Attach button */}
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-11 w-11 shrink-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted"
-                  onClick={() => fileInputRef.current?.click()}
-                  title={t('chatAttachFile')}
-                >
-                  <Paperclip className="w-5 h-5" />
-                  <input
-                    type="file"
-                    className="hidden"
-                    ref={fileInputRef}
-                    onChange={e => setSelectedFile(e.target.files[0])}
-                  />
-                </Button>
-
-                {/* Text input */}
-                <div className="flex-1 h-11 rounded-2xl bg-muted focus-within:ring-2 ring-ring overflow-hidden">
-                  <Input
-                    ref={inputRef}
-                    value={messageInput}
-                    onChange={e => setMessageInput(e.target.value)}
-                    onKeyDown={e => e.key === 'Enter' && !e.shiftKey && sendMessage(e)}
-                    placeholder={t('typeMessage')}
-                    className="bg-transparent border-none focus-visible:ring-0 h-11 px-4 text-sm placeholder:text-muted-foreground/60"
-                  />
-                </div>
-
-                {/* Send button */}
-                <Button
-                  onClick={sendMessage}
-                  disabled={(!messageInput.trim() && !selectedFile) || sending}
-                  className="h-11 w-11 shrink-0 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground p-0 disabled:opacity-40 transition-all"
-                  title={t('send')}
-                >
-                  {sending
-                    ? <Loader2 className="w-4 h-4 animate-spin" />
-                    : <Send className="w-4 h-4" />
-                  }
-                </Button>
               </div>
+            </header>
+
+            <div className="flex min-h-0 flex-1 flex-col" style={wallStyle}>
+              <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-10">
+                {messageItems.map((item, idx) => {
+                  if (item.type === 'date') {
+                    return (
+                      <div key={`d-${idx}`} className="my-3 flex justify-center">
+                        <span className="rounded-lg bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm">
+                          {formatDateSeparator(item.date)}
+                        </span>
+                      </div>
+                    );
+                  }
+                  const msg = item.msg;
+                  const isMe = msg.sender_id === String(currentUserId);
+                  const sameGroup = item.sameGroup;
+                  const showName = !isMe && !sameGroup && activeConv.is_group;
+                  const attachments = msg.chat_attachments || [];
+                  const time = (
+                    <span className="float-right -mb-0.5 ml-3 mt-1.5 flex items-center gap-0.5 text-[11px] leading-none text-muted-foreground">
+                      {format(new Date(msg.created_at), 'HH:mm', { locale: dateFnsLocale })}
+                      {isMe && <Check className="h-3.5 w-3.5" />}
+                    </span>
+                  );
+                  return (
+                    <div
+                      key={msg.id}
+                      className={cn('flex', isMe ? 'justify-end' : 'justify-start', sameGroup ? 'mt-0.5' : 'mt-2')}
+                    >
+                      <div
+                        className={cn(
+                          'max-w-[82%] rounded-lg px-2.5 pb-1.5 pt-1.5 text-[15px] leading-[1.35] shadow-[0_1px_1px_rgba(11,20,26,0.12)] sm:max-w-[65%]',
+                          !sameGroup && (isMe ? 'rounded-tr-none' : 'rounded-tl-none')
+                        )}
+                        style={{ background: isMe ? OUT_BG : IN_BG }}
+                      >
+                        {showName && (
+                          <p className={cn('mb-0.5 text-[13px] font-semibold', senderColor(msg.sender_name))}>
+                            {msg.sender_name}
+                            <span className="ml-1.5 text-[11px] font-normal text-muted-foreground">
+                              {formatRole(msg.sender_role)}
+                            </span>
+                          </p>
+                        )}
+
+                        {attachments.length > 0 && (
+                          <div className="mb-1 space-y-1">
+                            {attachments.map(att => (
+                              <div key={att.id} className="overflow-hidden rounded-md">
+                                {att.file_type?.startsWith('image/') ? (
+                                  <img
+                                    src={att.file_url}
+                                    alt={t('notifAttachment')}
+                                    className="max-h-64 w-full cursor-pointer rounded-md object-cover transition-opacity hover:opacity-90"
+                                    onClick={() => window.open(att.file_url)}
+                                  />
+                                ) : (
+                                  <a
+                                    href={att.file_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center gap-2.5 rounded-md bg-black/5 p-2 transition-opacity hover:opacity-90"
+                                  >
+                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                      <FileText className="h-5 w-5" />
+                                    </span>
+                                    <span className="truncate text-sm">{att.file_name}</span>
+                                  </a>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="after:clear-both after:block after:content-['']">
+                          {msg.content && (
+                            <span className="whitespace-pre-wrap break-words">{msg.content}</span>
+                          )}
+                          {time}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+                <div ref={messagesEndRef} />
+              </div>
+
+              {/* Composer */}
+              <form
+                onSubmit={sendMessage}
+                className="shrink-0 px-2 pt-1.5"
+                style={{ paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom))' }}
+              >
+                {selectedFile && (
+                  <div className="mb-1.5 flex items-center gap-2 rounded-xl bg-card p-2 shadow-sm">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <Paperclip className="h-4 w-4" />
+                    </span>
+                    <span className="flex-1 truncate text-sm">{selectedFile.name}</span>
+                    <button
+                      type="button"
+                      aria-label={t('close')}
+                      onClick={() => { setSelectedFile(null); if (fileInputRef.current) fileInputRef.current.value = ''; }}
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
+                <div className="flex items-end gap-2">
+                  <div className="flex min-h-[48px] flex-1 items-center rounded-full bg-card pl-4 pr-1 shadow-sm focus-within:ring-2 focus-within:ring-ring">
+                    <input
+                      ref={inputRef}
+                      value={messageInput}
+                      onChange={(e) => setMessageInput(e.target.value)}
+                      placeholder={t('typeMessage')}
+                      autoComplete="off"
+                      className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      title={t('chatAttachFile')}
+                      aria-label={t('chatAttachFile')}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                      <Paperclip className="h-5 w-5" />
+                    </button>
+                    <input
+                      type="file"
+                      className="hidden"
+                      ref={fileInputRef}
+                      onChange={e => setSelectedFile(e.target.files[0])}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={(!messageInput.trim() && !selectedFile) || sending}
+                    title={t('send')}
+                    aria-label={t('send')}
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow transition-opacity disabled:opacity-50"
+                  >
+                    {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
+                  </button>
+                </div>
+              </form>
             </div>
           </>
         ) : (
-          /* Empty state - desktop only */
-          <div className="flex-1 hidden md:flex items-center justify-center bg-background p-6">
+          <div className="hidden flex-1 items-center justify-center p-8 md:flex" style={wallStyle}>
             <div className="w-full max-w-sm">
               <EmptyState
                 icon={MessageSquare}
                 title={t('chatSelectConversation')}
                 action={(
-                  <button
-                    type="button"
-                    onClick={() => { setShowNewChat(true); fetchContacts(); }}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 active:scale-95"
-                  >
-                    <Plus className="h-4 w-4" />
+                  <Button onClick={openNewChat} className="rounded-xl font-bold">
+                    <Plus className="mr-1.5 h-4 w-4" />
                     {t('chatNewDiscussion')}
-                  </button>
+                  </Button>
                 )}
               />
             </div>
@@ -802,9 +843,6 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
         )}
       </div>
 
-      {/* ================================================================
-          NEW CHAT MODAL
-          ================================================================ */}
       <Dialog open={showNewChat} onOpenChange={setShowNewChat}>
         <DialogContent className="flex h-[85vh] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:h-[80vh] sm:max-w-md sm:p-0 max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:translate-x-0 max-sm:translate-y-0 max-sm:w-full max-sm:max-w-none max-sm:h-[88dvh] max-sm:rounded-b-none max-sm:rounded-t-3xl">
           <DialogHeader className="shrink-0 border-b border-border px-4 pt-4 pb-3">
@@ -894,6 +932,8 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
       </Dialog>
     </div>
   );
+
+  return overlay ? createPortal(body, document.body) : body;
 };
 
 export default ChatInterface;
