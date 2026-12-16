@@ -3,9 +3,11 @@ import ChatInterface from '@/components/ChatInterface';
 import { Helmet } from 'react-helmet';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useLanguage } from '@/contexts/LanguageContext';
+import useFillHeight from '@/hooks/useFillHeight';
 
 const VPChatPage = ({ selectedClass }) => {
   const { t } = useLanguage();
+  const [boxRef, boxHeight] = useFillHeight();
   const userId = localStorage.getItem('userId');
   const schoolId = localStorage.getItem('schoolId');
 
@@ -35,18 +37,13 @@ const VPChatPage = ({ selectedClass }) => {
     classId: selectedClass,
   };
 
-  const chatHeight = 'calc(100vh - 130px)';
-
   return (
     <>
       <Helmet>
         <title>{t('chat')} - {t('role_vp')}</title>
         <meta name="description" content={t('chatWelcomeDesc')} />
       </Helmet>
-      <div
-        className="-mx-4 -mt-4 -mb-24 md:-mx-8 md:-mt-8 md:-mb-8 overflow-hidden md:h-screen h-dvh"
-        style={{ height: chatHeight }}
-      >
+      <div ref={boxRef} style={{ height: boxHeight ?? undefined }} className="-mx-4 -mt-4 min-h-[420px] overflow-hidden bg-card lg:mx-0 lg:mt-0 lg:rounded-2xl lg:border lg:border-border lg:shadow-sm">
         <ChatInterface
           currentUserRole={role}
           currentUserId={userId}
