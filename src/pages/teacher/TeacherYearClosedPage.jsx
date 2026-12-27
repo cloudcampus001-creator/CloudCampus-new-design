@@ -1,13 +1,13 @@
-
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import {
-  BookOpen, Star, TrendingUp, Clock, BarChart3,
-  CheckCircle2, Loader2, Award,
+  BookOpen, Star, Clock, BarChart3,
+  CheckCircle2, Award,
 } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
-import { cn } from '@/lib/utils';
 import { useLanguage } from '@/contexts/LanguageContext';
+import {
+  PageHeader, StatTile, Chip, ListCard, ListRow, ListSkeleton,
+} from '@/components/ui/kit';
 
 const TeacherYearClosedPage = ({ closedYear }) => {
   const { t } = useLanguage();
@@ -45,82 +45,87 @@ const TeacherYearClosedPage = ({ closedYear }) => {
     fetch();
   }, [closedYear, schoolId, teacherId]);
 
+  const summary = stats && (
+    stats.subjects !== 1
+      ? t('teacherYearClosedSummary')
+      : t('teacherYearClosedSummaryOne')
+  ).replace('{count}', stats.totalMarks).replace('{subjects}', stats.subjects);
+
   return (
-    <div className="p-4 md:p-6 space-y-6 max-w-2xl mx-auto">
-      {/* Hero */}
-      <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
- className="glass rounded-3xl p-8 border border-border text-center space-y-4 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-teal-500/5 pointer-events-none" />
-        <div className="h-20 w-20 rounded-3xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto relative">
-          <BookOpen className="h-9 w-9 text-emerald-400" />
-        </div>
-        <div className="relative">
-          <p className="font-black text-2xl">{closedYear?.name}</p>
-          <p className="text-muted-foreground text-sm mt-1">{t('teacherYearClosedHero')}</p>
+    <div className="mx-auto max-w-2xl space-y-4">
+      <PageHeader
+        title={closedYear?.name}
+        subtitle={t('teacherYearClosedHero')}
+      />
+
+      <div className="rounded-2xl border border-border bg-card p-5 text-center shadow-sm">
+        <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary">
+          <BookOpen className="h-7 w-7" />
         </div>
         {!loading && stats && (
-          <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 font-bold text-sm relative">
-            <Award className="h-4 w-4" />
-            {(stats.subjects !== 1 ? t('teacherYearClosedSummary') : t('teacherYearClosedSummaryOne')).replace('{count}', stats.totalMarks).replace('{subjects}', stats.subjects)}
-          </div>
+          <Chip tone="ok" className="max-w-full whitespace-normal text-center">
+            <Award className="h-4 w-4 shrink-0" />
+            <span>{summary}</span>
+          </Chip>
         )}
-      </motion.div>
+      </div>
 
       {loading ? (
- <div className="space-y-3">{[1,2].map(i => <div key={i} className="animate-pulse h-20 rounded-2xl bg-surface" />)}</div>
+        <ListSkeleton rows={3} />
       ) : (
         <>
-          {/* Stats grid */}
           <div className="grid grid-cols-2 gap-3">
-            {[
-              { label: t('teacherYearClosedMarksEntered'),     val: stats.totalMarks,       color: 'emerald', icon: Star },
-              { label: t('teacherYearClosedLogbookEntries'),   val: stats.logbookEntries,   color: 'blue',    icon: BookOpen },
-              { label: t('teacherYearClosedApprovedLogbooks'), val: stats.approvedLogbook,  color: 'indigo',  icon: CheckCircle2 },
-              { label: t('teacherYearClosedSubjectsTaught'),   val: stats.subjects,         color: 'amber',   icon: BarChart3 },
-            ].map(s => {
-              const colors = {
-                emerald: 'border-emerald-500/20 bg-emerald-500/8 text-emerald-300',
-                blue:    'border-blue-500/20 bg-blue-500/8 text-blue-300',
- indigo: 'border-primary/30 bg-primary/10 text-primary',
-                amber:   'border-amber-500/20 bg-amber-500/8 text-amber-300',
-              }[s.color];
-              const Icon = s.icon;
-              return (
-                <div key={s.label} className={cn('glass rounded-2xl p-4 border', colors)}>
-                  <div className="flex items-center gap-2 mb-1">
-                    <Icon className="h-4 w-4 opacity-70" />
-                    <p className="text-[10px] font-bold uppercase tracking-widest opacity-70">{s.label}</p>
-                  </div>
-                  <p className="text-2xl font-black">{s.val}</p>
-                </div>
-              );
-            })}
+            <StatTile
+              icon={Star}
+              tone="sun"
+              value={stats.totalMarks}
+              label={t('teacherYearClosedMarksEntered')}
+            />
+            <StatTile
+              icon={BookOpen}
+              tone="info"
+              value={stats.logbookEntries}
+              label={t('teacherYearClosedLogbookEntries')}
+            />
+            <StatTile
+              icon={CheckCircle2}
+              tone="ok"
+              value={stats.approvedLogbook}
+              label={t('teacherYearClosedApprovedLogbooks')}
+            />
+            <StatTile
+              icon={BarChart3}
+              tone="primary"
+              value={stats.subjects}
+              label={t('teacherYearClosedSubjectsTaught')}
+            />
           </div>
 
-          {/* Per-subject breakdown */}
           {stats.avgPerSubject.length > 0 && (
-            <div className="glass rounded-2xl border border-white/8 overflow-hidden">
-              <div className="p-4 border-b border-white/8">
-                <p className="font-bold text-sm">{t('teacherYearClosedAveragesTitle')}</p>
-              </div>
-              <div className="divide-y divide-white/5">
-                {stats.avgPerSubject.map(s => (
-                  <div key={s.subject} className="flex items-center gap-4 px-4 py-3">
-                    <p className="flex-1 font-semibold text-sm">{s.subject}</p>
-                    <p className="text-xs text-muted-foreground">{(s.count !== 1 ? t('teacherYearClosedMarkCount') : t('teacherYearClosedMarkCountOne')).replace('{count}', s.count)}</p>
-                    <p className="font-mono font-black text-sm text-emerald-400">{s.avg}/20</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <ListCard title={t('teacherYearClosedAveragesTitle')}>
+              {stats.avgPerSubject.map(s => (
+                <ListRow
+                  key={s.subject}
+                  title={s.subject}
+                  subtitle={(s.count !== 1
+                    ? t('teacherYearClosedMarkCount')
+                    : t('teacherYearClosedMarkCountOne')
+                  ).replace('{count}', s.count)}
+                  right={(
+                    <span className="shrink-0 font-bold tabular-nums text-foreground">{s.avg}/20</span>
+                  )}
+                />
+              ))}
+            </ListCard>
           )}
 
-          {/* Standby message */}
-          <div className="flex items-center gap-3 p-4 rounded-2xl bg-white/3 border border-white/8">
-            <Clock className="h-5 w-5 text-muted-foreground shrink-0" />
-            <div>
-              <p className="font-bold text-sm">{t('teacherYearClosedStandbyTitle')}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{t('teacherYearClosedStandbyDesc')}</p>
+          <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink-soft text-muted-foreground">
+              <Clock className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="font-semibold text-foreground">{t('teacherYearClosedStandbyTitle')}</p>
+              <p className="mt-0.5 text-sm text-muted-foreground">{t('teacherYearClosedStandbyDesc')}</p>
             </div>
           </div>
         </>

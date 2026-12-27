@@ -11,9 +11,9 @@
  *                    (persists across refreshes — re-checked on every mount)
  */
 import React, { useEffect, useState, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useSearchParams } from 'react-router-dom';
 import {
-  Send, UserCheck, UserX, Loader2, Clock, BookOpen,
+  Send, UserCheck, UserX, Loader2, Clock, BookOpen, Save,
   ClipboardList, MapPin, CheckCircle2, XCircle, AlertTriangle,
   RefreshCw, Navigation, CheckCheck,
 } from 'lucide-react';
@@ -21,11 +21,19 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel,
+  AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
+  AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { useToast } from '@/components/ui/use-toast';
 import { Helmet } from 'react-helmet';
 import { useLanguage } from '@/contexts/LanguageContext';
 import PageTransition from '@/components/PageTransition';
 import { cn } from '@/lib/utils';
+import {
+  PageHeader, Segmented, ListCard, ListRow, EmptyState, ListSkeleton, Chip,
+} from '@/components/ui/kit';
 
 /* ── Haversine distance (metres) ──────────────────────── */
 function haversineMeters(lat1, lon1, lat2, lon2) {
@@ -45,41 +53,42 @@ const GeoStatusBanner = ({ status, distance, radius, onRetry, t }) => {
   if (status === 'not_configured' || status === 'idle') return null;
 
   const cfg = {
-    checking: { icon: <Loader2 className="h-4 w-4 animate-spin" />, text: t('geoVerifying'),                                                               cls: 'bg-blue-500/10 border-blue-500/25 text-blue-400'   },
-    verified: { icon: <CheckCircle2 className="h-4 w-4" />,          text: `${t('geoVerified')} · ${Math.round(distance ?? 0)} m`,                        cls: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400' },
-    failed:   { icon: <XCircle className="h-4 w-4" />,               text: `${t('geoFailed')} (${Math.round(distance ?? 0)} m / ${radius} m)`,    cls: 'bg-red-500/10 border-red-500/25 text-red-400'      },
-    denied:   { icon: <AlertTriangle className="h-4 w-4" />,         text: t('geoDenied'),                cls: 'bg-amber-500/10 border-amber-500/25 text-amber-400' },
-    error:    { icon: <AlertTriangle className="h-4 w-4" />,         text: t('geoError'),                          cls: 'bg-amber-500/10 border-amber-500/25 text-amber-400' },
+    checking: { icon: <Loader2 className="h-4 w-4 animate-spin" />, text: t('geoVerifying'),                                                         cls: 'bg-info-soft border-info/30 text-info' },
+    verified: { icon: <CheckCircle2 className="h-4 w-4" />,          text: `${t('geoVerified')} · ${Math.round(distance ?? 0)} m`,                cls: 'bg-ok-soft border-ok/30 text-ok'       },
+    failed:   { icon: <XCircle className="h-4 w-4" />,               text: `${t('geoFailed')} (${Math.round(distance ?? 0)} m / ${radius} m)`,    cls: 'bg-bad-soft border-bad/30 text-bad'    },
+    denied:   { icon: <AlertTriangle className="h-4 w-4" />,         text: t('geoDenied'),                                                         cls: 'bg-sun-soft border-sun/30 text-sun-ink' },
+    error:    { icon: <AlertTriangle className="h-4 w-4" />,         text: t('geoError'),                                                          cls: 'bg-sun-soft border-sun/30 text-sun-ink' },
   }[status] ?? null;
 
   if (!cfg) return null;
 
   return (
-    <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
-      className={cn('flex items-start gap-3 p-3.5 rounded-xl border text-sm', cfg.cls)}>
-      <span className="shrink-0 mt-0.5">{cfg.icon}</span>
+    <div className={cn('flex items-start gap-3 rounded-2xl border p-3.5 text-sm shadow-sm', cfg.cls)}>
+      <span className="mt-0.5 shrink-0">{cfg.icon}</span>
       <span className="flex-1 leading-snug">{cfg.text}</span>
       {(status === 'failed' || status === 'denied' || status === 'error') && (
-        <button onClick={onRetry} className="shrink-0 flex items-center gap-1 text-[11px] font-bold opacity-70 hover:opacity-100 transition-opacity">
-          <RefreshCw className="h-3 w-3" /> {t('geoRetry')}
+        <button
+          type="button"
+          onClick={onRetry}
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl px-2 text-xs font-bold transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <RefreshCw className="h-3.5 w-3.5" /> {t('geoRetry')}
         </button>
       )}
-    </motion.div>
+    </div>
   );
 };
 
 /* ── Already-signed card ──────────────────────────────── */
 const AlreadySignedCard = ({ entry, t }) => (
-  <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
-    className="glass rounded-2xl p-6 border border-emerald-500/30 bg-emerald-500/5 space-y-5">
-    {/* Header */}
+  <div className="space-y-4 rounded-2xl border border-ok/30 bg-card p-4 shadow-sm">
     <div className="flex items-center gap-3">
-      <div className="h-12 w-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/25 flex items-center justify-center shrink-0">
-        <CheckCheck className="h-6 w-6 text-emerald-400" />
-      </div>
-      <div>
-        <p className="font-black text-base text-emerald-400">{t('alreadySigned')}</p>
-        <p className="text-xs text-muted-foreground mt-0.5">
+      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-ok-soft text-ok">
+        <CheckCheck className="h-6 w-6" />
+      </span>
+      <div className="min-w-0">
+        <p className="font-display text-base font-bold text-foreground">{t('alreadySigned')}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
           {new Date(entry.created_at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
           {' · '}
           {new Date(entry.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -87,63 +96,60 @@ const AlreadySignedCard = ({ entry, t }) => (
       </div>
     </div>
 
-    {/* Entry details */}
-    <div className="p-4 rounded-xl bg-white/4 border border-white/8 space-y-3">
+    <div className="space-y-3 rounded-xl border border-border bg-surface p-4">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 mb-1">{t('topicTaught')}</p>
-        <p className="font-semibold text-sm">{entry.topic}</p>
+        <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t('topicTaught')}</p>
+        <p className="text-sm font-semibold text-foreground">{entry.topic}</p>
       </div>
       {entry.sub_topics && (
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 mb-1">{t('subTopics')}</p>
-          <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">{entry.sub_topics}</p>
+          <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t('subTopics')}</p>
+          <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{entry.sub_topics}</p>
         </div>
       )}
     </div>
 
-    {/* Status + geo */}
-    <div className="flex items-center justify-between flex-wrap gap-2">
-      <span className={cn(
-        'text-xs font-bold px-3 py-1.5 rounded-full border',
-        entry.status === 'completed' ? 'bg-green-500/15 text-green-400 border-green-500/25'
-          : entry.status === 'viewed' ? 'bg-blue-500/15 text-blue-400 border-blue-500/25'
-          : 'bg-yellow-500/15 text-yellow-400 border-yellow-500/25',
-      )}>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <Chip tone={entry.status === 'completed' ? 'ok' : entry.status === 'viewed' ? 'info' : 'sun'}>
         {entry.status === 'completed' ? t('reviewedByVP') : entry.status === 'viewed' ? t('seenByVP') : t('pendingVPReview')}
-      </span>
+      </Chip>
       {entry.geo_verified && (
-        <span className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold">
-          <Navigation className="h-3 w-3" /> {t('locationVerifiedBadge')}
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ok">
+          <Navigation className="h-3.5 w-3.5" /> {t('locationVerifiedBadge')}
         </span>
       )}
     </div>
 
-    {/* VP comment */}
     {entry.vp_comment && (
-      <div className="p-3.5 rounded-xl bg-blue-500/8 border border-blue-500/20">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-blue-400 mb-1.5">{t('vpComment')}</p>
-        <p className="text-sm text-blue-200 leading-relaxed">{entry.vp_comment}</p>
+      <div className="rounded-xl border border-info/30 bg-info-soft p-3.5">
+        <p className="mb-1.5 text-[10px] font-bold uppercase tracking-widest text-info">{t('vpComment')}</p>
+        <p className="text-sm leading-relaxed text-foreground">{entry.vp_comment}</p>
       </div>
     )}
-  </motion.div>
+  </div>
 );
 
 /* ═══════════════════════════════════════════════════════ */
 const ActivityPage = () => {
   const { toast } = useToast();
   const { t }     = useLanguage();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [loading,        setLoading]        = useState(true);
   const [currentClass,   setCurrentClass]   = useState(null);
+  const [nextLesson,     setNextLesson]     = useState(null);
   const [students,       setStudents]       = useState([]);
   const [absentStudents, setAbsentStudents] = useState(new Set());
   const [logData,        setLogData]        = useState({ topic: '', subTopics: '' });
   const [submittingLog,  setSubmittingLog]  = useState(false);
   const [submittingAtt,  setSubmittingAtt]  = useState(false);
-  const [activeTab,      setActiveTab]      = useState('elog');
+  const tabParam = searchParams.get('tab') === 'elog' ? 'elog' : 'register';
+  const [activeTab,      setActiveTab]      = useState(tabParam);
 
   // null = still loading | false = no entry found | object = entry found
   const [existingEntry,  setExistingEntry]  = useState(null);
+  const [hasExistingAbsences, setHasExistingAbsences] = useState(false);
+  const [showAbsenceConfirm,  setShowAbsenceConfirm]  = useState(false);
 
   const [geoStatus,   setGeoStatus]   = useState('idle');
   const [geoDistance, setGeoDistance] = useState(null);
@@ -152,6 +158,13 @@ const ActivityPage = () => {
   const teacherId   = localStorage.getItem('userId');
   const schoolId    = localStorage.getItem('schoolId');
   const teacherName = localStorage.getItem('userName');
+
+  useEffect(() => { setActiveTab(tabParam); }, [tabParam]);
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setSearchParams({ tab });
+  };
 
   /* ── geolocation ────────────────────────────────────── */
   const checkGeo = useCallback((geo) => {
@@ -219,8 +232,24 @@ const ActivityPage = () => {
 
           // maybeSingle() returns null when nothing found, or the row
           setExistingEntry(existing ?? false);
+
+          const { data: existingAbs } = await supabase
+            .from('absences').select('id')
+            .eq('class_id', timetable.class_id)
+            .eq('teacher_id', parseInt(teacherId))
+            .eq('date', new Date().toISOString().split('T')[0])
+            .limit(1);
+          setHasExistingAbsences((existingAbs || []).length > 0);
         } else {
           setExistingEntry(false);
+          const { data: nextSlot } = await supabase
+            .from('timetables').select('*, classes(id, name)')
+            .eq('teacher_id', teacherId).eq('day_of_week', currentDay)
+            .gt('start_time', currentTime)
+            .order('start_time', { ascending: true })
+            .limit(1)
+            .maybeSingle();
+          setNextLesson(nextSlot || null);
         }
 
         /* 4. School geo */
@@ -324,15 +353,20 @@ const ActivityPage = () => {
     }
   };
 
+  const handleRegisterSave = async () => {
+    if (!geoBlocking && hasExistingAbsences) {
+      setShowAbsenceConfirm(true);
+      return;
+    }
+    await handleSubmitAttendance();
+  };
+
   /* ── loading ────────────────────────────────────────── */
   if (loading) {
     return (
       <PageTransition>
-        <div className="max-w-3xl mx-auto space-y-4">
- <div className="h-8 w-48 rounded-xl bg-surface animate-pulse" />
- <div className="h-14 rounded-2xl bg-surface animate-pulse" />
- <div className="h-32 rounded-2xl bg-surface animate-pulse" />
- <div className="h-64 rounded-2xl bg-surface animate-pulse" />
+        <div className="mx-auto max-w-3xl space-y-4">
+          <ListSkeleton rows={3} />
         </div>
       </PageTransition>
     );
@@ -341,17 +375,36 @@ const ActivityPage = () => {
   /* ── no active class ────────────────────────────────── */
   if (!currentClass) {
     return (
-      <PageTransition>
-        <div className="flex flex-col items-center justify-center h-[60vh] text-center gap-5">
- <div className="p-6 rounded-3xl bg-surface">
-            <Clock className="h-12 w-12 text-muted-foreground opacity-40" />
+      <>
+        <Helmet>
+          <title>{t('liveActivityTitle')} — CloudCampus</title>
+          <meta name="description" content={t('liveActivityTitle')} />
+        </Helmet>
+        <PageTransition>
+          <div className="mx-auto max-w-3xl space-y-4">
+            <PageHeader title={t('liveActivityTitle')} />
+            <EmptyState
+              icon={Clock}
+              title={t('noActiveClass')}
+              text={t('noActiveClassDesc')}
+              action={nextLesson ? (
+                <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-3 text-left shadow-sm">
+                  <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                    {t('teacherHomeNextLesson')}
+                  </p>
+                  <p className="mt-1 truncate font-semibold text-foreground">{nextLesson.classes?.name || ''}</p>
+                  <p className="truncate text-sm text-muted-foreground">{nextLesson.subject}</p>
+                  <p className="mt-1 text-sm font-semibold tabular-nums text-foreground">
+                    {nextLesson.start_time?.slice(0, 5)} – {nextLesson.end_time?.slice(0, 5)}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">{t('noClassesScheduled')}</p>
+              )}
+            />
           </div>
-          <div>
-            <h2 className="text-2xl font-bold">{t('noActiveClass')}</h2>
-            <p className="text-muted-foreground mt-2 max-w-sm">{t('noActiveClassDesc')}</p>
-          </div>
-        </div>
-      </PageTransition>
+        </PageTransition>
+      </>
     );
   }
 
@@ -363,28 +416,16 @@ const ActivityPage = () => {
         <meta name="description" content={t('liveActivityTitle')} />
       </Helmet>
       <PageTransition>
-        <div className="max-w-3xl mx-auto space-y-6">
-
-          {/* Header */}
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-            <h1 className="text-3xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-teal-400">
-              {t('liveActivityTitle')}
-            </h1>
-            <div className="flex items-center gap-2 mt-2">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
+        <div className="mx-auto max-w-3xl space-y-4 pb-28 lg:pb-24">
+          <PageHeader
+            title={currentClass.classes?.name || ''}
+            subtitle={(
+              <span className="tabular-nums">
+                {currentClass.subject} · {currentClass.start_time?.slice(0, 5)} – {currentClass.end_time?.slice(0, 5)}
               </span>
-              <p className="text-sm font-semibold text-emerald-400">
-                {currentClass.classes?.name} · {currentClass.subject}
-              </p>
-              <span className="text-xs text-muted-foreground">
-                {currentClass.start_time?.slice(0,5)} – {currentClass.end_time?.slice(0,5)}
-              </span>
-            </div>
-          </motion.div>
+            )}
+          />
 
-          {/* Geo banner */}
           <GeoStatusBanner
             status={geoStatus}
             distance={geoDistance}
@@ -393,171 +434,169 @@ const ActivityPage = () => {
             t={t}
           />
 
-          {/* Tabs */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}
-            className="flex gap-2 p-1 bg-white/4 border border-white/8 rounded-2xl w-fit">
-            {[
-              { id: 'elog',     label: t('eLogBook'),          icon: BookOpen      },
-              { id: 'register', label: t('attendanceRegister'), icon: ClipboardList },
-            ].map((tab) => (
-              <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-                className={cn(
-                  'flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200',
-                  activeTab === tab.id
-                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25'
- : 'text-muted-foreground hover:text-foreground hover:bg-muted',
-                )}>
-                <tab.icon className="h-4 w-4" />
-                {tab.label}
-                {/* small dot when logbook is already signed */}
-                {tab.id === 'elog' && existingEntry && (
-                  <span className="ml-0.5 h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
-                )}
-              </button>
-            ))}
-          </motion.div>
+          <Segmented
+            options={[
+              { value: 'register', label: t('activityTabRegister') },
+              { value: 'elog',     label: t('activityTabELog') },
+            ]}
+            value={activeTab}
+            onChange={handleTabChange}
+          />
 
-          <AnimatePresence mode="wait">
-
-            {/* ── e-Log tab ───────────────────────────── */}
-            {activeTab === 'elog' && (
-              <motion.div key="elog"
-                initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 12 }} transition={{ duration: 0.25 }}>
-
-                {existingEntry ? (
-                  /* Already submitted — show card */
-                  <AlreadySignedCard entry={existingEntry} t={t} />
-                ) : (
-                  /* Form */
-                  <div className="glass rounded-2xl p-6 space-y-5">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2.5 rounded-xl bg-emerald-500/15">
-                        <BookOpen className="h-5 w-5 text-emerald-400" />
-                      </div>
-                      <div>
-                        <h2 className="font-bold text-base">{t('eLogBook')}</h2>
-                        <p className="text-xs text-muted-foreground">
-                          {currentClass.classes?.name} · {currentClass.subject}
-                        </p>
-                      </div>
-                      {schoolGeo?.latitude && (
-                        <div className="ml-auto shrink-0">
-                          {geoStatus === 'verified'       && <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full"><Navigation className="h-3 w-3" /> {t('geoInRange')}</span>}
-                          {geoStatus === 'checking'       && <span className="flex items-center gap-1.5 text-xs font-semibold text-blue-400 bg-blue-500/10 border border-blue-500/20 px-2.5 py-1 rounded-full"><Loader2 className="h-3 w-3 animate-spin" /> {t('geoLocating')}</span>}
-                          {!['verified','checking','not_configured','idle'].includes(geoStatus) && <span className="flex items-center gap-1.5 text-xs font-semibold text-red-400 bg-red-500/10 border border-red-500/20 px-2.5 py-1 rounded-full"><MapPin className="h-3 w-3" /> {t('geoOutOfRange')}</span>}
-                        </div>
-                      )}
-                    </div>
-
-                    <form onSubmit={handleSubmitLog} className="space-y-4">
-                      <div className="space-y-1.5">
-                        <Label className="text-sm font-medium">{t('topicTaught')}</Label>
-                        <Input value={logData.topic}
-                          onChange={e => setLogData(p => ({ ...p, topic: e.target.value }))}
-                          placeholder="e.g. Newton's Laws of Motion"
- className="bg-surface border-border focus:border-emerald-500/50 rounded-xl h-11" required />
-                      </div>
-                      <div className="space-y-1.5">
-                        <Label className="text-sm font-medium">{t('subTopics')}</Label>
-                        <Textarea value={logData.subTopics}
-                          onChange={e => setLogData(p => ({ ...p, subTopics: e.target.value }))}
-                          placeholder="e.g. First Law, Inertia, Examples…"
- className="bg-surface border-border focus:border-emerald-500/50 min-h-[100px] resize-none rounded-xl" />
-                      </div>
-
-                      <button type="submit" disabled={submittingLog || geoBlocking}
-                        className={cn(
-                          'w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold shadow-lg transition-all active:scale-[0.98] disabled:opacity-60',
-                          geoBlocking
- ? 'bg-surface text-muted-foreground cursor-not-allowed'
-                            : 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-emerald-500/25',
+          {activeTab === 'register' && (
+            <div className="space-y-4">
+              <ListCard
+                title={t('attendanceRegister')}
+                action={absentStudents.size > 0 ? (
+                  <Chip tone="bad">{absentStudents.size} {t('absent_count')}</Chip>
+                ) : undefined}
+              >
+                <p className="border-t border-border px-4 py-3 text-sm text-muted-foreground">
+                  {t('attendanceNote')}
+                </p>
+                {students.map((student) => {
+                  const isAbsent = absentStudents.has(student.matricule);
+                  return (
+                    <ListRow
+                      key={student.matricule}
+                      icon={isAbsent ? UserX : UserCheck}
+                      tone={isAbsent ? 'bad' : 'ok'}
+                      title={student.name}
+                      subtitle={student.matricule}
+                      onClick={() => toggleAbsence(student.matricule)}
+                      className={isAbsent ? 'bg-bad-soft/40' : undefined}
+                      right={(
+                        <span className={cn(
+                          'inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold',
+                          isAbsent ? 'text-bad' : 'text-ok'
                         )}>
-                        {submittingLog
-                          ? <><Loader2 className="h-4 w-4 animate-spin" /> {t('submitting')}</>
-                          : geoBlocking
-                            ? <><MapPin className="h-4 w-4" /> {t('geoRequired') || 'Location required'}</>
-                            : <><Send className="h-4 w-4" /> {t('signSendVP')}</>}
-                      </button>
-                    </form>
-                  </div>
-                )}
-              </motion.div>
-            )}
+                          {isAbsent ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
+                          {isAbsent ? t('absent') : t('present')}
+                        </span>
+                      )}
+                    />
+                  );
+                })}
+              </ListCard>
+            </div>
+          )}
 
-            {/* ── Attendance tab ───────────────────────── */}
-            {activeTab === 'register' && (
-              <motion.div key="register"
-                initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.25 }}>
-                <div className="glass rounded-2xl p-6 space-y-5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2.5 rounded-xl bg-teal-500/15">
-                        <ClipboardList className="h-5 w-5 text-teal-400" />
-                      </div>
-                      <div>
-                        <h2 className="font-bold text-base">{t('attendanceRegister')}</h2>
-                        <p className="text-xs text-muted-foreground">{t('attendanceNote')}</p>
-                      </div>
+          {activeTab === 'elog' && (
+            existingEntry ? (
+              <AlreadySignedCard entry={existingEntry} t={t} />
+            ) : (
+              <div className="space-y-5 rounded-2xl border border-border bg-card p-4 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                    <BookOpen className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="font-display font-bold text-foreground">{t('eLogBook')}</h2>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {currentClass.classes?.name} · {currentClass.subject}
+                    </p>
+                  </div>
+                  {schoolGeo?.latitude && (
+                    <div className="shrink-0">
+                      {geoStatus === 'verified' && <Chip tone="ok"><Navigation className="h-3 w-3" /> {t('geoInRange')}</Chip>}
+                      {geoStatus === 'checking' && <Chip tone="info"><Loader2 className="h-3 w-3 animate-spin" /> {t('geoLocating')}</Chip>}
+                      {!['verified','checking','not_configured','idle'].includes(geoStatus) && <Chip tone="bad"><MapPin className="h-3 w-3" /> {t('geoOutOfRange')}</Chip>}
                     </div>
-                    {absentStudents.size > 0 && (
-                      <span className="px-3 py-1 rounded-full bg-red-500/15 text-red-400 text-xs font-bold border border-red-500/25">
-                        {absentStudents.size} {t('absent_count')}
-                      </span>
-                    )}
+                  )}
+                </div>
+
+                <form onSubmit={handleSubmitLog} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="activity-topic" className="text-sm font-semibold">{t('topicTaught')}</Label>
+                    <Input
+                      id="activity-topic"
+                      value={logData.topic}
+                      onChange={e => setLogData(p => ({ ...p, topic: e.target.value }))}
+                      placeholder="e.g. Newton's Laws of Motion"
+                      className="h-12 rounded-xl border-border bg-surface text-base focus-visible:ring-2 focus-visible:ring-ring"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="activity-subtopics" className="text-sm font-semibold">{t('subTopics')}</Label>
+                    <Textarea
+                      id="activity-subtopics"
+                      value={logData.subTopics}
+                      onChange={e => setLogData(p => ({ ...p, subTopics: e.target.value }))}
+                      placeholder="e.g. First Law, Inertia, Examples…"
+                      className="min-h-[160px] resize-none rounded-xl border-border bg-surface text-base focus-visible:ring-2 focus-visible:ring-ring"
+                    />
                   </div>
 
-                  <div className="space-y-2 max-h-[50vh] overflow-y-auto pr-1">
-                    {students.map((student, idx) => {
-                      const isAbsent = absentStudents.has(student.matricule);
-                      return (
-                        <motion.div key={student.matricule}
-                          initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: idx * 0.02 }}
-                          onClick={() => toggleAbsence(student.matricule)}
-                          className={cn(
-                            'flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-all active:scale-[0.99]',
- isAbsent ? 'bg-red-500/8 border-red-500/30' : 'bg-white/3 border-white/6 hover:bg-muted hover:border-white/12',
-                          )}>
-                          <div className="flex items-center gap-3">
-                            <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center transition-colors', isAbsent ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/15 text-emerald-400')}>
-                              {isAbsent ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
-                            </div>
-                            <div>
-                              <p className="font-medium text-sm">{student.name}</p>
-                              <p className="text-xs text-muted-foreground">{student.matricule}</p>
-                            </div>
-                          </div>
-                          <span className={cn('text-xs font-semibold', isAbsent ? 'text-red-400' : 'text-emerald-400')}>
-                            {isAbsent ? t('absent') : t('present')}
-                          </span>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-
-                  <button onClick={handleSubmitAttendance} disabled={submittingAtt || geoBlocking}
+                  <button
+                    type="submit"
+                    disabled={submittingLog || geoBlocking}
                     className={cn(
-                      'w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold transition-all active:scale-[0.98] disabled:opacity-60',
+                      'inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60',
                       geoBlocking
- ? 'bg-surface text-muted-foreground cursor-not-allowed'
-                        : absentStudents.size > 0
-                          ? 'bg-gradient-to-r from-red-500 to-rose-500 text-white shadow-lg shadow-red-500/25'
-                          : 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25',
-                    )}>
-                    {submittingAtt
+                        ? 'cursor-not-allowed bg-surface text-muted-foreground'
+                        : 'bg-primary text-primary-foreground hover:opacity-90'
+                    )}
+                  >
+                    {submittingLog
                       ? <><Loader2 className="h-4 w-4 animate-spin" /> {t('submitting')}</>
                       : geoBlocking
                         ? <><MapPin className="h-4 w-4" /> {t('geoRequired') || 'Location required'}</>
-                        : <><Send className="h-4 w-4" /> {t('submitAttendance')} ({absentStudents.size} {t('absent_count')})</>}
+                        : <><Send className="h-4 w-4" /> {t('signSendVP')}</>}
                   </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                </form>
+              </div>
+            )
+          )}
         </div>
       </PageTransition>
+
+      {activeTab === 'register' && (
+        <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 px-4 lg:bottom-4">
+          <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-2 shadow-sm">
+            <button
+              type="button"
+              onClick={handleRegisterSave}
+              disabled={submittingAtt || geoBlocking}
+              className={cn(
+                'inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60',
+                geoBlocking
+                  ? 'cursor-not-allowed bg-surface text-muted-foreground'
+                  : 'bg-primary text-primary-foreground hover:opacity-90'
+              )}
+            >
+              {submittingAtt
+                ? <><Loader2 className="h-4 w-4 animate-spin" /> {t('submitting')}</>
+                : (
+                  <>
+                    {geoBlocking ? <MapPin className="h-4 w-4" /> : <Save className="h-4 w-4" />}
+                    {t('saveRegisterWithAbsent').replace('{count}', String(absentStudents.size))}
+                  </>
+                )}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <AlertDialog open={showAbsenceConfirm} onOpenChange={setShowAbsenceConfirm}>
+        <AlertDialogContent className="rounded-2xl border border-border bg-card">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-sun-ink" /> {t('existingAbsencesTitle')}
+            </AlertDialogTitle>
+            <AlertDialogDescription>{t('existingAbsencesDesc')}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="min-h-[44px]">{t('cancel')}</AlertDialogCancel>
+            <AlertDialogAction
+              className="min-h-[44px]"
+              onClick={async () => { setShowAbsenceConfirm(false); await handleSubmitAttendance(); }}
+            >
+              {t('saveAnyway')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 };

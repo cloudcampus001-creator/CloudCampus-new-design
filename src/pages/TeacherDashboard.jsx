@@ -1,17 +1,12 @@
-
 import React, { useState, useEffect, useCallback } from 'react';
-import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Activity, GraduationCap, Upload, MessageSquare, LogOut, Menu, Cloud } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { ThemeToggle } from '@/components/ThemeToggle';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
-import { LogoDropdown } from '@/components/LogoDropdown';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { Home, Activity, GraduationCap, Upload, MessageSquare } from 'lucide-react';
+import { AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useDeviceNotifications } from '@/hooks/useDeviceNotifications';
+import AppShell from '@/components/AppShell';
 import ProfileSheet from '@/components/ProfileSheet';
 
 import TeacherHomePage         from '@/pages/teacher/TeacherHomePage';
@@ -23,25 +18,6 @@ import TeacherNotificationsPage from '@/pages/teacher/TeacherNotificationsPage';
 import TeacherYearClosedPage    from '@/pages/teacher/TeacherYearClosedPage';
 import { useYearStatus }         from '@/hooks/useYearStatus';
 
-const getInitials = (name = '') =>
-  name.split(' ').filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'T';
-
-const ACCENT = {
-  glow: 'shadow-emerald-500/40', text: 'text-emerald-400',
-  ring: 'ring-emerald-500/30', mobileActive: 'bg-emerald-500/15',
- iconGlow: '',
-  gradFrom: '#10b981', gradTo: '#2dd4bf',
-};
-
-const UnreadDot = ({ count }) => {
-  if (!count) return null;
-  return (
-    <span className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-[3px] rounded-full bg-red-500 text-white text-[8px] font-bold flex items-center justify-center border border-background shadow-lg shadow-red-500/50 leading-none">
-      {count > 9 ? '9+' : count}
-    </span>
-  );
-};
-
 const TeacherDashboard = () => {
   const { yearStatus, loading: yearLoading } = useYearStatus();
   const yearIsClosed = yearStatus?.status === 'closed';
@@ -50,15 +26,22 @@ const TeacherDashboard = () => {
   const { signOut } = useAuth();
   const { t }       = useLanguage();
 
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [profileOpen, setProfileOpen]     = useState(false);
-  const [unreadCount, setUnreadCount]     = useState(0);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [schoolName, setSchoolName]   = useState('');
 
   useDeviceNotifications();
 
   const userName  = localStorage.getItem('userName')  || 'Teacher';
   const teacherId = localStorage.getItem('userId');
   const schoolId  = localStorage.getItem('schoolId');
+
+  /* ── Fetch school name ─────────────────────────────── */
+  useEffect(() => {
+    if (!schoolId) return;
+    supabase.from('schools').select('name').eq('id', parseInt(schoolId)).maybeSingle()
+      .then(({ data }) => { if (data?.name) setSchoolName(data.name); });
+  }, [schoolId]);
 
   /* ── unread count (school-wide + teacher-targeted) ─── */
   const syncUnread = useCallback(async () => {
@@ -97,134 +80,26 @@ const TeacherDashboard = () => {
   }, [location.pathname, schoolId, teacherId]);
 
   const handleSignOut = async () => { await signOut(); localStorage.clear(); navigate('/'); };
-  const isActive = (p) =>
-    p === '/dashboard/teacher' ? location.pathname === p : location.pathname.startsWith(p);
 
-  /* ── 5 nav tabs ─────────────────────────────────────── */
   const navItems = [
-    { icon: Home,          label: t('overview'),     path: '/dashboard/teacher',          shortLabel: t('overview')    },
-    { icon: Activity,      label: t('liveActivity'), path: '/dashboard/teacher/activity', shortLabel: 'Activity'       },
-    { icon: GraduationCap, label: t('marks'),        path: '/dashboard/teacher/marks',    shortLabel: t('marks')       },
-    { icon: Upload,        label: t('publish'),      path: '/dashboard/teacher/publish',  shortLabel: t('publish')     },
-    { icon: MessageSquare, label: t('chat'),         path: '/dashboard/teacher/chat',     shortLabel: t('chat')        },
+    { icon: Home,          label: t('overview'),         to: '/dashboard/teacher',        end: true },
+    { icon: Activity,      label: t('teacherTabClass'),  to: '/dashboard/teacher/activity'       },
+    { icon: GraduationCap, label: t('marks'),            to: '/dashboard/teacher/marks'          },
+    { icon: Upload,        label: t('publish'),          to: '/dashboard/teacher/publish'        },
+    { icon: MessageSquare, label: t('chat'),             to: '/dashboard/teacher/chat'           },
   ];
 
   return (
-    <div className="min-h-screen min-h-dvh bg-background flex flex-col md:flex-row font-sans selection:bg-emerald-500 selection:text-white">
-
-      {/* ── Desktop Sidebar ─────────────────────────────── */}
-      <motion.aside
-        initial={false}
-        animate={{ width: isSidebarOpen ? 272 : 72 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
- className="hidden md:flex flex-col border-r border-border bg-card h-screen h-dvh sticky top-0 z-40 shadow-2xl overflow-visible"
+    <>
+      <AppShell
+        navItems={navItems}
+        user={{ name: userName, roleLabel: t('role_teacher') }}
+        unreadCount={unreadCount}
+        onNotificationsClick={() => navigate('/dashboard/teacher/notifications')}
+        onProfileClick={() => setProfileOpen(true)}
+        onSignOut={handleSignOut}
+        schoolName={schoolName}
       >
-        {/* Logo */}
-        <div className="p-5 flex items-center justify-between h-[72px] shrink-0">
-          <AnimatePresence>{isSidebarOpen && (
-            <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }}>
-              <LogoDropdown>
-                <div className={`flex items-center gap-2 font-bold text-xl text-primary`}>
-                  <Cloud className="text-emerald-500 h-6 w-6" />
-                  <span>Cloud<span className="text-foreground">Campus</span></span>
-                </div>
-              </LogoDropdown>
-            </motion.div>
-          )}</AnimatePresence>
-          <Button variant="ghost" size="icon" onClick={() => setIsSidebarOpen(o => !o)}
-            className="text-muted-foreground hover:text-emerald-400 shrink-0 hover:bg-emerald-500/10 rounded-xl">
-            <Menu className="h-5 w-5" />
-          </Button>
-        </div>
-
-        {/* Nav */}
-        <div className="px-3 py-2 flex-1 overflow-y-auto overflow-x-visible">
-          {isSidebarOpen && (
-            <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-[0.15em] mb-3 px-2">{t('menu')}</p>
-          )}
-          <nav className="space-y-1">
-            {navItems.map((item) => {
-              const active = isActive(item.path);
-              return (
-                <Link key={item.path} to={item.path} className="relative group block">
-                  <div className={cn(
-                    'flex items-center rounded-xl transition-all duration-200 relative overflow-visible',
-                    isSidebarOpen ? 'px-3 py-2.5' : 'px-0 py-2.5 justify-center',
-                    active
-                      ? `bg-primary text-primary-foreground shadow-lg ${ACCENT.glow}`
- : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                  )}>
-                    {active && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-r-full bg-white/60" />}
-                    <item.icon className={cn('h-[18px] w-[18px] shrink-0 transition-all',
-                      isSidebarOpen ? 'mr-3' : 'mx-auto',
- active && ''
-                    )} />
-                    {isSidebarOpen && <span className="font-medium text-sm leading-none">{item.label}</span>}
-                    {!isSidebarOpen && (
- <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 text-xs font-semibold bg-card border border-border rounded-lg opacity-0 group-hover:opacity-100 transition-all whitespace-nowrap z-[9999] shadow-xl translate-x-1 group-hover:translate-x-0">
-                        {item.label}
-                      </span>
-                    )}
-                  </div>
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Footer */}
- <div className="p-4 border-t border-border space-y-3 shrink-0">
-          <div className={cn('flex items-center gap-2', !isSidebarOpen && 'flex-col')}>
-            <ThemeToggle /><LanguageSwitcher />
-            {isSidebarOpen ? (
-              <button onClick={() => setProfileOpen(true)}
- className={`ml-auto flex items-center gap-2.5 ring-1 ${ACCENT.ring} rounded-xl px-2.5 py-1.5 hover:bg-muted transition-all active:scale-95`}>
-                <div className={`h-7 w-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-primary-foreground text-xs font-bold shrink-0`}>
-                  {getInitials(userName)}
-                </div>
-                <div className="text-sm overflow-hidden text-left">
-                  <p className="font-semibold leading-none truncate max-w-[90px]">{userName}</p>
-                  <p className="text-[10px] text-muted-foreground mt-0.5">{t('role_teacher')}</p>
-                </div>
-              </button>
-            ) : (
-              <button onClick={() => setProfileOpen(true)}
-                className={`h-9 w-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-primary-foreground text-xs font-bold hover:opacity-80 active:scale-95`}>
-                {getInitials(userName)}
-              </button>
-            )}
-          </div>
-          <Button onClick={handleSignOut}
-            className={cn('w-full bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 rounded-xl',
-              isSidebarOpen ? 'justify-start' : 'justify-center px-2')}>
-            <LogOut className={cn('h-4 w-4', isSidebarOpen && 'mr-2')} />
-            {isSidebarOpen && <span className="text-sm">{t('logout')}</span>}
-          </Button>
-        </div>
-      </motion.aside>
-
-      {/* ── Mobile Header ───────────────────────────────── */}
- <div className="md:hidden flex items-center justify-between px-4 h-14 border-b border-border bg-card sticky top-0 z-50">
-        <LogoDropdown>
-          <div className={`flex items-center gap-2 font-bold text-base text-primary`}>
-            <Cloud className="text-emerald-500 h-5 w-5" />
-            <span>CloudCampus</span>
-          </div>
-        </LogoDropdown>
-        <div className="flex items-center gap-2">
-          <LanguageSwitcher /><ThemeToggle />
-          <button onClick={() => setProfileOpen(true)}
-            className="relative">
-            <div className={`h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-primary-foreground text-xs font-bold`}>
-              {getInitials(userName)}
-            </div>
-            <UnreadDot count={unreadCount} />
-          </button>
-        </div>
-      </div>
-
-      {/* ── Main ────────────────────────────────────────── */}
-      <main className="flex-1 p-4 md:p-8 pb-28 md:pb-8 overflow-y-auto h-[calc(100vh-56px)] md:h-screen h-dvh scroll-smooth">
         {!yearLoading && yearIsClosed ? (
           <TeacherYearClosedPage closedYear={yearStatus.year} />
         ) : (
@@ -239,42 +114,14 @@ const TeacherDashboard = () => {
             </Routes>
           </AnimatePresence>
         )}
-      </main>
+      </AppShell>
 
-      {/* ── Mobile Nav — 5 tabs ──────────────────────────── */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 px-3 pb-3">
- <div className="bg-card border border-border rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.35)]">
-          <div className="flex items-stretch px-1 py-1">
-            {navItems.map((item) => {
-              const active = isActive(item.path);
-              return (
-                <Link key={item.path} to={item.path} className="flex-1 min-w-0">
-                  <div className={cn(
-                    'flex flex-col items-center justify-center py-2 px-1 rounded-xl transition-all duration-300 gap-0.5',
- active ? ACCENT.mobileActive : 'hover:bg-muted'
-                  )}>
-                    <item.icon className={cn('h-[18px] w-[18px] transition-all duration-300',
-                      active ? `${ACCENT.text} ${ACCENT.iconGlow} scale-110` : 'text-muted-foreground'
-                    )} />
-                    <span className={cn('text-[9px] font-semibold leading-none truncate w-full text-center',
-                      active ? ACCENT.text : 'text-muted-foreground'
-                    )}>{item.shortLabel}</span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </nav>
-
-      {/* ── iOS Profile Sheet ───────────────────────────── */}
       <ProfileSheet
         open={profileOpen} onClose={() => setProfileOpen(false)}
         userName={userName} roleLabel={t('role_teacher')}
-        accentFrom={ACCENT.from} accentTo={ACCENT.to}
         onSignOut={handleSignOut}
       />
-    </div>
+    </>
   );
 };
 

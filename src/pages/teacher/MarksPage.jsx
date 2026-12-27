@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   GraduationCap, Save, Loader2, AlertTriangle, UserX,
-  CheckCheck, Lock, Calendar, Info,
+  CheckCheck, Lock, Calendar, Info, ArrowLeft,
 } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Input } from '@/components/ui/input';
@@ -20,13 +19,16 @@ import { Helmet } from 'react-helmet';
 import { useLanguage } from '@/contexts/LanguageContext';
 import PageTransition from '@/components/PageTransition';
 import { cn } from '@/lib/utils';
+import {
+  PageHeader, ListCard, ListRow, Chip, EmptyState, ListSkeleton,
+} from '@/components/ui/kit';
 
 /* ── Status badge for sequences ─────────────────────────── */
 const SeqBadge = ({ status }) => {
   const { t } = useLanguage();
-  if (status === 'open')     return <span className="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400">{t('marksStatusOpen')}</span>;
- if (status === 'closed') return <span className="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-surface text-muted-foreground">{t('marksStatusClosed')}</span>;
-  return <span className="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-400">{t('marksStatusUpcoming')}</span>;
+  if (status === 'open')   return <span className="ml-1 rounded-full bg-ok-soft px-2 py-0.5 text-[10px] font-bold text-ok">{t('marksStatusOpen')}</span>;
+  if (status === 'closed') return <span className="ml-1 rounded-full bg-ink-soft px-2 py-0.5 text-[10px] font-bold text-muted-foreground">{t('marksStatusClosed')}</span>;
+  return <span className="ml-1 rounded-full bg-sun-soft px-2 py-0.5 text-[10px] font-bold text-sun-ink">{t('marksStatusUpcoming')}</span>;
 };
 
 const MarksPage = () => {
@@ -38,7 +40,9 @@ const MarksPage = () => {
 
   /* ── Core selectors ─────────────────────────────────── */
   const [classOptions,    setClassOptions]    = useState([]);
-  const [subjectOptions,  setSubjectOptions]  = useState([]);
+  const [courseOptions,   setCourseOptions]   = useState([]);
+  const [courseStats,     setCourseStats]     = useState({});
+  const [loadingCourses,  setLoadingCourses]  = useState(true);
   const [sequenceOptions, setSequenceOptions] = useState([]);  // from DB
   const [currentYear,     setCurrentYear]     = useState(null);
 
@@ -46,17 +50,22 @@ const MarksPage = () => {
   const [selectedSubject, setSelectedSubject] = useState('');
   const [selectedSeqId,   setSelectedSeqId]   = useState('');  // UUID
   const [selectedSeqObj,  setSelectedSeqObj]  = useState(null); // full record
+  const inputRefs = useRef([]);
 
   /* ── Mark state ─────────────────────────────────────── */
   const [students,        setStudents]        = useState([]);
   const [marks,           setMarks]           = useState({});
   const [totalMarks,      setTotalMarks]      = useState(20);
+  const [savedMarks,      setSavedMarks]      = useState({});
   const [missing,         setMissing]         = useState([]);
   const [loadingStudents, setLoadingStudents] = useState(false);
   const [checkingDup,     setCheckingDup]     = useState(false);
+  const [marksLoadError,  setMarksLoadError]  = useState(false);
   const [saving,          setSaving]          = useState(false);
   const [showWarning,     setShowWarning]     = useState(false);
   const [showFillZero,    setShowFillZero]    = useState(false);
+  const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
+  const [pendingRemovals, setPendingRemovals] = useState([]);
   const [dupInfo,         setDupInfo]         = useState(null);
   const [loadingSeqs,     setLoadingSeqs]     = useState(false);
 
@@ -101,44 +110,116 @@ const MarksPage = () => {
     fetchYearAndSeqs();
   }, [schoolId]);
 
-  /* ── 1. Load teacher classes ────────────────────────── */
+  /* ── 1. Load teacher classes and class+subject cards ── */
   useEffect(() => {
-    supabase.from('timetables').select('class_id, classes(id, name)').eq('teacher_id', teacherId)
-      .then(({ data }) => {
-        const seen = new Set(), unique = [];
-        data?.forEach(item => {
-          if (item.classes && !seen.has(item.class_id)) {
-            seen.add(item.class_id);
-            unique.push({ id: item.classes.id, name: item.classes.name });
+    let cancelled = false;
+    const loadCourses = async () => {
+      setLoadingCourses(true);
+      try {
+        const { data } = await supabase
+          .from('timetables')
+          .select('class_id, subject, classes(id, name)')
+          .eq('teacher_id', teacherId);
+        if (cancelled) return;
+
+        const seenClasses = new Set();
+        const classes = [];
+        const seenCourses = new Set();
+        const courses = [];
+
+        (data || []).forEach(item => {
+          if (!item.classes || !item.subject) return;
+          const classId = item.classes.id ?? item.class_id;
+          if (!seenClasses.has(classId)) {
+            seenClasses.add(classId);
+            classes.push({ id: classId, name: item.classes.name });
+          }
+          const key = `${String(classId)}::${item.subject}`;
+          if (!seenCourses.has(key)) {
+            seenCourses.add(key);
+            courses.push({
+              key,
+              classId,
+              className: item.classes.name,
+              subject: item.subject,
+            });
           }
         });
-        setClassOptions(unique);
-      });
+
+        setClassOptions(classes);
+        setCourseOptions(courses);
+      } catch (err) { console.error(err); }
+      finally { if (!cancelled) setLoadingCourses(false); }
+    };
+    loadCourses();
+    return () => { cancelled = true; };
   }, [teacherId]);
 
-  /* ── 2. Class → subjects ────────────────────────────── */
+  /* ── 2. Entered / enrolled counts per class+subject ─── */
   useEffect(() => {
-    if (!selectedClass) {
-      setSubjectOptions([]); setStudents([]); setSelectedSubject('');
-      setMarks({}); setMissing([]); return;
+    let cancelled = false;
+    if (!selectedSeqId || courseOptions.length === 0) {
+      setCourseStats({});
+      return;
     }
-    supabase.from('timetables').select('subject')
-      .eq('teacher_id', teacherId).eq('class_id', selectedClass)
-      .then(({ data }) => {
-        const unique = [...new Set((data || []).map(r => r.subject).filter(Boolean))];
-        setSubjectOptions(unique);
-        setSelectedSubject(unique.length === 1 ? unique[0] : '');
-      });
-    setMarks({}); setMissing([]);
-  }, [selectedClass, teacherId]);
+    const loadStats = async () => {
+      try {
+        setCourseStats({});
+        const { data: marksRows } = await supabase
+          .from('student_marks')
+          .select('class_id, subject, student_matricule, mark')
+          .eq('teacher_id', teacherId)
+          .eq('sequence_id', selectedSeqId);
+        if (cancelled) return;
+
+        const enteredMap = {};
+        (marksRows || []).forEach(r => {
+          if (r.mark === null || r.mark === undefined) return;
+          const k = `${String(r.class_id)}::${r.subject}`;
+          enteredMap[k] = (enteredMap[k] || 0) + 1;
+        });
+
+        const entries = await Promise.all(courseOptions.map(async (course) => {
+          const classId = course.classId;
+          const { data: subjectConfig } = await supabase.from('class_subjects')
+            .select('is_obligatory').eq('class_id', classId).eq('subject', course.subject).maybeSingle();
+          const isObligatory = subjectConfig === null || subjectConfig?.is_obligatory !== false;
+          let enrolled = [];
+          if (isObligatory) {
+            const { data } = await supabase.from('students').select('matricule')
+              .eq('class_id', classId);
+            enrolled = data || [];
+          } else {
+            const { data: enrolRows } = await supabase.from('student_subject_enrollments')
+              .select('student_matricule').eq('class_id', classId).eq('subject', course.subject);
+            const mats = (enrolRows || []).map(e => e.student_matricule);
+            if (mats.length > 0) {
+              const { data } = await supabase.from('students').select('matricule')
+                .in('matricule', mats);
+              enrolled = data || [];
+            }
+          }
+          const key = `${String(classId)}::${course.subject}`;
+          return [course.key, { entered: enteredMap[key] || 0, enrolled: enrolled.length }];
+        }));
+
+        if (cancelled) return;
+        setCourseStats(Object.fromEntries(entries));
+      } catch (err) { console.error(err); }
+    };
+    loadStats();
+    return () => { cancelled = true; };
+  }, [courseOptions, selectedSeqId, teacherId]);
 
   /* ── 3. Subject → enrolled students ─────────────────── */
   useEffect(() => {
     if (!selectedClass || !selectedSubject) {
       setStudents([]); setMarks({}); setMissing([]); return;
     }
+    let cancelled = false;
     const fetch = async () => {
       setLoadingStudents(true);
+      setStudents([]); setMarks({}); setMissing([]);
       try {
         const { data: subjectConfig } = await supabase.from('class_subjects')
           .select('is_obligatory').eq('class_id', selectedClass).eq('subject', selectedSubject).maybeSingle();
@@ -158,36 +239,61 @@ const MarksPage = () => {
             enrolled = data || [];
           }
         }
+        if (cancelled) return;
         setStudents(enrolled); setMarks({}); setMissing([]);
       } catch (err) { console.error(err); }
-      finally { setLoadingStudents(false); }
+      finally { if (!cancelled) setLoadingStudents(false); }
     };
     fetch();
+    return () => { cancelled = true; };
   }, [selectedClass, selectedSubject]);
 
   /* ── 4. Sequence selected → detect existing marks ───── */
   useEffect(() => {
+    setMarks({}); setSavedMarks({}); setTotalMarks(20);
+    setMarksLoadError(false); setDupInfo(null);
     if (!selectedClass || !selectedSubject || !selectedSeqId || students.length === 0) {
-      setMissing([]); return;
+      setMissing([]); setCheckingDup(false); return;
     }
+    let cancelled = false;
     const detect = async () => {
       setCheckingDup(true);
       try {
         // Check by sequence_id (new way) first, fallback to assessment_name (old way)
-        const { data: existing } = await supabase.from('student_marks')
-          .select('student_matricule')
+        const { data: existing, error } = await supabase.from('student_marks')
+          .select('student_matricule, mark, total_marks')
           .eq('class_id', selectedClass)
           .eq('subject', selectedSubject)
           .eq('teacher_id', teacherId)
           .eq('sequence_id', selectedSeqId);
 
+        if (cancelled) return;
+        if (error) throw error;
+
+        const saved = {};
+        const prefilled = {};
+        let loadedTotal = null;
+        (existing || []).forEach(r => {
+          saved[r.student_matricule] = { mark: r.mark, total_marks: r.total_marks };
+          if (r.mark !== null && r.mark !== undefined) prefilled[r.student_matricule] = String(r.mark);
+          if (loadedTotal === null && r.total_marks !== null && r.total_marks !== undefined) loadedTotal = r.total_marks;
+        });
+
         const alreadyHave = new Set((existing || []).map(r => r.student_matricule));
         setMissing(students.filter(s => !alreadyHave.has(s.matricule)));
         setDupInfo(alreadyHave.size > 0 ? { count: alreadyHave.size } : null);
-      } catch (err) { console.error(err); }
-      finally { setCheckingDup(false); }
+        setSavedMarks(saved);
+        setMarks(prefilled);
+        if (loadedTotal !== null) setTotalMarks(String(loadedTotal));
+      } catch (err) {
+        if (cancelled) return;
+        console.error(err);
+        setMarksLoadError(true);
+        setMarks({}); setSavedMarks({}); setMissing([]); setDupInfo(null);
+      } finally { if (!cancelled) setCheckingDup(false); }
     };
     detect();
+    return () => { cancelled = true; };
   }, [selectedClass, selectedSubject, selectedSeqId, students, teacherId]);
 
   /* Keep selectedSeqObj in sync with selectedSeqId */
@@ -196,9 +302,26 @@ const MarksPage = () => {
     setSelectedSeqObj(obj);
   }, [selectedSeqId, sequenceOptions]);
 
+  const selectCourse = (course) => {
+    setSelectedClass(String(course.classId));
+    setSelectedSubject(course.subject);
+  };
+
+  const handleBack = () => {
+    setSelectedClass('');
+    setSelectedSubject('');
+  };
+
   const handleMarkChange = (matricule, value) => {
     if (value === '' || (Number(value) >= 0 && Number(value) <= totalMarks))
       setMarks(prev => ({ ...prev, [matricule]: value }));
+  };
+
+  const handleMarkKeyDown = (e, idx) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const next = inputRefs.current[idx + 1];
+    if (next) next.focus();
   };
 
   const fillMissingWithZero = () => {
@@ -235,11 +358,12 @@ const MarksPage = () => {
       if (marksData.length === 0) throw new Error(t('marksNoMarksEntered'));
 
       // Delete existing marks for this teacher/class/subject/sequence
-      await supabase.from('student_marks').delete()
+      const { error: deleteError } = await supabase.from('student_marks').delete()
         .eq('class_id', parseInt(selectedClass))
         .eq('subject', selectedSubject)
         .eq('sequence_id', selectedSeqId)
         .eq('teacher_id', parseInt(teacherId));
+      if (deleteError) throw deleteError;
 
       const { error } = await supabase.from('student_marks').insert(marksData);
       if (error) throw error;
@@ -248,7 +372,12 @@ const MarksPage = () => {
       const teacherName = localStorage.getItem('userName') || t('role_teacher');
       const className = classOptions.find(c => c.id.toString() === selectedClass)?.name || '';
       try {
-        const notifications = marksData.map(m => {
+        const changedMarks = marksData.filter(m => {
+          const previous = savedMarks[m.student_matricule];
+          if (!previous) return true;
+          return Number(previous.mark) !== Number(m.mark) || Number(previous.total_marks) !== Number(m.total_marks);
+        });
+        const notifications = changedMarks.map(m => {
           const on20 = ((m.mark / m.total_marks) * 20).toFixed(2);
           const appreciation =
             on20 >= 16 ? 'Excellent' : on20 >= 14 ? 'Very Good / Très Bien' :
@@ -270,14 +399,23 @@ const MarksPage = () => {
             school_id: parseInt(schoolId), created_at: new Date().toISOString(),
           };
         });
-        await supabase.from('notifications').insert(notifications);
+        if (notifications.length > 0) await supabase.from('notifications').insert(notifications);
       } catch (e) { console.error('Notification error:', e); }
 
+      const nextSaved = {};
+      marksData.forEach(m => {
+        nextSaved[m.student_matricule] = { mark: m.mark, total_marks: m.total_marks };
+      });
+      setSavedMarks(nextSaved);
       toast({ title: `✓ ${t('success')}`, description: t('marksSaved') });
       setMarks({}); setDupInfo(null); setMissing([]);
     } catch (err) {
       toast({ variant: 'destructive', title: t('error'), description: err.message || t('marksError') });
     } finally { setSaving(false); }
+  };
+
+  const proceedSubmit = async () => {
+    if (dupInfo) setShowWarning(true); else await doSubmit();
   };
 
   const handleSubmit = async (e) => {
@@ -286,19 +424,41 @@ const MarksPage = () => {
       toast({ variant: 'destructive', title: t('error'), description: t('marksSelectAllError') }); return;
     }
     if (selectedSeqObj?.status === 'closed') {
-      toast({ variant: 'destructive', title: t('marksSequenceClosedToast'), description: t('marksSequenceClosedDesc') }); return;
+      toast({ variant: 'destructive', title: t('error'), description: t('marksSequenceClosedToast'), description: t('marksSequenceClosedDesc') }); return;
+    }
+    if (marksLoadError) {
+      toast({ variant: 'destructive', title: t('error'), description: t('marksLoadFailed') }); return;
     }
     const filled = Object.values(marks).filter(v => v !== '' && v !== undefined);
     if (filled.length === 0) {
       toast({ variant: 'destructive', title: t('error'), description: t('marksEnterOneError') }); return;
     }
-    if (dupInfo) setShowWarning(true); else await doSubmit();
+    const toRemove = students.filter(s => {
+      const previous = savedMarks[s.matricule];
+      const cleared = marks[s.matricule] === undefined || marks[s.matricule] === '';
+      return previous && previous.mark !== null && previous.mark !== undefined && cleared;
+    });
+    if (toRemove.length > 0) {
+      setPendingRemovals(toRemove);
+      setShowRemoveConfirm(true);
+      return;
+    }
+    await proceedSubmit();
   };
 
-  const readyToShow  = selectedClass && selectedSubject && selectedSeqId && !loadingStudents;
+  const showEntry    = Boolean(selectedClass && selectedSubject && selectedSeqId);
   const missingCount = missing.filter(s => marks[s.matricule] === undefined || marks[s.matricule] === '').length;
   const isSeqClosed  = selectedSeqObj?.status === 'closed';
   const isSeqUpcoming = selectedSeqObj?.status === 'upcoming';
+  const isReadOnly   = isSeqClosed || isSeqUpcoming;
+  const selectedCourse = courseOptions.find(c =>
+    String(c.classId) === selectedClass && c.subject === selectedSubject
+  );
+  const selectedClassName =
+    selectedCourse?.className ||
+    classOptions.find(c => String(c.id) === selectedClass)?.name ||
+    '';
+  const enteredCount = students.filter(s => marks[s.matricule] !== '' && marks[s.matricule] !== undefined).length;
 
   /* Group sequences by term for the dropdown */
   const seqsByTerm = sequenceOptions.reduce((acc, seq) => {
@@ -307,6 +467,27 @@ const MarksPage = () => {
     acc[termName].push(seq);
     return acc;
   }, {});
+
+  const readOnlyBanners = (
+    <>
+      {isSeqClosed && (
+        <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3.5">
+          <Lock className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">
+            {t('marksSeqClosedBanner').split('{status}')[0]}<strong>{t('marksSeqClosedStatus')}</strong>{t('marksSeqClosedBanner').split('{status}')[1]}
+          </p>
+        </div>
+      )}
+      {isSeqUpcoming && (
+        <div className="flex items-center gap-3 rounded-2xl border border-sun/30 bg-sun-soft p-3.5 text-sun-ink">
+          <Calendar className="h-4 w-4 shrink-0" />
+          <p className="text-sm">
+            {t('marksSeqUpcomingBanner').split('{status}')[0]}<strong>{t('marksSeqUpcomingStatus')}</strong>{t('marksSeqUpcomingBanner').split('{status}')[1]}
+          </p>
+        </div>
+      )}
+    </>
+  );
 
   return (
     <>
@@ -317,16 +498,16 @@ const MarksPage = () => {
 
       {/* Overwrite dialog */}
       <AlertDialog open={showWarning} onOpenChange={setShowWarning}>
- <AlertDialogContent className="glass border-border">
+        <AlertDialogContent className="rounded-2xl border border-border bg-card">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-yellow-500" /> {t('marksExistWarning')}
+              <AlertTriangle className="h-5 w-5 text-sun-ink" /> {t('marksExistWarning')}
             </AlertDialogTitle>
             <AlertDialogDescription>{t('marksExistDesc')}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
-            <AlertDialogAction className="bg-yellow-600 hover:bg-yellow-700"
+            <AlertDialogCancel className="min-h-[44px]">{t('cancel')}</AlertDialogCancel>
+            <AlertDialogAction className="min-h-[44px]"
               onClick={async () => { setShowWarning(false); await doSubmit(); }}>
               {t('yesReplace')}
             </AlertDialogAction>
@@ -334,253 +515,277 @@ const MarksPage = () => {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Fill zero dialog */}
-      <AlertDialog open={showFillZero} onOpenChange={setShowFillZero}>
- <AlertDialogContent className="glass border-border">
+      {/* Remove saved marks dialog */}
+      <AlertDialog open={showRemoveConfirm} onOpenChange={setShowRemoveConfirm}>
+        <AlertDialogContent className="rounded-2xl border border-border bg-card">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <UserX className="h-5 w-5 text-orange-500" /> {t('fillZeroTitle')}
+              <AlertTriangle className="h-5 w-5 text-destructive" /> {t('marksRemoveTitle')}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('marksRemoveDesc').replace('{count}', String(pendingRemovals.length))}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="min-h-[44px]">{t('cancel')}</AlertDialogCancel>
+            <AlertDialogAction className="min-h-[44px] bg-destructive hover:bg-destructive/90"
+              onClick={async () => { setShowRemoveConfirm(false); await proceedSubmit(); }}>
+              {t('marksRemoveConfirm')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Fill zero dialog */}
+      <AlertDialog open={showFillZero} onOpenChange={setShowFillZero}>
+        <AlertDialogContent className="rounded-2xl border border-border bg-card">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <UserX className="h-5 w-5 text-sun-ink" /> {t('fillZeroTitle')}
             </AlertDialogTitle>
             <AlertDialogDescription>
               <strong>{missingCount}</strong> {t('fillZeroDesc')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
-            <AlertDialogAction className="bg-orange-600 hover:bg-orange-700" onClick={fillMissingWithZero}>
+            <AlertDialogCancel className="min-h-[44px]">{t('cancel')}</AlertDialogCancel>
+            <AlertDialogAction className="min-h-[44px]" onClick={fillMissingWithZero}>
               {t('fillWithZero')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      <PageTransition>
-        <div className="max-w-4xl mx-auto space-y-6">
+      {!showEntry ? (
+        <PageTransition>
+          <div className="mx-auto max-w-3xl space-y-4">
+            <PageHeader
+              title={t('enterMarks')}
+              subtitle={currentYear ? (
+                <>
+                  {t('marksYearLabel')}{' '}
+                  <span className="font-semibold text-foreground">{currentYear.name}</span>
+                  {sequenceOptions.find(s => s.status === 'open') && (
+                    <> · <span className="font-semibold text-primary">
+                      {t('marksSequenceIsOpen').replace('{seq}', sequenceOptions.find(s => s.status === 'open')?.name)}
+                    </span></>
+                  )}
+                </>
+              ) : undefined}
+            />
 
-          {/* Header */}
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-            <h1 className="text-3xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-teal-400 flex items-center gap-3">
-              <GraduationCap className="h-8 w-8 text-emerald-400 shrink-0" />
-              {t('enterMarks')}
-            </h1>
-            {currentYear && (
-              <p className="text-sm text-muted-foreground mt-1 ml-11">
-                {t('marksYearLabel')} <span className="font-bold text-emerald-400">{currentYear.name}</span>
-                {sequenceOptions.find(s => s.status === 'open') && (
-                  <span className="ml-2">· <span className="text-emerald-400 font-bold">
-                    {t('marksSequenceIsOpen').replace('{seq}', sequenceOptions.find(s => s.status === 'open')?.name)}
-                  </span></span>
-                )}
-              </p>
+            {!loadingSeqs && !currentYear && (
+              <div className="flex items-start gap-3 rounded-2xl border border-sun/30 bg-sun-soft p-4 text-sun-ink">
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+                <div>
+                  <p className="text-sm font-bold">{t('marksNoActiveYear')}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{t('marksNoActiveYearDesc')}</p>
+                </div>
+              </div>
             )}
-          </motion.div>
 
-          {/* No active year warning */}
-          {!loadingSeqs && !currentYear && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              className="flex items-start gap-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20">
-              <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-bold text-sm text-amber-400">{t('marksNoActiveYear')}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{t('marksNoActiveYearDesc')}</p>
+            {!loadingSeqs && currentYear && sequenceOptions.length > 0 && !sequenceOptions.find(s => s.status === 'open') && (
+              <div className="flex items-start gap-3 rounded-2xl border border-info/30 bg-info-soft p-4 text-info">
+                <Info className="mt-0.5 h-5 w-5 shrink-0" />
+                <p className="text-xs">{t('marksNoOpenSequence')}</p>
               </div>
-            </motion.div>
-          )}
+            )}
 
-          {/* No open sequence info */}
-          {!loadingSeqs && currentYear && sequenceOptions.length > 0 && !sequenceOptions.find(s => s.status === 'open') && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              className="flex items-start gap-3 p-4 rounded-2xl bg-blue-500/8 border border-blue-500/15">
-              <Info className="h-5 w-5 text-blue-400 shrink-0 mt-0.5" />
-              <p className="text-xs text-blue-300/80">{t('marksNoOpenSequence')}</p>
-            </motion.div>
-          )}
-
-          {/* Selectors */}
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-            <div className="glass rounded-2xl p-6 space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-
-                {/* Class */}
-                <div className="space-y-1.5">
-                  <Label className="text-sm font-medium">{t('classLabel')}</Label>
-                  <Select value={selectedClass} onValueChange={setSelectedClass}>
- <SelectTrigger className="bg-surface border-border focus:border-emerald-500/50 rounded-xl h-11">
-                      <SelectValue placeholder={t('selectClass')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {classOptions.map(c => <SelectItem key={c.id} value={c.id.toString()}>{c.name}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Subject */}
-                <div className="space-y-1.5">
-                  <Label className="text-sm font-medium">{t('subjectSection')}</Label>
-                  <Select value={selectedSubject} onValueChange={setSelectedSubject} disabled={!selectedClass}>
- <SelectTrigger className="bg-surface border-border focus:border-emerald-500/50 rounded-xl h-11">
-                      <SelectValue placeholder={selectedClass ? t('selectSubject') : t('selectClassFirst')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {subjectOptions.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Sequence — from DB */}
-                <div className="space-y-1.5">
-                  <Label className="text-sm font-medium flex items-center gap-2">
-                    {t('sequence')}
-                    {loadingSeqs && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />}
-                  </Label>
-                  <Select value={selectedSeqId} onValueChange={setSelectedSeqId} disabled={!selectedSubject || sequenceOptions.length === 0}>
-                    <SelectTrigger className={cn(
- 'bg-surface border-border focus:border-emerald-500/50 rounded-xl h-11',
- isSeqClosed && 'border-border opacity-70',
-                      selectedSeqObj?.status === 'open' && 'border-emerald-500/30 bg-emerald-500/5'
-                    )}>
-                      <SelectValue placeholder={
-                        sequenceOptions.length === 0
-                          ? t('marksNoSequencesConfigured')
-                          : selectedSubject ? t('selectSequence') : t('selectSubjectFirst')
-                      } />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Object.entries(seqsByTerm).map(([termName, seqs]) => (
-                        <React.Fragment key={termName}>
-                          <div className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">{termName}</div>
-                          {seqs.map(seq => (
-                            <SelectItem key={seq.id} value={seq.id}>
-                              <div className="flex items-center gap-2">
-                                <span>{seq.name}</span>
-                                <SeqBadge status={seq.status} />
-                              </div>
-                            </SelectItem>
-                          ))}
-                        </React.Fragment>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              {/* Status banners */}
-              <AnimatePresence>
-                {isSeqClosed && (
-                  <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
- className="flex items-center gap-3 p-3.5 rounded-xl bg-surface border border-border">
-                    <Lock className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <p className="text-sm text-muted-foreground">{t('marksSeqClosedBanner').split('{status}')[0]}<strong>{t('marksSeqClosedStatus')}</strong>{t('marksSeqClosedBanner').split('{status}')[1]}</p>
-                  </motion.div>
-                )}
-                {isSeqUpcoming && (
-                  <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-                    className="flex items-center gap-3 p-3.5 rounded-xl bg-amber-500/8 border border-amber-500/15">
-                    <Calendar className="h-4 w-4 text-amber-400 shrink-0" />
-                    <p className="text-sm text-amber-300/80">{t('marksSeqUpcomingBanner').split('{status}')[0]}<strong>{t('marksSeqUpcomingStatus')}</strong>{t('marksSeqUpcomingBanner').split('{status}')[1]}</p>
-                  </motion.div>
-                )}
-                {dupInfo && !checkingDup && (
-                  <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-                    className="flex items-start gap-3 p-3.5 rounded-xl bg-yellow-500/10 border border-yellow-500/30 text-yellow-500">
-                    <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
-                    <p className="text-sm">{t('marksExistBanner')}</p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </motion.div>
-
-          {/* Student marks list */}
-          {readyToShow && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-              <div className="glass rounded-2xl p-6 space-y-5">
-                <div className="flex items-center justify-between flex-wrap gap-3">
-                  <div>
-                    <h2 className="font-bold text-base">{t('studentMarks')}</h2>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {selectedSubject} · {selectedSeqObj?.name || ''}
-                      {students.length > 0 && <span className="ml-1.5">({students.length} {t('studentsEnrolled')})</span>}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Label className="text-sm whitespace-nowrap">{t('totalMarks')}:</Label>
- <Input type="number" className="w-20 bg-surface border-border rounded-xl h-9 text-center"
-                      value={totalMarks} onChange={e => setTotalMarks(e.target.value)} min={1}
-                      disabled={isSeqClosed} />
-                  </div>
-                </div>
-
-                {students.length === 0 ? (
-                  <p className="text-center py-10 text-muted-foreground text-sm">{t('noStudentsEnrolled')}</p>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    {/* Missing marks banner */}
-                    <AnimatePresence>
-                      {missingCount > 0 && !isSeqClosed && (
-                        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-                          className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-orange-500/10 border border-orange-500/30">
-                          <div className="flex items-center gap-2 text-orange-400">
-                            <UserX className="h-4 w-4 shrink-0" />
-                            <p className="text-sm"><strong>{missingCount}</strong> {t('missingMarksBanner')}</p>
+            <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
+              <Label className="flex items-center gap-2 text-sm font-semibold">
+                {t('sequence')}
+                {loadingSeqs && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />}
+              </Label>
+              <Select value={selectedSeqId} onValueChange={setSelectedSeqId} disabled={sequenceOptions.length === 0}>
+                <SelectTrigger className={cn(
+                  'h-11 rounded-xl border-border bg-surface focus-visible:ring-2 focus-visible:ring-ring',
+                  selectedSeqObj?.status === 'open' && 'border-ok/40'
+                )}>
+                  <SelectValue placeholder={
+                    sequenceOptions.length === 0
+                      ? t('marksNoSequencesConfigured')
+                      : t('selectSequence')
+                  } />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(seqsByTerm).map(([termName, seqs]) => (
+                    <React.Fragment key={termName}>
+                      <div className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">{termName}</div>
+                      {seqs.map(seq => (
+                        <SelectItem key={seq.id} value={seq.id}>
+                          <div className="flex items-center gap-2">
+                            <span>{seq.name}</span>
+                            <SeqBadge status={seq.status} />
                           </div>
-                          <button type="button" onClick={() => setShowFillZero(true)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-orange-500/40 text-orange-400 text-xs font-semibold hover:bg-orange-500/10 transition-colors shrink-0">
-                            <CheckCheck className="h-3.5 w-3.5" /> {t('fillWithZero')}
-                          </button>
-                        </motion.div>
+                        </SelectItem>
+                      ))}
+                    </React.Fragment>
+                  ))}
+                </SelectContent>
+              </Select>
+              {readOnlyBanners}
+            </div>
+
+            {loadingCourses ? (
+              <ListSkeleton rows={3} />
+            ) : courseOptions.length === 0 ? (
+              <EmptyState icon={GraduationCap} title={t('marksNoCourses')} />
+            ) : (
+              <div className="space-y-2">
+                {courseOptions.map(course => {
+                  const stats = courseStats[course.key];
+                  const isSelected = String(course.classId) === selectedClass && course.subject === selectedSubject;
+                  return (
+                    <button
+                      key={course.key}
+                      type="button"
+                      onClick={() => selectCourse(course)}
+                      className={cn(
+                        'flex min-h-[64px] w-full items-center justify-between gap-3 rounded-2xl border bg-card p-4 text-left shadow-sm transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        isSelected ? 'border-primary' : 'border-border'
                       )}
-                    </AnimatePresence>
-
-                    <div className="space-y-2 max-h-[55vh] overflow-y-auto pr-1">
-                      {students.map((student, idx) => {
-                        const val       = marks[student.matricule];
-                        const hasMark   = val !== undefined && val !== '';
-                        const isMissing = missing.some(m => m.matricule === student.matricule);
-                        return (
-                          <motion.div key={student.matricule}
-                            initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: idx * 0.015 }}
-                            className={cn(
-                              'flex items-center justify-between p-3.5 rounded-xl border transition-colors',
-                              hasMark ? 'bg-emerald-500/5 border-emerald-500/20'
-                                : isMissing && selectedSeqId ? 'bg-orange-500/5 border-orange-500/20'
-                                : 'bg-white/3 border-white/6'
-                            )}>
-                            <div>
-                              <p className="font-medium text-sm">{student.name}</p>
-                              <p className="text-xs text-muted-foreground">{student.matricule}</p>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Input
-                                type="number" placeholder="—"
- className="w-20 text-right bg-surface border-border focus:border-emerald-500/50 rounded-xl h-9"
-                                value={val ?? ''}
-                                onChange={e => handleMarkChange(student.matricule, e.target.value)}
-                                step="0.5" min={0} max={totalMarks}
-                                disabled={isSeqClosed}
-                              />
-                              <span className="text-muted-foreground text-sm w-8">/ {totalMarks}</span>
-                            </div>
-                          </motion.div>
-                        );
-                      })}
-                    </div>
-
-                    {!isSeqClosed && !isSeqUpcoming && (
-                      <button type="submit" disabled={saving || students.length === 0}
-                        className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-semibold shadow-lg shadow-emerald-500/25 transition-all active:scale-[0.98] disabled:opacity-60">
-                        {saving
-                          ? <><Loader2 className="h-4 w-4 animate-spin" />{t('savingMarks')}</>
-                          : <><Save className="h-4 w-4" />{t('saveMarks')} — {selectedSeqObj?.name}</>}
-                      </button>
-                    )}
-                  </form>
-                )}
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold text-foreground">{course.className}</span>
+                        <span className="block truncate text-sm text-muted-foreground">{course.subject}</span>
+                      </span>
+                      <Chip tone={stats && stats.entered > 0 ? 'ok' : 'ink'} className="shrink-0 tabular-nums">
+                        {stats ? `${stats.entered} / ${stats.enrolled}` : '— / —'}
+                      </Chip>
+                    </button>
+                  );
+                })}
               </div>
-            </motion.div>
-          )}
+            )}
+          </div>
+        </PageTransition>
+      ) : (
+        <PageTransition>
+          <div className="mx-auto max-w-3xl space-y-4 pb-28 lg:pb-24">
+
+            <button
+              type="button"
+              onClick={handleBack}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <ArrowLeft className="h-4 w-4" /> {t('back')}
+            </button>
+
+            <PageHeader
+              title={`${selectedClassName} · ${selectedSubject}`}
+              subtitle={selectedSeqObj?.name || ''}
+            />
+
+            {readOnlyBanners}
+
+            {dupInfo && !checkingDup && (
+              <div className="flex items-start gap-3 rounded-2xl border border-sun/30 bg-sun-soft p-3.5 text-sun-ink">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                <p className="text-sm">{t('marksExistBanner')}</p>
+              </div>
+            )}
+
+            {marksLoadError && (
+              <div className="flex items-start gap-3 rounded-2xl border border-bad/30 bg-bad-soft p-3.5 text-bad">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                <p className="text-sm">{t('marksLoadFailed')}</p>
+              </div>
+            )}
+
+            <div className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-base font-bold">{t('studentMarks')}</h2>
+                  <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+                    {students.length} {t('studentsEnrolled')}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Label htmlFor="marks-total" className="whitespace-nowrap text-sm font-semibold">{t('totalMarks')}:</Label>
+                  <Input
+                    id="marks-total"
+                    type="number"
+                    inputMode="decimal"
+                    className="h-11 w-20 rounded-xl border-border bg-surface text-center text-base tabular-nums focus-visible:ring-2 focus-visible:ring-ring"
+                    value={totalMarks}
+                    onChange={e => setTotalMarks(e.target.value)}
+                    min={1}
+                    disabled={isReadOnly}
+                  />
+                </div>
+              </div>
+
+              {missingCount > 0 && !isReadOnly && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sun/30 bg-sun-soft p-3.5 text-sun-ink">
+                  <div className="flex items-center gap-2">
+                    <UserX className="h-4 w-4 shrink-0" />
+                    <p className="text-sm"><strong>{missingCount}</strong> {t('missingMarksBanner')}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowFillZero(true)}
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-sun/30 bg-card px-3 text-xs font-semibold text-sun-ink transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <CheckCheck className="h-3.5 w-3.5" /> {t('fillWithZero')}
+                  </button>
+                </div>
+              )}
+
+              {students.length === 0 ? (
+                <p className="py-10 text-center text-sm text-muted-foreground">{t('noStudentsEnrolled')}</p>
+              ) : (
+                <form id="marks-form" onSubmit={handleSubmit} className="max-h-[55vh] overflow-y-auto">
+                  {students.map((student, idx) => {
+                    const val = marks[student.matricule];
+                    const hasMark = val !== undefined && val !== '';
+                    return (
+                      <ListRow
+                        key={student.matricule}
+                        title={student.name}
+                        subtitle={<span className="tabular-nums">{student.matricule}</span>}
+                        className={hasMark ? 'bg-ok-soft/40' : undefined}
+                        right={(
+                          <div className="flex shrink-0 items-center gap-2">
+                            <Input
+                              ref={el => { inputRefs.current[idx] = el; }}
+                              type="text"
+                              inputMode="decimal"
+                              placeholder="—"
+                              className="h-11 w-20 rounded-xl border-border bg-card text-right text-base tabular-nums focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                              value={val ?? ''}
+                              onChange={e => handleMarkChange(student.matricule, e.target.value)}
+                              onKeyDown={e => handleMarkKeyDown(e, idx)}
+                              disabled={isReadOnly}
+                            />
+                            <span className="w-10 shrink-0 text-sm tabular-nums text-muted-foreground">/ {totalMarks}</span>
+                          </div>
+                        )}
+                      />
+                    );
+                  })}
+                </form>
+              )}
+            </div>
+          </div>
+        </PageTransition>
+      )}
+
+      {showEntry && !isReadOnly && (
+        <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 px-4 lg:bottom-4">
+          <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-2 shadow-sm">
+            <button
+              type="submit"
+              form="marks-form"
+              disabled={saving || students.length === 0 || marksLoadError}
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+            >
+              {saving
+                ? <><Loader2 className="h-4 w-4 animate-spin" />{t('savingMarks')}</>
+                : <><Save className="h-4 w-4" />{t('marksSaveWithProgress').replace('{entered}', String(enteredCount)).replace('{total}', String(students.length))}</>}
+            </button>
+          </div>
         </div>
-      </PageTransition>
+      )}
     </>
   );
 };
