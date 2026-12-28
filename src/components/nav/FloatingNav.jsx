@@ -35,7 +35,7 @@ const FloatingNav = ({ items, className, activeClassName = 'bg-primary text-prim
 
   return (
     <nav data-bottom-nav
-      className={cn('pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4', className)}
+      className={cn('pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 max-[359px]:px-2', className)}
       style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
       <div className="pointer-events-auto w-full max-w-md rounded-full border border-white/10 bg-board p-2 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.45)]">
       <div ref={scroller} onScroll={measure} style={{ maskImage: mask, WebkitMaskImage: mask }}
@@ -45,10 +45,10 @@ const FloatingNav = ({ items, className, activeClassName = 'bg-primary text-prim
           return (
             <NavLink key={to} to={to} end={end} aria-label={label} data-active={extra || undefined}
               className={({ isActive }) => cn(
-                'relative flex h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-bold',
+                'relative flex h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-bold max-[359px]:min-w-11 max-[359px]:px-2.5',
                 'transition-all duration-300 ease-out motion-reduce:transition-none',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white',
-                isActive || extra ? cn('px-5', activeClassName) : 'text-white/60 hover:text-white',
+                isActive || extra ? cn('px-5 max-[359px]:px-3', activeClassName) : 'text-white/60 hover:text-white',
               )}>
               {({ isActive }) => (
                 <>

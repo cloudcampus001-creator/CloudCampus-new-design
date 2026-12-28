@@ -2,10 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Send, Paperclip, Search, ChevronLeft,
-  MessageSquare, MessageSquarePlus, Plus, User, Loader2, FileText, Check, X,
+  MessageSquare, MessageSquarePlus, Plus, User, Loader2, FileText, X, Mic, Trash2,
 } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import Feed from '@/components/community/Feed';
+import useVoiceRecorder from '@/hooks/useVoiceRecorder';
 import { supabase } from '@/lib/customSupabaseClient';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useToast } from '@/components/ui/use-toast';
@@ -38,6 +40,10 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
   const [contactFilter, setContactFilter] = useState('');
   const [groupFilter, setGroupFilter] = useState('all');
   const [startingChat, setStartingChat] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') === 'chats' ? 'chats' : 'feeds';
+  const setTab = (next) => setParams(next === 'chats' ? { tab: 'chats' } : {}, { replace: true });
   
   // -- FILE UPLOAD --
   const [selectedFile, setSelectedFile] = useState(null);
@@ -132,6 +138,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
           if (prev.some(m => m.id === newMsg.id)) return prev;
           return [...prev, { ...newMsg, chat_attachments: [] }];
         });
+        if (newMsg.message_type === 'mixed') setTimeout(() => loadAttachments(newMsg.id), 2500);
         setTimeout(scrollToBottom, 100);
       }
       return current;
@@ -286,6 +293,11 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
     }
   };
 
+  const loadAttachments = async (messageId) => {
+    const { data } = await supabase.from('chat_attachments').select('*').eq('message_id', messageId);
+    if (data?.length) setMessages(prev => prev.map(m => (m.id === messageId ? { ...m, chat_attachments: data } : m)));
+  };
+
   const loadMessages = async (convId) => {
     const { data } = await supabase
       .from('chat_messages')
@@ -338,9 +350,9 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
     }
   };
 
-  const sendMessage = async (e) => {
-    e.preventDefault();
-    if ((!messageInput.trim() && !selectedFile) || !activeConv) return;
+  /* Sends typed text with an optional file, or a voice note on its own. */
+  const deliver = async (text, file) => {
+    if ((!text && !file) || !activeConv) return;
     setSending(true);
     try {
       const { data: msg, error } = await supabase
@@ -350,26 +362,31 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
           sender_id: String(currentUserId),
           sender_role: currentUserRole,
           sender_name: currentUserName,
-          content: messageInput.trim(),
-          message_type: selectedFile ? 'mixed' : 'text'
+          content: text,
+          message_type: file ? 'mixed' : 'text'
         })
         .select()
         .single();
       if (error) throw error;
+      setMessages(prev => (prev.some(m => m.id === msg.id) ? prev : [...prev, { ...msg, chat_attachments: [] }]));
+      setTimeout(scrollToBottom, 100);
 
-      if (selectedFile) {
-        const fileExt = selectedFile.name.split('.').pop();
+      if (file) {
+        const fileExt = file.name.split('.').pop();
         const filePath = `${activeConv.id}/${msg.id}/${Date.now()}.${fileExt}`;
-        await supabase.storage.from('chat_media').upload(filePath, selectedFile);
+        const { error: uploadError } = await supabase.storage.from('chat_media').upload(filePath, file);
+        if (uploadError) throw uploadError;
         const { data: { publicUrl } } = supabase.storage.from('chat_media').getPublicUrl(filePath);
-        await supabase.from('chat_attachments').insert({
+        const { error: attachError } = await supabase.from('chat_attachments').insert({
           message_id: msg.id,
-          file_name: selectedFile.name,
+          file_name: file.name,
           file_path: filePath,
-          file_type: selectedFile.type,
-          file_size: selectedFile.size,
+          file_type: file.type,
+          file_size: file.size,
           file_url: publicUrl
         });
+        if (attachError) throw attachError;
+        await loadAttachments(msg.id);
       }
 
       await supabase.from('chat_conversations')
@@ -379,7 +396,6 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
       setMessageInput('');
       setSelectedFile(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
-      inputRef.current?.focus();
     } catch (err) {
       console.error(err);
       toast({ variant: 'destructive', title: t('error'), description: t('sendError') });
@@ -388,11 +404,23 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
     }
   };
 
+  const sendMessage = (e) => {
+    e.preventDefault();
+    deliver(messageInput.trim(), selectedFile);
+    inputRef.current?.focus();
+  };
+
+  const voice = useVoiceRecorder(
+    (file) => deliver('', file),
+    () => toast({ variant: 'destructive', title: t('error'), description: t('cm_micDenied') }),
+  );
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const handleSelectConv = (conv) => {
+    voice.stop(false);
     setActiveConv(conv);
     loadMessages(conv.id);
   };
@@ -505,9 +533,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
     return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   };
 
-  const activeConvTone = activeConv ? getAvatarTone(activeConv.display_name) : '';
-
-  let lastMessage = null;
+    let lastMessage = null;
   const messageItems = groupMessagesByDate(messages).map((item) => {
     if (item.type === 'date') {
       lastMessage = null;
@@ -527,166 +553,147 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
   const openNewChat = () => { setShowNewChat(true); fetchContacts(); };
   const overlay = isMobile && Boolean(activeConv);
 
-  // WhatsApp-style palette (CSS variables live in index.css; fallbacks keep it working without them)
-  const OUT_BG = 'hsl(var(--chat-out, 166 52% 88%))';
-  const IN_BG = 'hsl(var(--chat-in, 0 0% 100%))';
-  const wallStyle = {
-    backgroundColor: 'hsl(var(--chat-wall, 38 22% 91%))',
-    backgroundImage: 'radial-gradient(hsl(var(--foreground) / 0.05) 1px, transparent 1px)',
-    backgroundSize: '20px 20px',
-  };
-  const SENDER_TEXT = ['text-primary', 'text-sun-ink', 'text-info', 'text-bad', 'text-ok'];
-  const senderColor = (name = '') => {
-    let h = 0;
-    for (let i = 0; i < name.length; i += 1) h = ((h << 5) - h + name.charCodeAt(i)) | 0;
-    return SENDER_TEXT[Math.abs(h) % SENDER_TEXT.length];
-  };
   const filteredConvs = conversations.filter(c =>
     c.display_name?.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  const bubbleAvatar = (name, mine) => (
+    <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold',
+      mine ? 'bg-primary text-primary-foreground' : getAvatarTone(name))}>
+      {(name || '?').trim().charAt(0).toUpperCase()}
+    </span>
+  );
+  const totalUnread = Object.values(unread).reduce((sum, n) => sum + n, 0);
+  const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
   const body = (
     <div
       className={cn('flex w-full overflow-hidden bg-background', overlay ? 'fixed inset-x-0 z-[70]' : 'h-full')}
       style={overlay ? { top: vv.top, height: vv.height } : { minHeight: 0 }}
     >
-      {/* ===================== CONVERSATION LIST ===================== */}
+      {/* ===================== COMMUNITY: FEEDS / CHATS ===================== */}
       <div
         className={cn(
-          'relative w-full shrink-0 flex-col border-r border-border bg-card md:w-[340px] lg:w-[380px]',
+          'relative w-full shrink-0 flex-col bg-card',
+          tab === 'chats' && 'border-r border-border md:w-[340px] lg:w-[380px]',
           overlay ? 'hidden' : 'flex'
         )}
       >
-        <div className="flex items-center justify-between px-4 pb-2 pt-4">
-          <h2 className="font-display text-[22px] font-bold">{t('messages')}</h2>
-          <button
-            type="button"
-            onClick={openNewChat}
-            className="hidden h-10 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 md:inline-flex"
-          >
-            <Plus className="h-4 w-4" />
-            {t('new')}
-          </button>
+        <div className="flex min-h-[60px] items-center gap-2 border-b border-border px-4">
+          <h1 className="flex-1 text-[22px] font-bold">{t('cm_community')}</h1>
+          {tab === 'chats' && (
+            <button type="button" aria-label={t('searchChats')} aria-pressed={searching}
+              onClick={() => { setSearching(!searching); setSearchQuery(''); }}
+              className="grid h-10 w-10 place-items-center rounded-full text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              {searching ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
+            </button>
+          )}
         </div>
 
-        <div className="px-3 pb-2">
-          <div className="relative">
-            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t('searchChats')}
-              className="h-10 rounded-full border-0 bg-muted pl-10 text-[15px]"
-            />
+        <div className="px-3 pt-3">
+          <div role="tablist" className="mx-auto grid max-w-md grid-cols-2 rounded-full bg-muted p-1">
+            {[['feeds', t('cm_feeds')], ['chats', t('cm_chats')]].map(([value, label]) => (
+              <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)}
+                className={cn('flex h-10 items-center justify-center gap-2 rounded-full text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  tab === value ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground')}>
+                {label}
+                {value === 'chats' && tab !== 'chats' && totalUnread > 0 && <span className="h-2 w-2 rounded-full bg-red-500" />}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto pb-24 md:pb-0">
-          {loading && <div className="p-3"><ListSkeleton rows={6} /></div>}
+        {tab === 'chats' && searching && (
+          <div className="px-3 pt-2">
+            <Input autoFocus value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t('searchChats')} className="h-11 rounded-full border-0 bg-muted px-4 text-base" />
+          </div>
+        )}
 
-          {!loading && conversations.length === 0 && (
-            <div className="p-4">
-              <EmptyState
-                icon={MessageSquare}
-                title={t('chatNoConversations')}
-                text={t('chatNoConversationsHint')}
-                action={(
-                  <Button onClick={openNewChat} className="rounded-xl font-bold">
-                    <Plus className="mr-1.5 h-4 w-4" />
-                    {t('chatNewDiscussion')}
-                  </Button>
-                )}
-              />
+        <div className="min-h-0 flex-1 overflow-y-auto pt-1">
+          {tab === 'feeds' ? (
+            <div className="mx-auto max-w-xl"><Feed role={currentUserRole} displayName={currentUserName} /></div>
+          ) : (
+            <div className="pb-20">
+              {loading && <div className="p-3"><ListSkeleton rows={6} /></div>}
+
+              {!loading && conversations.length === 0 && (
+                <div className="p-4">
+                  <EmptyState icon={MessageSquare} title={t('chatNoConversations')} text={t('chatNoConversationsHint')} />
+                </div>
+              )}
+
+              {filteredConvs.map(conv => {
+                const isActive = activeConv?.id === conv.id;
+                const count = unread[conv.id] || 0;
+                return (
+                  <button
+                    key={conv.id}
+                    type="button"
+                    onClick={() => handleSelectConv(conv)}
+                    className={cn(
+                      'flex w-full items-start gap-3 px-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                      isActive ? 'bg-muted' : 'hover:bg-muted/60 active:bg-muted'
+                    )}
+                  >
+                    <Avatar className="mt-3 h-12 w-12 shrink-0">
+                      <AvatarFallback className={cn(getAvatarTone(conv.display_name), 'text-lg font-bold')}>
+                        {conv.initial}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="flex min-w-0 flex-1 gap-3 border-b border-border py-3">
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[15px] font-bold">{conv.display_name}</span>
+                        <span className={cn('mt-0.5 line-clamp-2 min-h-[2.5rem] break-words text-[13px] leading-5',
+                          count ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
+                          {conv.last_message_preview || t('chatStartConversation')}
+                        </span>
+                      </span>
+                      <span className="flex shrink-0 flex-col items-end gap-1.5">
+                        <span className={cn('text-xs', count ? 'font-bold text-primary' : 'text-muted-foreground')}>
+                          {formatConversationTime(conv.last_message_at)}
+                        </span>
+                        {count > 0 && (
+                          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">
+                            {count > 99 ? '99+' : count}
+                          </span>
+                        )}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           )}
-
-          {filteredConvs.map(conv => {
-            const isActive = activeConv?.id === conv.id;
-            const count = unread[conv.id] || 0;
-            return (
-              <button
-                key={conv.id}
-                type="button"
-                onClick={() => handleSelectConv(conv)}
-                className={cn(
-                  'flex w-full items-center gap-3.5 pl-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                  isActive ? 'bg-muted' : 'hover:bg-muted/60 active:bg-muted'
-                )}
-              >
-                <Avatar className="h-[49px] w-[49px] shrink-0">
-                  <AvatarFallback className={cn(getAvatarTone(conv.display_name), 'text-lg font-bold')}>
-                    {conv.initial}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="min-w-0 flex-1 border-b border-border py-3 pr-4">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="truncate text-base font-semibold">{conv.display_name}</span>
-                    <span className={cn('shrink-0 text-xs', count ? 'font-semibold text-primary' : 'text-muted-foreground')}>
-                      {formatConversationTime(conv.last_message_at)}
-                    </span>
-                  </div>
-                  <div className="mt-0.5 flex items-center justify-between gap-2">
-                    <span className="truncate text-sm text-muted-foreground">
-                      {conv.last_message_preview || t('chatStartConversation')}
-                    </span>
-                    {count > 0 && (
-                      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">
-                        {count > 99 ? '99+' : count}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </button>
-            );
-          })}
         </div>
 
-        {/* New chat button on phones */}
-        <button
-          type="button"
-          onClick={openNewChat}
-          aria-label={t('chatNewDiscussion')}
-          className="absolute bottom-4 right-4 z-10 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg transition-transform active:scale-95 md:hidden"
-        >
-          <MessageSquarePlus className="h-6 w-6" />
-        </button>
+        {tab === 'chats' && (
+          <button type="button" onClick={openNewChat} aria-label={t('chatNewDiscussion')}
+            className="absolute bottom-3 right-4 z-10 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+            <MessageSquarePlus className="h-6 w-6" />
+          </button>
+        )}
       </div>
 
       {/* ===================== CONVERSATION ===================== */}
-      <div className={cn('min-w-0 flex-1 flex-col', !activeConv && isMobile ? 'hidden' : 'flex')}>
-        {activeConv ? (
-          <>
-            <header className="flex h-14 shrink-0 items-center gap-1.5 bg-primary px-1.5 text-primary-foreground">
-              <button
-                type="button"
-                onClick={() => setActiveConv(null)}
-                aria-label={t('back')}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-primary-foreground/10 md:hidden"
-              >
-                <ChevronLeft className="h-6 w-6" />
-              </button>
-              <Avatar className="h-10 w-10 shrink-0 md:ml-2">
-                <AvatarFallback className="bg-primary-foreground/20 font-bold text-primary-foreground">
-                  {activeConv.initial}
-                </AvatarFallback>
-              </Avatar>
-              <div className="ml-1 min-w-0 flex-1">
-                <h3 className="truncate text-[17px] font-semibold leading-tight">{activeConv.display_name}</h3>
-                {activeConv.other_role && (
-                  <p className="truncate text-xs text-primary-foreground/80">{formatRole(activeConv.other_role)}</p>
-                )}
-              </div>
-            </header>
+      {tab === 'chats' && (
+        <div className={cn('min-w-0 flex-1 flex-col bg-card', !activeConv && isMobile ? 'hidden' : 'flex')}>
+          {activeConv ? (
+            <>
+              <header className="flex min-h-[60px] shrink-0 items-center gap-1 border-b border-border px-2">
+                <button type="button" onClick={() => { voice.stop(false); setActiveConv(null); }} aria-label={t('back')}
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden">
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <h2 className="truncate text-lg font-bold md:pl-3">{activeConv.display_name}</h2>
+              </header>
 
-            <div className="flex min-h-0 flex-1 flex-col" style={wallStyle}>
-              <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-10">
+              <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-8">
                 {messageItems.map((item, idx) => {
                   if (item.type === 'date') {
                     return (
-                      <div key={`d-${idx}`} className="my-3 flex justify-center">
-                        <span className="rounded-lg bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm">
-                          {formatDateSeparator(item.date)}
-                        </span>
+                      <div key={`d-${idx}`} className="my-3 text-center text-xs font-semibold text-muted-foreground">
+                        {formatDateSeparator(item.date)}
                       </div>
                     );
                   }
@@ -695,68 +702,46 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
                   const sameGroup = item.sameGroup;
                   const showName = !isMe && !sameGroup && activeConv.is_group;
                   const attachments = msg.chat_attachments || [];
-                  const time = (
-                    <span className="float-right -mb-0.5 ml-3 mt-1.5 flex items-center gap-0.5 text-[11px] leading-none text-muted-foreground">
-                      {format(new Date(msg.created_at), 'HH:mm', { locale: dateFnsLocale })}
-                      {isMe && <Check className="h-3.5 w-3.5" />}
-                    </span>
-                  );
                   return (
-                    <div
-                      key={msg.id}
-                      className={cn('flex', isMe ? 'justify-end' : 'justify-start', sameGroup ? 'mt-0.5' : 'mt-2')}
-                    >
+                    <div key={msg.id} className={cn('flex items-start gap-2', isMe && 'flex-row-reverse', sameGroup ? 'mt-1' : 'mt-3')}>
+                      {sameGroup ? <span className="w-9 shrink-0" /> : bubbleAvatar(isMe ? currentUserName : activeConv.is_group ? msg.sender_name : activeConv.display_name, isMe)}
                       <div
                         className={cn(
-                          'max-w-[82%] rounded-lg px-2.5 pb-1.5 pt-1.5 text-[15px] leading-[1.35] shadow-[0_1px_1px_rgba(11,20,26,0.12)] sm:max-w-[65%]',
-                          !sameGroup && (isMe ? 'rounded-tr-none' : 'rounded-tl-none')
+                          'max-w-[75%] rounded-2xl px-3.5 py-2.5 text-[15px] leading-snug sm:max-w-[65%]',
+                          isMe ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground',
+                          !sameGroup && (isMe ? 'rounded-tr-md' : 'rounded-tl-md')
                         )}
-                        style={{ background: isMe ? OUT_BG : IN_BG }}
                       >
                         {showName && (
-                          <p className={cn('mb-0.5 text-[13px] font-semibold', senderColor(msg.sender_name))}>
+                          <p className="mb-0.5 text-xs font-bold text-primary">
                             {msg.sender_name}
-                            <span className="ml-1.5 text-[11px] font-normal text-muted-foreground">
-                              {formatRole(msg.sender_role)}
-                            </span>
+                            <span className="ml-1.5 font-normal text-muted-foreground">{formatRole(msg.sender_role)}</span>
                           </p>
                         )}
 
-                        {attachments.length > 0 && (
-                          <div className="mb-1 space-y-1">
-                            {attachments.map(att => (
-                              <div key={att.id} className="overflow-hidden rounded-md">
-                                {att.file_type?.startsWith('image/') ? (
-                                  <img
-                                    src={att.file_url}
-                                    alt={t('notifAttachment')}
-                                    className="max-h-64 w-full cursor-pointer rounded-md object-cover transition-opacity hover:opacity-90"
-                                    onClick={() => window.open(att.file_url)}
-                                  />
-                                ) : (
-                                  <a
-                                    href={att.file_url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="flex items-center gap-2.5 rounded-md bg-black/5 p-2 transition-opacity hover:opacity-90"
-                                  >
-                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                                      <FileText className="h-5 w-5" />
-                                    </span>
-                                    <span className="truncate text-sm">{att.file_name}</span>
-                                  </a>
-                                )}
-                              </div>
-                            ))}
+                        {attachments.map(att => (
+                          <div key={att.id} className="mb-1 overflow-hidden rounded-xl">
+                            {att.file_type?.startsWith('audio/') ? (
+                              <audio controls preload="metadata" src={att.file_url} className="h-10 w-56 max-w-full" />
+                            ) : att.file_type?.startsWith('image/') ? (
+                              <button type="button" onClick={() => window.open(att.file_url)} className="block">
+                                <img src={att.file_url} alt={t('notifAttachment')} className="max-h-64 w-full rounded-xl object-cover" />
+                              </button>
+                            ) : (
+                              <a href={att.file_url} target="_blank" rel="noopener noreferrer"
+                                className={cn('flex items-center gap-2.5 rounded-xl p-2', isMe ? 'bg-primary-foreground/15' : 'bg-card')}>
+                                <FileText className="h-5 w-5 shrink-0" />
+                                <span className="truncate text-sm">{att.file_name}</span>
+                              </a>
+                            )}
                           </div>
-                        )}
+                        ))}
 
-                        <div className="after:clear-both after:block after:content-['']">
-                          {msg.content && (
-                            <span className="whitespace-pre-wrap break-words">{msg.content}</span>
-                          )}
-                          {time}
-                        </div>
+                        {msg.content && <p className="whitespace-pre-wrap break-words">{msg.content}</p>}
+                        {!msg.content && attachments.length === 0 && <Loader2 className="h-4 w-4 animate-spin" />}
+                        <p className={cn('mt-1 text-right text-[10px] leading-none', isMe ? 'text-primary-foreground/70' : 'text-muted-foreground')}>
+                          {format(new Date(msg.created_at), 'HH:mm', { locale: dateFnsLocale })}
+                        </p>
                       </div>
                     </div>
                   );
@@ -765,83 +750,65 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
               </div>
 
               {/* Composer */}
-              <form
-                onSubmit={sendMessage}
-                className="shrink-0 px-2 pt-1.5"
-                style={{ paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom))' }}
-              >
+              <form onSubmit={sendMessage} className="shrink-0 px-3 pt-2"
+                style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
                 {selectedFile && (
-                  <div className="mb-1.5 flex items-center gap-2 rounded-xl bg-card p-2 shadow-sm">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <Paperclip className="h-4 w-4" />
-                    </span>
+                  <div className="mb-2 flex items-center gap-2 rounded-2xl bg-muted p-2">
+                    <Paperclip className="ml-2 h-4 w-4 text-primary" />
                     <span className="flex-1 truncate text-sm">{selectedFile.name}</span>
-                    <button
-                      type="button"
-                      aria-label={t('close')}
+                    <button type="button" aria-label={t('close')}
                       onClick={() => { setSelectedFile(null); if (fileInputRef.current) fileInputRef.current.value = ''; }}
-                      className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
-                    >
+                      className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-card">
                       <X className="h-4 w-4" />
                     </button>
                   </div>
                 )}
-                <div className="flex items-end gap-2">
-                  <div className="flex min-h-[48px] flex-1 items-center rounded-full bg-card pl-4 pr-1 shadow-sm focus-within:ring-2 focus-within:ring-ring">
-                    <input
-                      ref={inputRef}
-                      value={messageInput}
-                      onChange={(e) => setMessageInput(e.target.value)}
-                      placeholder={t('typeMessage')}
-                      autoComplete="off"
-                      className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
-                    />
+                <div className="flex items-center gap-2">
+                  {voice.recording ? (
+                    <div className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-full bg-muted pl-4 pr-1">
+                      <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500" />
+                      <span className="flex-1 truncate text-sm font-semibold tabular-nums" role="status">{t('cm_recording')} {clock(voice.seconds)}</span>
+                      <button type="button" onClick={() => voice.stop(false)} aria-label={t('th_cancel')}
+                        className="grid h-10 w-10 place-items-center rounded-full text-bad hover:bg-card">
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex h-12 min-w-0 flex-1 items-center rounded-full bg-muted pl-1.5 pr-4 focus-within:ring-2 focus-within:ring-ring">
+                      <button type="button" onClick={() => fileInputRef.current?.click()} aria-label={t('chatAttachFile')}
+                        className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:text-foreground">
+                        <Paperclip className="h-4 w-4" />
+                      </button>
+                      <input ref={inputRef} value={messageInput} onChange={(e) => setMessageInput(e.target.value)}
+                        placeholder={t('cm_typeHere')} aria-label={t('cm_typeHere')} autoComplete="off"
+                        className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
+                      <input type="file" className="hidden" ref={fileInputRef} onChange={e => setSelectedFile(e.target.files[0])} />
+                    </div>
+                  )}
+                  {voice.recording || messageInput.trim() || selectedFile ? (
                     <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      title={t('chatAttachFile')}
-                      aria-label={t('chatAttachFile')}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                    >
-                      <Paperclip className="h-5 w-5" />
+                      type={voice.recording ? 'button' : 'submit'}
+                      onClick={voice.recording ? (e) => { e.preventDefault(); voice.stop(true); } : undefined}
+                      disabled={sending} aria-label={t('send')} key="send"
+                      className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow disabled:opacity-50">
+                      {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
                     </button>
-                    <input
-                      type="file"
-                      className="hidden"
-                      ref={fileInputRef}
-                      onChange={e => setSelectedFile(e.target.files[0])}
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={(!messageInput.trim() && !selectedFile) || sending}
-                    title={t('send')}
-                    aria-label={t('send')}
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow transition-opacity disabled:opacity-50"
-                  >
-                    {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
-                  </button>
+                  ) : (
+                    <button type="button" key="mic" onClick={voice.start} disabled={sending} aria-label={t('cm_recordVoice')}
+                      className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-muted text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">
+                      {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Mic className="h-5 w-5" />}
+                    </button>
+                  )}
                 </div>
               </form>
+            </>
+          ) : (
+            <div className="hidden flex-1 items-center justify-center p-8 md:flex">
+              <EmptyState icon={MessageSquare} title={t('chatSelectConversation')} />
             </div>
-          </>
-        ) : (
-          <div className="hidden flex-1 items-center justify-center p-8 md:flex" style={wallStyle}>
-            <div className="w-full max-w-sm">
-              <EmptyState
-                icon={MessageSquare}
-                title={t('chatSelectConversation')}
-                action={(
-                  <Button onClick={openNewChat} className="rounded-xl font-bold">
-                    <Plus className="mr-1.5 h-4 w-4" />
-                    {t('chatNewDiscussion')}
-                  </Button>
-                )}
-              />
-            </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       <Dialog open={showNewChat} onOpenChange={setShowNewChat}>
         <DialogContent className="flex h-[85vh] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:h-[80vh] sm:max-w-md sm:p-0 max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:translate-x-0 max-sm:translate-y-0 max-sm:w-full max-sm:max-w-none max-sm:h-[88dvh] max-sm:rounded-b-none max-sm:rounded-t-3xl">

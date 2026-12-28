@@ -2,7 +2,7 @@
 import FloatingNav from '@/components/nav/FloatingNav';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, FileText, LogOut, Menu, Cloud, CheckSquare, Scale, MessageSquare } from 'lucide-react';
+import { Home, FileText, LogOut, Menu, Cloud, CheckSquare, Scale, MessageSquare, UsersRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -61,6 +61,12 @@ const DisciplineDashboard = () => {
   const userId   = localStorage.getItem('userId');
   const schoolId = localStorage.getItem('schoolId');
 
+  /* Orange is this dashboard's colour. The class goes on <html> so popups get it too. */
+  useEffect(() => {
+    document.documentElement.classList.add('discipline-theme');
+    return () => document.documentElement.classList.remove('discipline-theme');
+  }, []);
+
   /* ── unread notification count ──────────────────────── */
   const syncUnread = useCallback(async () => {
     if (!schoolId) return;
@@ -105,7 +111,7 @@ const DisciplineDashboard = () => {
     { icon: CheckSquare,  label: t('registerReview'),  path: '/dashboard/discipline/registers',     shortLabel: 'Register' },
     { icon: Scale,        label: t('punishments'),     path: '/dashboard/discipline/punishments',   shortLabel: 'Punish'   },
     { icon: FileText,     label: t('justifications'),  path: '/dashboard/discipline/justifications',shortLabel: 'Justify'  },
-    { icon: MessageSquare,label: t('chat'),            path: '/dashboard/discipline/chat',          shortLabel: 'Chat'     },
+    { icon: UsersRound,label: t('cm_community'),            path: '/dashboard/discipline/chat',          shortLabel: t('cm_community')     },
   ];
 
   const handleSignOut = async () => { await signOut(); localStorage.clear(); navigate('/'); };
