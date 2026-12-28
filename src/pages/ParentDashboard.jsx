@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
-import { Home, FileText, Shield, BookOpen, MessageSquare } from 'lucide-react';
+import { Home, FileText, Shield, BookOpen, UsersRound } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -101,7 +101,7 @@ const ParentDashboard = () => {
     { icon: FileText,      label: t('documents'),  to: '/dashboard/parent/docs'       },
     { icon: Shield,        label: t('discipline'), to: '/dashboard/parent/discipline' },
     { icon: BookOpen,      label: t('library'),    to: '/dashboard/parent/library'    },
-    { icon: MessageSquare, label: t('chat'),       to: '/dashboard/parent/chat'       },
+    { icon: UsersRound, label: t('cm_community'), to: '/dashboard/parent/chat'       },
   ];
 
   return (

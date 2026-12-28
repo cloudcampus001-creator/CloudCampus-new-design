@@ -495,6 +495,20 @@ h4.font-extrabold {
   --ring: 142 66% 52%;
 }
 
+/* Discipline dashboard accent. */
+:root.discipline-theme {
+  --primary: 21 90% 40%;
+  --primary-foreground: 0 0% 100%;
+  --primary-soft: 30 100% 93%;
+  --ring: 21 90% 44%;
+}
+:root.dark.discipline-theme {
+  --primary: 24 95% 60%;
+  --primary-foreground: 208 57% 10%;
+  --primary-soft: 22 50% 17%;
+  --ring: 24 95% 60%;
+}
+
 /* Popups: frosted backdrop and a card that grows into place. */
 .popup-overlay,
 .popup-scrim {
