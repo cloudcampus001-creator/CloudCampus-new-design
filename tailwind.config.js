@@ -123,6 +123,8 @@ module.exports = {
 					soft: c('bad-soft'),
 				},
 				'ink-soft': c('ink-soft'),
+				board: c('board'),
+				leaf: c('leaf'),
 				destructive: status('destructive'),
 				success: status('success'),
 				warning: status('warning'),

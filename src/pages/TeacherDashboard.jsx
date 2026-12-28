@@ -1,22 +1,27 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Activity, GraduationCap, Upload, MessageSquare } from 'lucide-react';
-import { AnimatePresence } from 'framer-motion';
+import { Routes, Route, NavLink, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { House, CalendarDays, GraduationCap, UsersRound } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { cn } from '@/lib/utils';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useDeviceNotifications } from '@/hooks/useDeviceNotifications';
-import AppShell from '@/components/AppShell';
 import ProfileSheet from '@/components/ProfileSheet';
 
-import TeacherHomePage         from '@/pages/teacher/TeacherHomePage';
-import ActivityPage            from '@/pages/teacher/ActivityPage';
+import TeacherHome             from '@/pages/teacher/home/TeacherHome';
+import CalendarPage            from '@/pages/teacher/home/CalendarPage';
+import LessonPage              from '@/pages/teacher/home/LessonPage';
+import SyllabusPage            from '@/pages/teacher/home/SyllabusPage';
+import AcademicPage            from '@/pages/teacher/home/AcademicPage';
+import { BackHeader }          from '@/pages/teacher/home/shared';
 import MarksPage               from '@/pages/teacher/MarksPage';
 import PublishPage             from '@/pages/teacher/PublishPage';
 import TeacherChatPage         from '@/pages/teacher/TeacherChatPage';
 import TeacherNotificationsPage from '@/pages/teacher/TeacherNotificationsPage';
 import TeacherYearClosedPage    from '@/pages/teacher/TeacherYearClosedPage';
 import { useYearStatus }         from '@/hooks/useYearStatus';
+
+const ROOT = '/dashboard/teacher';
 
 const TeacherDashboard = () => {
   const { yearStatus, loading: yearLoading } = useYearStatus();
@@ -26,22 +31,14 @@ const TeacherDashboard = () => {
   const { signOut } = useAuth();
   const { t }       = useLanguage();
 
-  const [profileOpen, setProfileOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [schoolName, setSchoolName]   = useState('');
+  const [profileOpen, setProfileOpen]     = useState(false);
+  const [unreadCount, setUnreadCount]     = useState(0);
 
   useDeviceNotifications();
 
   const userName  = localStorage.getItem('userName')  || 'Teacher';
   const teacherId = localStorage.getItem('userId');
   const schoolId  = localStorage.getItem('schoolId');
-
-  /* ── Fetch school name ─────────────────────────────── */
-  useEffect(() => {
-    if (!schoolId) return;
-    supabase.from('schools').select('name').eq('id', parseInt(schoolId)).maybeSingle()
-      .then(({ data }) => { if (data?.name) setSchoolName(data.name); });
-  }, [schoolId]);
 
   /* ── unread count (school-wide + teacher-targeted) ─── */
   const syncUnread = useCallback(async () => {
@@ -80,48 +77,67 @@ const TeacherDashboard = () => {
   }, [location.pathname, schoolId, teacherId]);
 
   const handleSignOut = async () => { await signOut(); localStorage.clear(); navigate('/'); };
+  /* The class goes on <html> so dialogs and toasts get the theme too. */
+  useEffect(() => {
+    document.documentElement.classList.add('teacher-theme');
+    return () => document.documentElement.classList.remove('teacher-theme');
+  }, []);
 
-  const navItems = [
-    { icon: Home,          label: t('overview'),         to: '/dashboard/teacher',        end: true },
-    { icon: Activity,      label: t('teacherTabClass'),  to: '/dashboard/teacher/activity'       },
-    { icon: GraduationCap, label: t('marks'),            to: '/dashboard/teacher/marks'          },
-    { icon: Upload,        label: t('publish'),          to: '/dashboard/teacher/publish'        },
-    { icon: MessageSquare, label: t('chat'),             to: '/dashboard/teacher/chat'           },
+  const tabs = [
+    { icon: House,         label: t('th_home'),      to: ROOT, end: true },
+    { icon: CalendarDays,  label: t('th_calendar'),  to: `${ROOT}/calendar` },
+    { icon: GraduationCap, label: t('th_academic'),  to: `${ROOT}/academic`, also: [`${ROOT}/marks`, `${ROOT}/publish`] },
+    { icon: UsersRound,    label: t('th_community'), to: `${ROOT}/community` },
   ];
 
+  /* Old pages have no back button of their own. */
+  const back = (page) => <><BackHeader title="" />{page}</>;
+
   return (
-    <>
-      <AppShell
-        navItems={navItems}
-        user={{ name: userName, roleLabel: t('role_teacher') }}
-        unreadCount={unreadCount}
-        onNotificationsClick={() => navigate('/dashboard/teacher/notifications')}
-        onProfileClick={() => setProfileOpen(true)}
-        onSignOut={handleSignOut}
-        schoolName={schoolName}
-      >
+    <div className="min-h-dvh bg-background font-sans text-foreground">
+      <main className="mx-auto w-full max-w-2xl px-4 pb-28 pt-4">
         {!yearLoading && yearIsClosed ? (
           <TeacherYearClosedPage closedYear={yearStatus.year} />
         ) : (
-          <AnimatePresence mode="wait">
-            <Routes location={location} key={location.pathname}>
-              <Route path="/"              element={<TeacherHomePage unreadCount={unreadCount} />} />
-              <Route path="/activity"      element={<ActivityPage />} />
-              <Route path="/marks"         element={<MarksPage />} />
-              <Route path="/publish"       element={<PublishPage />} />
-              <Route path="/chat"          element={<TeacherChatPage />} />
-              <Route path="/notifications" element={<TeacherNotificationsPage />} />
-            </Routes>
-          </AnimatePresence>
+          <Routes>
+            <Route path="/"              element={<TeacherHome unreadCount={unreadCount} onProfileClick={() => setProfileOpen(true)} />} />
+            <Route path="/calendar"      element={<CalendarPage />} />
+            <Route path="/academic"      element={<AcademicPage />} />
+            <Route path="/community"     element={<TeacherChatPage />} />
+            <Route path="/lesson"        element={<LessonPage />} />
+            <Route path="/syllabus"      element={<SyllabusPage />} />
+            <Route path="/marks"         element={back(<MarksPage />)} />
+            <Route path="/publish"       element={back(<PublishPage />)} />
+            <Route path="/notifications" element={back(<TeacherNotificationsPage />)} />
+            <Route path="/activity"      element={<Navigate to={`${ROOT}/lesson`} replace />} />
+            <Route path="/chat"          element={<Navigate to={`${ROOT}/community`} replace />} />
+          </Routes>
         )}
-      </AppShell>
+      </main>
+
+      <nav data-bottom-nav
+        className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-2xl rounded-t-3xl border-t border-border bg-card px-2 pt-2 shadow-sm"
+        style={{ paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom))' }}>
+        {tabs.map(({ icon: Icon, label, to, end, also }) => (
+          <NavLink key={to} to={to} end={end}
+            className={({ isActive }) => cn(
+              'flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              isActive || also?.includes(location.pathname) ? 'text-primary' : 'text-muted-foreground',
+            )}>
+            <Icon className="h-6 w-6" strokeWidth={1.75} />
+            <span className="w-full truncate text-center">{label}</span>
+          </NavLink>
+        ))}
+      </nav>
 
       <ProfileSheet
         open={profileOpen} onClose={() => setProfileOpen(false)}
         userName={userName} roleLabel={t('role_teacher')}
         onSignOut={handleSignOut}
+        showPreferences
       />
-    </>
+    </div>
   );
 };
 

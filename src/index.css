@@ -471,3 +471,26 @@ h4.font-extrabold {
   --chat-out: 177 62% 20%;
   --chat-in: 204 18% 17%;
 }
+/* ==========================================================================
+   Teacher account: green on near-white, dark feature cards (new template)
+   ========================================================================== */
+:root {
+  --board: 186 27% 9%;
+  --leaf: 142 69% 52%;
+}
+:root.teacher-theme {
+  --background: 140 14% 97%;
+  --primary: 142 72% 27%;
+  --primary-foreground: 0 0% 100%;
+  --primary-soft: 138 70% 93%;
+  --ring: 142 72% 29%;
+}
+:root.dark.teacher-theme {
+  --board: 186 24% 15%;
+  --background: 190 24% 6%;
+  --card: 188 20% 11%;
+  --primary: 142 66% 52%;
+  --primary-foreground: 186 27% 9%;
+  --primary-soft: 144 40% 16%;
+  --ring: 142 66% 52%;
+}

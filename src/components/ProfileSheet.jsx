@@ -24,6 +24,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { LogOut, Bot, Info, Mail, X, GraduationCap, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 /* ── tiny helper ─────────────────────────────────────────── */
 const getInitials = (name = '') =>
@@ -58,6 +60,7 @@ const ProfileSheet = ({
   isParent = false,
   studentName = '',
   studentClass = '',
+  showPreferences = false,  /* language + theme, for shells without a top bar */
 }) => {
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -145,6 +148,13 @@ const ProfileSheet = ({
 
                 {/* Divider */}
                 <div className="h-px bg-white/8 mx-4" />
+
+                {showPreferences && (
+                  <div className="flex items-center justify-center gap-3 py-3">
+                    <LanguageSwitcher />
+                    <ThemeToggle />
+                  </div>
+                )}
 
                 {/* ── Quick links ─────────────────────────────── */}
                 <div className="px-3 py-3 space-y-1">

@@ -1,0 +1,2497 @@
+diff --git a/src/components/ProfileSheet.jsx b/src/components/ProfileSheet.jsx
+index 21470c8..a5413a4 100644
+--- a/src/components/ProfileSheet.jsx
++++ b/src/components/ProfileSheet.jsx
+@@ -24,6 +24,8 @@ import { motion, AnimatePresence } from 'framer-motion';
+ import { LogOut, Bot, Info, Mail, X, GraduationCap, User } from 'lucide-react';
+ import { useNavigate } from 'react-router-dom';
+ import { useLanguage } from '@/contexts/LanguageContext';
++import { LanguageSwitcher } from '@/components/LanguageSwitcher';
++import { ThemeToggle } from '@/components/ThemeToggle';
+ 
+ /* ── tiny helper ─────────────────────────────────────────── */
+ const getInitials = (name = '') =>
+@@ -58,6 +60,7 @@ const ProfileSheet = ({
+   isParent = false,
+   studentName = '',
+   studentClass = '',
++  showPreferences = false,  /* language + theme, for shells without a top bar */
+ }) => {
+   const navigate = useNavigate();
+   const { t } = useLanguage();
+@@ -146,6 +149,13 @@ const ProfileSheet = ({
+                 {/* Divider */}
+                 <div className="h-px bg-white/8 mx-4" />
+ 
++                {showPreferences && (
++                  <div className="flex items-center justify-center gap-3 py-3">
++                    <LanguageSwitcher />
++                    <ThemeToggle />
++                  </div>
++                )}
++
+                 {/* ── Quick links ─────────────────────────────── */}
+                 <div className="px-3 py-3 space-y-1">
+                   <QuickLink
+diff --git a/src/hooks/useCampusCheck.js b/src/hooks/useCampusCheck.js
+new file mode 100644
+index 0000000..5a1c39c
+--- /dev/null
++++ b/src/hooks/useCampusCheck.js
+@@ -0,0 +1,46 @@
++import { useCallback, useEffect, useState } from 'react';
++import { supabase } from '@/lib/customSupabaseClient';
++
++/* Distance in metres between two points (Haversine). */
++function distance(lat1, lng1, lat2, lng2) {
++  const R = 6371000;
++  const rad = (v) => (v * Math.PI) / 180;
++  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 +
++    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
++  return 2 * R * Math.asin(Math.sqrt(a));
++}
++
++/**
++ * Is the phone inside the school's radius?
++ * status: idle | checking | inside | outside | denied | error
++ * As before, a school with no saved coordinates is not restricted.
++ * This runs on the phone only, so it discourages cheating but cannot prevent it.
++ */
++export default function useCampusCheck(active) {
++  const [status, setStatus] = useState('idle');
++  const [verified, setVerified] = useState(false);
++
++  const check = useCallback(async () => {
++    setStatus('checking');
++    const schoolId = parseInt(localStorage.getItem('schoolId'), 10);
++    const { data: school, error } = await supabase
++      .from('schools').select('latitude, longitude, geo_radius_meters').eq('id', schoolId).maybeSingle();
++    if (error) { setStatus('error'); return; }
++    if (school?.latitude == null || school?.longitude == null) { setVerified(false); setStatus('inside'); return; }
++    if (!navigator.geolocation) { setStatus('error'); return; }
++    navigator.geolocation.getCurrentPosition(
++      (pos) => {
++        const ok = distance(pos.coords.latitude, pos.coords.longitude, school.latitude, school.longitude)
++          <= (school.geo_radius_meters ?? 300);
++        setVerified(ok);
++        setStatus(ok ? 'inside' : 'outside');
++      },
++      (err) => setStatus(err.code === 1 ? 'denied' : 'error'),
++      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 },
++    );
++  }, []);
++
++  useEffect(() => { if (active) check(); else setStatus('idle'); }, [active, check]);
++
++  return { status, verified, allowed: status === 'inside', retry: check };
++}
+diff --git a/src/hooks/useTeacherSchedule.js b/src/hooks/useTeacherSchedule.js
+new file mode 100644
+index 0000000..8d070b9
+--- /dev/null
++++ b/src/hooks/useTeacherSchedule.js
+@@ -0,0 +1,53 @@
++import { useCallback, useEffect, useState } from 'react';
++import { supabase } from '@/lib/customSupabaseClient';
++
++/** Clock that ticks every 30 seconds, and again when the app comes back to the front. */
++export function useNow(interval = 30000) {
++  const [now, setNow] = useState(() => new Date());
++  useEffect(() => {
++    const tick = () => setNow(new Date());
++    const id = setInterval(tick, interval);
++    document.addEventListener('visibilitychange', tick);
++    return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick); };
++  }, [interval]);
++  return now;
++}
++
++const isMissingTable = (error) => error?.code === '42P01' || error?.code === 'PGRST205';
++
++/** Timetable for the week plus what has been submitted today. */
++export default function useTeacherSchedule(now) {
++  const teacherId = localStorage.getItem('userId');
++  const day = now.toDateString();
++  const [data, setData] = useState({ timetable: [], logs: [], registers: [], loading: true, error: false });
++
++  const reload = useCallback(async () => {
++    if (!teacherId) { setData((d) => ({ ...d, loading: false, error: true })); return; }
++    const start = new Date(day);
++    const end = new Date(start); end.setDate(end.getDate() + 1);
++    const date = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`;
++
++    const [tt, logs, regs] = await Promise.all([
++      supabase.from('timetables').select('*, classes(name)').eq('teacher_id', teacherId).order('start_time'),
++      supabase.from('e_logbook_entries').select('class_id, subject, created_at')
++        .eq('teacher_id', teacherId)
++        .gte('created_at', start.toISOString()).lt('created_at', end.toISOString()),
++      supabase.from('register_submissions').select('timetable_id')
++        .eq('teacher_id', teacherId).eq('lesson_date', date),
++    ]);
++
++    const failed = tt.error || logs.error || (regs.error && !isMissingTable(regs.error));
++    if (failed) { setData((d) => ({ ...d, loading: false, error: true })); return; }
++    setData({
++      timetable: tt.data || [],
++      logs: logs.data || [],
++      registers: regs.error ? null : (regs.data || []),
++      loading: false,
++      error: false,
++    });
++  }, [teacherId, day]);
++
++  useEffect(() => { reload(); }, [reload]);
++
++  return { ...data, reload };
++}
+diff --git a/src/index.css b/src/index.css
+index afc2608..ce55222 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -470,4 +470,27 @@ h4.font-extrabold {
+   --chat-wall: 200 24% 9%;
+   --chat-out: 177 62% 20%;
+   --chat-in: 204 18% 17%;
+-}
+\ No newline at end of file
++}
++/* ==========================================================================
++   Teacher account: green on near-white, dark feature cards (new template)
++   ========================================================================== */
++:root {
++  --board: 186 27% 9%;
++  --leaf: 142 69% 52%;
++}
++:root.teacher-theme {
++  --background: 140 14% 97%;
++  --primary: 142 72% 27%;
++  --primary-foreground: 0 0% 100%;
++  --primary-soft: 138 70% 93%;
++  --ring: 142 72% 29%;
++}
++:root.dark.teacher-theme {
++  --board: 186 24% 15%;
++  --background: 190 24% 6%;
++  --card: 188 20% 11%;
++  --primary: 142 66% 52%;
++  --primary-foreground: 186 27% 9%;
++  --primary-soft: 144 40% 16%;
++  --ring: 142 66% 52%;
++}
+diff --git a/src/lib/teacherLessons.js b/src/lib/teacherLessons.js
+new file mode 100644
+index 0000000..2971b76
+--- /dev/null
++++ b/src/lib/teacherLessons.js
+@@ -0,0 +1,71 @@
++/* Pure helpers for the teacher's day: which lesson is now, next, done or missed. */
++export const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
++
++export const hhmm = (time) => (time || '').slice(0, 5);
++export const clock = (date) =>
++  `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
++export const localDate = (date) =>
++  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
++
++export const lessonKey = (slot) => `${slot.class_id}|${slot.subject}`;
++
++export const slotsForDay = (timetable, day) =>
++  timetable.filter((s) => s.day_of_week === day).sort((a, b) => a.start_time.localeCompare(b.start_time));
++
++/** A lesson runs from its start time up to, but not including, its end time. */
++export const isRunning = (slot, now) => hhmm(slot.start_time) <= clock(now) && clock(now) < hhmm(slot.end_time);
++
++/**
++ * Today's lessons with their state.
++ * Logbook entries have no timetable id, so when the same class + subject appears
++ * twice in a day, the n-th entry counts for the n-th lesson.
++ * registers === null means the register table is not installed yet: only the
++ * logbook can then be checked.
++ */
++export function todayLessons(timetable, logs, registers, now) {
++  const seen = {};
++  return slotsForDay(timetable, DAY_NAMES[now.getDay()]).map((slot) => {
++    const key = lessonKey(slot);
++    const nth = seen[key] || 0;
++    seen[key] = nth + 1;
++    const logged = logs.filter((l) => `${l.class_id}|${l.subject}` === key).length > nth;
++    const registered = registers === null
++      ? null
++      : registers.some((r) => String(r.timetable_id) === String(slot.id));
++
++    const running = isRunning(slot, now);
++    const over = clock(now) >= hhmm(slot.end_time);
++    const complete = logged && registered !== false;
++    const partial = !complete && (logged || registered === true);
++
++    let state = 'upcoming';
++    if (complete) state = 'done';
++    else if (running) state = 'current';
++    else if (over) state = partial ? 'partial' : 'missed';
++
++    return { ...slot, logged, registered, running, state };
++  });
++}
++
++/** The next lesson that has not started yet, looking up to one week ahead. */
++export function nextLesson(timetable, now) {
++  for (let offset = 0; offset <= 7; offset += 1) {
++    const date = new Date(now);
++    date.setDate(now.getDate() + offset);
++    const slot = slotsForDay(timetable, DAY_NAMES[date.getDay()])
++      .find((s) => offset > 0 || hhmm(s.start_time) > clock(now));
++    if (slot) return { ...slot, date, offset };
++  }
++  return null;
++}
++
++/** One row per class + subject the teacher teaches. */
++export function teachingList(timetable) {
++  const map = new Map();
++  timetable.forEach((s) => {
++    if (!map.has(lessonKey(s))) {
++      map.set(lessonKey(s), { classId: s.class_id, subject: s.subject, className: s.classes?.name || '' });
++    }
++  });
++  return [...map.values()].sort((a, b) => a.className.localeCompare(b.className) || a.subject.localeCompare(b.subject));
++}
+diff --git a/src/lib/translations.js b/src/lib/translations.js
+index 5a66d83..dfd281b 100644
+--- a/src/lib/translations.js
++++ b/src/lib/translations.js
+@@ -1,5 +1,72 @@
+ export const translations = {
+   en: {
++    // --- TEACHER HOME ---
++    th_calendar: "Calendar",
++    th_academic: "Academic",
++    th_community: "Community",
++    th_home: "Home",
++    day_saturday: "Saturday",
++    day_sunday: "Sunday",
++    th_oneClass: "You have 1 class today",
++    th_manyClasses: "You have {n} classes today",
++    th_noClassToday: "No classes today",
++    th_seeTimetable: "See your timetable",
++    th_progress: "{done} of {n} completed",
++    th_state_done: "completed",
++    th_state_missed: "missed",
++    th_state_partial: "incomplete",
++    th_state_current: "in progress",
++    th_state_upcoming: "to come",
++    th_currentClass: "Current class",
++    th_till: "till",
++    th_now: "Now",
++    th_logbook: "Logbook",
++    th_register: "Register",
++    th_checkingLocation: "Checking your location…",
++    th_notOnCampus: "You are not in the campus.",
++    th_locationDenied: "Allow location access to continue.",
++    th_locationError: "Your location could not be checked.",
++    th_retry: "Try again",
++    th_loadError: "Could not load. Check your connection.",
++    th_upcoming: "Upcoming class",
++    th_mySyllabus: "My syllabus",
++    th_today: "Today",
++    th_tomorrow: "Tomorrow",
++    th_previous: "Previous topic",
++    th_noPrevious: "No topic logged yet",
++    th_recentLogs: "Recent logs",
++    th_noLogs: "Nothing logged for this class yet.",
++    th_noSubtopics: "No subtopics were written.",
++    th_noUpcoming: "No upcoming class in your timetable.",
++    th_noSubjects: "No subjects in your timetable yet.",
++    th_syllabusOf: "{subject} syllabus",
++    th_class: "Class",
++    th_myTimetable: "My timetable",
++    th_noClassThatDay: "No classes on this day.",
++    th_fromSyllabus: "From your syllabus",
++    th_chooseLesson: "Choose a lesson (optional)",
++    th_topic: "Topic or chapter",
++    th_subtopics: "Subtopics",
++    th_signLogbook: "Sign logbook",
++    th_logbookSigned: "Logbook signed for this class",
++    th_syllabusNotTicked: "Logbook saved, but the syllabus was not ticked.",
++    th_registerSaved: "Register saved for this class",
++    th_registerError: "The register was not saved. Try again.",
++    th_tapAbsent: "Everyone is present. Tap the absent students.",
++    th_absent: "Absent",
++    th_present: "Present",
++    th_saveRegister: "Save register ({n} absent)",
++    th_setupNeeded: "The syllabus needs a database update. Run migration 002.",
++    th_saveError: "That change was not saved.",
++    th_emptySyllabus: "Add your first chapter, then its lessons.",
++    th_lessonsDone: "{done} of {n} lessons done",
++    th_taughtOn: "Taught",
++    th_nextLesson: "Next lesson",
++    th_addLessons: "Add lessons",
++    th_onePerLine: "One lesson per line",
++    th_deleteChapter: "Delete chapter",
++    th_newChapter: "New chapter title",
++    th_confirmDelete: "Delete \"{name}\"?",
+     // --- COMMON ACTIONS --- yeah
+     loading: "Loading...",
+     verifyingSession: "Verifying session...",
+@@ -1284,6 +1351,73 @@ export const translations = {
+   },
+ 
+   fr: {
++    // --- TEACHER HOME ---
++    th_calendar: "Calendrier",
++    th_academic: "Académique",
++    th_community: "Communauté",
++    th_home: "Accueil",
++    day_saturday: "Samedi",
++    day_sunday: "Dimanche",
++    th_oneClass: "Vous avez 1 cours aujourd’hui",
++    th_manyClasses: "Vous avez {n} cours aujourd’hui",
++    th_noClassToday: "Aucun cours aujourd’hui",
++    th_seeTimetable: "Voir votre emploi du temps",
++    th_progress: "{done} sur {n} terminés",
++    th_state_done: "terminé",
++    th_state_missed: "manqué",
++    th_state_partial: "incomplet",
++    th_state_current: "en cours",
++    th_state_upcoming: "à venir",
++    th_currentClass: "Cours actuel",
++    th_till: "jusqu’à",
++    th_now: "Maintenant",
++    th_logbook: "Cahier de texte",
++    th_register: "Appel",
++    th_checkingLocation: "Vérification de votre position…",
++    th_notOnCampus: "Vous n’êtes pas sur le campus.",
++    th_locationDenied: "Autorisez la localisation pour continuer.",
++    th_locationError: "Impossible de vérifier votre position.",
++    th_retry: "Réessayer",
++    th_loadError: "Chargement impossible. Vérifiez votre connexion.",
++    th_upcoming: "Prochain cours",
++    th_mySyllabus: "Mon programme",
++    th_today: "Aujourd’hui",
++    th_tomorrow: "Demain",
++    th_previous: "Dernier thème",
++    th_noPrevious: "Aucun thème enregistré",
++    th_recentLogs: "Entrées récentes",
++    th_noLogs: "Rien d’enregistré pour cette classe.",
++    th_noSubtopics: "Aucun sous-thème saisi.",
++    th_noUpcoming: "Aucun cours à venir dans votre emploi du temps.",
++    th_noSubjects: "Aucune matière dans votre emploi du temps.",
++    th_syllabusOf: "Programme de {subject}",
++    th_class: "Classe",
++    th_myTimetable: "Mon emploi du temps",
++    th_noClassThatDay: "Aucun cours ce jour.",
++    th_fromSyllabus: "Depuis votre programme",
++    th_chooseLesson: "Choisir une leçon (facultatif)",
++    th_topic: "Thème ou chapitre",
++    th_subtopics: "Sous-thèmes",
++    th_signLogbook: "Signer le cahier",
++    th_logbookSigned: "Cahier signé pour ce cours",
++    th_syllabusNotTicked: "Cahier enregistré, mais le programme n’a pas été coché.",
++    th_registerSaved: "Appel enregistré pour ce cours",
++    th_registerError: "L’appel n’a pas été enregistré. Réessayez.",
++    th_tapAbsent: "Tous présents. Touchez les élèves absents.",
++    th_absent: "Absent",
++    th_present: "Présent",
++    th_saveRegister: "Enregistrer l’appel ({n} absent(s))",
++    th_setupNeeded: "Le programme nécessite une mise à jour de la base. Exécutez la migration 002.",
++    th_saveError: "La modification n’a pas été enregistrée.",
++    th_emptySyllabus: "Ajoutez un premier chapitre, puis ses leçons.",
++    th_lessonsDone: "{done} leçons faites sur {n}",
++    th_taughtOn: "Enseignée le",
++    th_nextLesson: "Prochaine leçon",
++    th_addLessons: "Ajouter",
++    th_onePerLine: "Une leçon par ligne",
++    th_deleteChapter: "Supprimer le chapitre",
++    th_newChapter: "Titre du chapitre",
++    th_confirmDelete: "Supprimer « {name} » ?",
+     // --- COMMON ACTIONS ---
+     loading: "Chargement...",
+     verifyingSession: "Vérification de la session...",
+diff --git a/src/pages/TeacherDashboard.jsx b/src/pages/TeacherDashboard.jsx
+index 6f15ff3..0c26df1 100644
+--- a/src/pages/TeacherDashboard.jsx
++++ b/src/pages/TeacherDashboard.jsx
+@@ -1,21 +1,19 @@
+-
+ import React, { useState, useEffect, useCallback } from 'react';
+-import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
+-import { Home, Activity, GraduationCap, Upload, MessageSquare, LogOut, Menu, Cloud } from 'lucide-react';
+-import { Button } from '@/components/ui/button';
+-import { ThemeToggle } from '@/components/ThemeToggle';
+-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+-import { LogoDropdown } from '@/components/LogoDropdown';
++import { Routes, Route, NavLink, Navigate, useLocation, useNavigate } from 'react-router-dom';
++import { House, CalendarDays, GraduationCap, UsersRound } from 'lucide-react';
+ import { useAuth } from '@/contexts/SupabaseAuthContext';
+ import { useLanguage } from '@/contexts/LanguageContext';
+ import { cn } from '@/lib/utils';
+-import { motion, AnimatePresence } from 'framer-motion';
+ import { supabase } from '@/lib/customSupabaseClient';
+ import { useDeviceNotifications } from '@/hooks/useDeviceNotifications';
+ import ProfileSheet from '@/components/ProfileSheet';
+ 
+-import TeacherHomePage         from '@/pages/teacher/TeacherHomePage';
+-import ActivityPage            from '@/pages/teacher/ActivityPage';
++import TeacherHome             from '@/pages/teacher/home/TeacherHome';
++import CalendarPage            from '@/pages/teacher/home/CalendarPage';
++import LessonPage              from '@/pages/teacher/home/LessonPage';
++import SyllabusPage            from '@/pages/teacher/home/SyllabusPage';
++import AcademicPage            from '@/pages/teacher/home/AcademicPage';
++import { BackHeader }          from '@/pages/teacher/home/shared';
+ import MarksPage               from '@/pages/teacher/MarksPage';
+ import PublishPage             from '@/pages/teacher/PublishPage';
+ import TeacherChatPage         from '@/pages/teacher/TeacherChatPage';
+@@ -23,24 +21,7 @@ import TeacherNotificationsPage from '@/pages/teacher/TeacherNotificationsPage';
+ import TeacherYearClosedPage    from '@/pages/teacher/TeacherYearClosedPage';
+ import { useYearStatus }         from '@/hooks/useYearStatus';
+ 
+-const getInitials = (name = '') =>
+-  name.split(' ').filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'T';
+-
+-const ACCENT = {
+-  glow: 'shadow-emerald-500/40', text: 'text-emerald-400',
+-  ring: 'ring-emerald-500/30', mobileActive: 'bg-emerald-500/15',
+- iconGlow: '',
+-  gradFrom: '#10b981', gradTo: '#2dd4bf',
+-};
+-
+-const UnreadDot = ({ count }) => {
+-  if (!count) return null;
+-  return (
+-    <span className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-[3px] rounded-full bg-red-500 text-white text-[8px] font-bold flex items-center justify-center border border-background shadow-lg shadow-red-500/50 leading-none">
+-      {count > 9 ? '9+' : count}
+-    </span>
+-  );
+-};
++const ROOT = '/dashboard/teacher';
+ 
+ const TeacherDashboard = () => {
+   const { yearStatus, loading: yearLoading } = useYearStatus();
+@@ -50,7 +31,6 @@ const TeacherDashboard = () => {
+   const { signOut } = useAuth();
+   const { t }       = useLanguage();
+ 
+-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+   const [profileOpen, setProfileOpen]     = useState(false);
+   const [unreadCount, setUnreadCount]     = useState(0);
+ 
+@@ -97,182 +77,65 @@ const TeacherDashboard = () => {
+   }, [location.pathname, schoolId, teacherId]);
+ 
+   const handleSignOut = async () => { await signOut(); localStorage.clear(); navigate('/'); };
+-  const isActive = (p) =>
+-    p === '/dashboard/teacher' ? location.pathname === p : location.pathname.startsWith(p);
+-
+-  /* ── 5 nav tabs ─────────────────────────────────────── */
+-  const navItems = [
+-    { icon: Home,          label: t('overview'),     path: '/dashboard/teacher',          shortLabel: t('overview')    },
+-    { icon: Activity,      label: t('liveActivity'), path: '/dashboard/teacher/activity', shortLabel: 'Activity'       },
+-    { icon: GraduationCap, label: t('marks'),        path: '/dashboard/teacher/marks',    shortLabel: t('marks')       },
+-    { icon: Upload,        label: t('publish'),      path: '/dashboard/teacher/publish',  shortLabel: t('publish')     },
+-    { icon: MessageSquare, label: t('chat'),         path: '/dashboard/teacher/chat',     shortLabel: t('chat')        },
++  /* The class goes on <html> so dialogs and toasts get the theme too. */
++  useEffect(() => {
++    document.documentElement.classList.add('teacher-theme');
++    return () => document.documentElement.classList.remove('teacher-theme');
++  }, []);
++
++  const tabs = [
++    { icon: House,         label: t('th_home'),      to: ROOT, end: true },
++    { icon: CalendarDays,  label: t('th_calendar'),  to: `${ROOT}/calendar` },
++    { icon: GraduationCap, label: t('th_academic'),  to: `${ROOT}/academic`, also: [`${ROOT}/marks`, `${ROOT}/publish`] },
++    { icon: UsersRound,    label: t('th_community'), to: `${ROOT}/community` },
+   ];
+ 
+-  return (
+-    <div className="min-h-screen min-h-dvh bg-background flex flex-col md:flex-row font-sans selection:bg-emerald-500 selection:text-white">
+-
+-      {/* ── Desktop Sidebar ─────────────────────────────── */}
+-      <motion.aside
+-        initial={false}
+-        animate={{ width: isSidebarOpen ? 272 : 72 }}
+-        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+- className="hidden md:flex flex-col border-r border-border bg-card h-screen h-dvh sticky top-0 z-40 shadow-2xl overflow-visible"
+-      >
+-        {/* Logo */}
+-        <div className="p-5 flex items-center justify-between h-[72px] shrink-0">
+-          <AnimatePresence>{isSidebarOpen && (
+-            <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }}>
+-              <LogoDropdown>
+-                <div className={`flex items-center gap-2 font-bold text-xl text-primary`}>
+-                  <Cloud className="text-emerald-500 h-6 w-6" />
+-                  <span>Cloud<span className="text-foreground">Campus</span></span>
+-                </div>
+-              </LogoDropdown>
+-            </motion.div>
+-          )}</AnimatePresence>
+-          <Button variant="ghost" size="icon" onClick={() => setIsSidebarOpen(o => !o)}
+-            className="text-muted-foreground hover:text-emerald-400 shrink-0 hover:bg-emerald-500/10 rounded-xl">
+-            <Menu className="h-5 w-5" />
+-          </Button>
+-        </div>
+-
+-        {/* Nav */}
+-        <div className="px-3 py-2 flex-1 overflow-y-auto overflow-x-visible">
+-          {isSidebarOpen && (
+-            <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-[0.15em] mb-3 px-2">{t('menu')}</p>
+-          )}
+-          <nav className="space-y-1">
+-            {navItems.map((item) => {
+-              const active = isActive(item.path);
+-              return (
+-                <Link key={item.path} to={item.path} className="relative group block">
+-                  <div className={cn(
+-                    'flex items-center rounded-xl transition-all duration-200 relative overflow-visible',
+-                    isSidebarOpen ? 'px-3 py-2.5' : 'px-0 py-2.5 justify-center',
+-                    active
+-                      ? `bg-primary text-primary-foreground shadow-lg ${ACCENT.glow}`
+- : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+-                  )}>
+-                    {active && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-r-full bg-white/60" />}
+-                    <item.icon className={cn('h-[18px] w-[18px] shrink-0 transition-all',
+-                      isSidebarOpen ? 'mr-3' : 'mx-auto',
+- active && ''
+-                    )} />
+-                    {isSidebarOpen && <span className="font-medium text-sm leading-none">{item.label}</span>}
+-                    {!isSidebarOpen && (
+- <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 text-xs font-semibold bg-card border border-border rounded-lg opacity-0 group-hover:opacity-100 transition-all whitespace-nowrap z-[9999] shadow-xl translate-x-1 group-hover:translate-x-0">
+-                        {item.label}
+-                      </span>
+-                    )}
+-                  </div>
+-                </Link>
+-              );
+-            })}
+-          </nav>
+-        </div>
++  /* Old pages have no back button of their own. */
++  const back = (page) => <><BackHeader title="" />{page}</>;
+ 
+-        {/* Footer */}
+- <div className="p-4 border-t border-border space-y-3 shrink-0">
+-          <div className={cn('flex items-center gap-2', !isSidebarOpen && 'flex-col')}>
+-            <ThemeToggle /><LanguageSwitcher />
+-            {isSidebarOpen ? (
+-              <button onClick={() => setProfileOpen(true)}
+- className={`ml-auto flex items-center gap-2.5 ring-1 ${ACCENT.ring} rounded-xl px-2.5 py-1.5 hover:bg-muted transition-all active:scale-95`}>
+-                <div className={`h-7 w-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-primary-foreground text-xs font-bold shrink-0`}>
+-                  {getInitials(userName)}
+-                </div>
+-                <div className="text-sm overflow-hidden text-left">
+-                  <p className="font-semibold leading-none truncate max-w-[90px]">{userName}</p>
+-                  <p className="text-[10px] text-muted-foreground mt-0.5">{t('role_teacher')}</p>
+-                </div>
+-              </button>
+-            ) : (
+-              <button onClick={() => setProfileOpen(true)}
+-                className={`h-9 w-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-primary-foreground text-xs font-bold hover:opacity-80 active:scale-95`}>
+-                {getInitials(userName)}
+-              </button>
+-            )}
+-          </div>
+-          <Button onClick={handleSignOut}
+-            className={cn('w-full bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 rounded-xl',
+-              isSidebarOpen ? 'justify-start' : 'justify-center px-2')}>
+-            <LogOut className={cn('h-4 w-4', isSidebarOpen && 'mr-2')} />
+-            {isSidebarOpen && <span className="text-sm">{t('logout')}</span>}
+-          </Button>
+-        </div>
+-      </motion.aside>
+-
+-      {/* ── Mobile Header ───────────────────────────────── */}
+- <div className="md:hidden flex items-center justify-between px-4 h-14 border-b border-border bg-card sticky top-0 z-50">
+-        <LogoDropdown>
+-          <div className={`flex items-center gap-2 font-bold text-base text-primary`}>
+-            <Cloud className="text-emerald-500 h-5 w-5" />
+-            <span>CloudCampus</span>
+-          </div>
+-        </LogoDropdown>
+-        <div className="flex items-center gap-2">
+-          <LanguageSwitcher /><ThemeToggle />
+-          <button onClick={() => setProfileOpen(true)}
+-            className="relative">
+-            <div className={`h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-primary-foreground text-xs font-bold`}>
+-              {getInitials(userName)}
+-            </div>
+-            <UnreadDot count={unreadCount} />
+-          </button>
+-        </div>
+-      </div>
+-
+-      {/* ── Main ────────────────────────────────────────── */}
+-      <main className="flex-1 p-4 md:p-8 pb-28 md:pb-8 overflow-y-auto h-[calc(100vh-56px)] md:h-screen h-dvh scroll-smooth">
++  return (
++    <div className="min-h-dvh bg-background font-sans text-foreground">
++      <main className="mx-auto w-full max-w-2xl px-4 pb-28 pt-4">
+         {!yearLoading && yearIsClosed ? (
+           <TeacherYearClosedPage closedYear={yearStatus.year} />
+         ) : (
+-          <AnimatePresence mode="wait">
+-            <Routes location={location} key={location.pathname}>
+-              <Route path="/"              element={<TeacherHomePage unreadCount={unreadCount} />} />
+-              <Route path="/activity"      element={<ActivityPage />} />
+-              <Route path="/marks"         element={<MarksPage />} />
+-              <Route path="/publish"       element={<PublishPage />} />
+-              <Route path="/chat"          element={<TeacherChatPage />} />
+-              <Route path="/notifications" element={<TeacherNotificationsPage />} />
+-            </Routes>
+-          </AnimatePresence>
++          <Routes>
++            <Route path="/"              element={<TeacherHome unreadCount={unreadCount} onProfileClick={() => setProfileOpen(true)} />} />
++            <Route path="/calendar"      element={<CalendarPage />} />
++            <Route path="/academic"      element={<AcademicPage />} />
++            <Route path="/community"     element={<TeacherChatPage />} />
++            <Route path="/lesson"        element={<LessonPage />} />
++            <Route path="/syllabus"      element={<SyllabusPage />} />
++            <Route path="/marks"         element={back(<MarksPage />)} />
++            <Route path="/publish"       element={back(<PublishPage />)} />
++            <Route path="/notifications" element={back(<TeacherNotificationsPage />)} />
++            <Route path="/activity"      element={<Navigate to={`${ROOT}/lesson`} replace />} />
++            <Route path="/chat"          element={<Navigate to={`${ROOT}/community`} replace />} />
++          </Routes>
+         )}
+       </main>
+ 
+-      {/* ── Mobile Nav — 5 tabs ──────────────────────────── */}
+-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 px-3 pb-3">
+- <div className="bg-card border border-border rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.35)]">
+-          <div className="flex items-stretch px-1 py-1">
+-            {navItems.map((item) => {
+-              const active = isActive(item.path);
+-              return (
+-                <Link key={item.path} to={item.path} className="flex-1 min-w-0">
+-                  <div className={cn(
+-                    'flex flex-col items-center justify-center py-2 px-1 rounded-xl transition-all duration-300 gap-0.5',
+- active ? ACCENT.mobileActive : 'hover:bg-muted'
+-                  )}>
+-                    <item.icon className={cn('h-[18px] w-[18px] transition-all duration-300',
+-                      active ? `${ACCENT.text} ${ACCENT.iconGlow} scale-110` : 'text-muted-foreground'
+-                    )} />
+-                    <span className={cn('text-[9px] font-semibold leading-none truncate w-full text-center',
+-                      active ? ACCENT.text : 'text-muted-foreground'
+-                    )}>{item.shortLabel}</span>
+-                  </div>
+-                </Link>
+-              );
+-            })}
+-          </div>
+-        </div>
++      <nav data-bottom-nav
++        className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-2xl rounded-t-3xl border-t border-border bg-card px-2 pt-2 shadow-sm"
++        style={{ paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom))' }}>
++        {tabs.map(({ icon: Icon, label, to, end, also }) => (
++          <NavLink key={to} to={to} end={end}
++            className={({ isActive }) => cn(
++              'flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold',
++              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
++              isActive || also?.includes(location.pathname) ? 'text-primary' : 'text-muted-foreground',
++            )}>
++            <Icon className="h-6 w-6" strokeWidth={1.75} />
++            <span className="w-full truncate text-center">{label}</span>
++          </NavLink>
++        ))}
+       </nav>
+ 
+-      {/* ── iOS Profile Sheet ───────────────────────────── */}
+       <ProfileSheet
+         open={profileOpen} onClose={() => setProfileOpen(false)}
+         userName={userName} roleLabel={t('role_teacher')}
+-        accentFrom={ACCENT.from} accentTo={ACCENT.to}
+         onSignOut={handleSignOut}
++        showPreferences
+       />
+     </div>
+   );
+diff --git a/src/pages/teacher/ActivityPage.jsx b/src/pages/teacher/ActivityPage.jsx
+deleted file mode 100644
+index 9f28e90..0000000
+--- a/src/pages/teacher/ActivityPage.jsx
++++ /dev/null
+@@ -1,565 +0,0 @@
+-/**
+- * ActivityPage.jsx
+- * Teacher live activity: e-Logbook + Attendance Register.
+- *
+- * Validation layers:
+- *  1. Time window  — teacher must be in an active timetable period
+- *  2. Geolocation  — teacher must be within school.geo_radius_meters
+- *                    (skipped if school has no coordinates configured)
+- *  3. Duplicate    — if a logbook entry already exists for this period today,
+- *                    show the signed state instead of the blank form
+- *                    (persists across refreshes — re-checked on every mount)
+- */
+-import React, { useEffect, useState, useCallback } from 'react';
+-import { motion, AnimatePresence } from 'framer-motion';
+-import {
+-  Send, UserCheck, UserX, Loader2, Clock, BookOpen,
+-  ClipboardList, MapPin, CheckCircle2, XCircle, AlertTriangle,
+-  RefreshCw, Navigation, CheckCheck,
+-} from 'lucide-react';
+-import { supabase } from '@/lib/customSupabaseClient';
+-import { Input } from '@/components/ui/input';
+-import { Label } from '@/components/ui/label';
+-import { Textarea } from '@/components/ui/textarea';
+-import { useToast } from '@/components/ui/use-toast';
+-import { Helmet } from 'react-helmet';
+-import { useLanguage } from '@/contexts/LanguageContext';
+-import PageTransition from '@/components/PageTransition';
+-import { cn } from '@/lib/utils';
+-
+-/* ── Haversine distance (metres) ──────────────────────── */
+-function haversineMeters(lat1, lon1, lat2, lon2) {
+-  const R  = 6371000;
+-  const φ1 = (lat1 * Math.PI) / 180;
+-  const φ2 = (lat2 * Math.PI) / 180;
+-  const Δφ = ((lat2 - lat1) * Math.PI) / 180;
+-  const Δλ = ((lon2 - lon1) * Math.PI) / 180;
+-  const a  =
+-    Math.sin(Δφ / 2) ** 2 +
+-    Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) ** 2;
+-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+-}
+-
+-/* ── Geo status banner ────────────────────────────────── */
+-const GeoStatusBanner = ({ status, distance, radius, onRetry, t }) => {
+-  if (status === 'not_configured' || status === 'idle') return null;
+-
+-  const cfg = {
+-    checking: { icon: <Loader2 className="h-4 w-4 animate-spin" />, text: t('geoVerifying'),                                                               cls: 'bg-blue-500/10 border-blue-500/25 text-blue-400'   },
+-    verified: { icon: <CheckCircle2 className="h-4 w-4" />,          text: `${t('geoVerified')} · ${Math.round(distance ?? 0)} m`,                        cls: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400' },
+-    failed:   { icon: <XCircle className="h-4 w-4" />,               text: `${t('geoFailed')} (${Math.round(distance ?? 0)} m / ${radius} m)`,    cls: 'bg-red-500/10 border-red-500/25 text-red-400'      },
+-    denied:   { icon: <AlertTriangle className="h-4 w-4" />,         text: t('geoDenied'),                cls: 'bg-amber-500/10 border-amber-500/25 text-amber-400' },
+-    error:    { icon: <AlertTriangle className="h-4 w-4" />,         text: t('geoError'),                          cls: 'bg-amber-500/10 border-amber-500/25 text-amber-400' },
+-  }[status] ?? null;
+-
+-  if (!cfg) return null;
+-
+-  return (
+-    <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
+-      className={cn('flex items-start gap-3 p-3.5 rounded-xl border text-sm', cfg.cls)}>
+-      <span className="shrink-0 mt-0.5">{cfg.icon}</span>
+-      <span className="flex-1 leading-snug">{cfg.text}</span>
+-      {(status === 'failed' || status === 'denied' || status === 'error') && (
+-        <button onClick={onRetry} className="shrink-0 flex items-center gap-1 text-[11px] font-bold opacity-70 hover:opacity-100 transition-opacity">
+-          <RefreshCw className="h-3 w-3" /> {t('geoRetry')}
+-        </button>
+-      )}
+-    </motion.div>
+-  );
+-};
+-
+-/* ── Already-signed card ──────────────────────────────── */
+-const AlreadySignedCard = ({ entry, t }) => (
+-  <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
+-    className="glass rounded-2xl p-6 border border-emerald-500/30 bg-emerald-500/5 space-y-5">
+-    {/* Header */}
+-    <div className="flex items-center gap-3">
+-      <div className="h-12 w-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/25 flex items-center justify-center shrink-0">
+-        <CheckCheck className="h-6 w-6 text-emerald-400" />
+-      </div>
+-      <div>
+-        <p className="font-black text-base text-emerald-400">{t('alreadySigned')}</p>
+-        <p className="text-xs text-muted-foreground mt-0.5">
+-          {new Date(entry.created_at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
+-          {' · '}
+-          {new Date(entry.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
+-        </p>
+-      </div>
+-    </div>
+-
+-    {/* Entry details */}
+-    <div className="p-4 rounded-xl bg-white/4 border border-white/8 space-y-3">
+-      <div>
+-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 mb-1">{t('topicTaught')}</p>
+-        <p className="font-semibold text-sm">{entry.topic}</p>
+-      </div>
+-      {entry.sub_topics && (
+-        <div>
+-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70 mb-1">{t('subTopics')}</p>
+-          <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">{entry.sub_topics}</p>
+-        </div>
+-      )}
+-    </div>
+-
+-    {/* Status + geo */}
+-    <div className="flex items-center justify-between flex-wrap gap-2">
+-      <span className={cn(
+-        'text-xs font-bold px-3 py-1.5 rounded-full border',
+-        entry.status === 'completed' ? 'bg-green-500/15 text-green-400 border-green-500/25'
+-          : entry.status === 'viewed' ? 'bg-blue-500/15 text-blue-400 border-blue-500/25'
+-          : 'bg-yellow-500/15 text-yellow-400 border-yellow-500/25',
+-      )}>
+-        {entry.status === 'completed' ? t('reviewedByVP') : entry.status === 'viewed' ? t('seenByVP') : t('pendingVPReview')}
+-      </span>
+-      {entry.geo_verified && (
+-        <span className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold">
+-          <Navigation className="h-3 w-3" /> {t('locationVerifiedBadge')}
+-        </span>
+-      )}
+-    </div>
+-
+-    {/* VP comment */}
+-    {entry.vp_comment && (
+-      <div className="p-3.5 rounded-xl bg-blue-500/8 border border-blue-500/20">
+-        <p className="text-[10px] font-bold uppercase tracking-widest text-blue-400 mb-1.5">{t('vpComment')}</p>
+-        <p className="text-sm text-blue-200 leading-relaxed">{entry.vp_comment}</p>
+-      </div>
+-    )}
+-  </motion.div>
+-);
+-
+-/* ═══════════════════════════════════════════════════════ */
+-const ActivityPage = () => {
+-  const { toast } = useToast();
+-  const { t }     = useLanguage();
+-
+-  const [loading,        setLoading]        = useState(true);
+-  const [currentClass,   setCurrentClass]   = useState(null);
+-  const [students,       setStudents]       = useState([]);
+-  const [absentStudents, setAbsentStudents] = useState(new Set());
+-  const [logData,        setLogData]        = useState({ topic: '', subTopics: '' });
+-  const [submittingLog,  setSubmittingLog]  = useState(false);
+-  const [submittingAtt,  setSubmittingAtt]  = useState(false);
+-  const [activeTab,      setActiveTab]      = useState('elog');
+-
+-  // null = still loading | false = no entry found | object = entry found
+-  const [existingEntry,  setExistingEntry]  = useState(null);
+-
+-  const [geoStatus,   setGeoStatus]   = useState('idle');
+-  const [geoDistance, setGeoDistance] = useState(null);
+-  const [schoolGeo,   setSchoolGeo]   = useState(null);
+-
+-  const teacherId   = localStorage.getItem('userId');
+-  const schoolId    = localStorage.getItem('schoolId');
+-  const teacherName = localStorage.getItem('userName');
+-
+-  /* ── geolocation ────────────────────────────────────── */
+-  const checkGeo = useCallback((geo) => {
+-    if (!geo?.latitude || !geo?.longitude) { setGeoStatus('not_configured'); return; }
+-    if (!navigator.geolocation)            { setGeoStatus('denied');         return; }
+-    setGeoStatus('checking');
+-    navigator.geolocation.getCurrentPosition(
+-      (pos) => {
+-        const dist   = haversineMeters(pos.coords.latitude, pos.coords.longitude, geo.latitude, geo.longitude);
+-        const radius = geo.geo_radius_meters ?? 300;
+-        setGeoDistance(dist);
+-        setGeoStatus(dist <= radius ? 'verified' : 'failed');
+-      },
+-      (err) => setGeoStatus(err.code === 1 ? 'denied' : 'error'),
+-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 },
+-    );
+-  }, []);
+-
+-  /* ── main init ──────────────────────────────────────── */
+-  useEffect(() => {
+-    const init = async () => {
+-      try {
+-        setLoading(true);
+-
+-        /* 1. Active timetable period */
+-        const now         = new Date();
+-        const days        = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+-        const currentDay  = days[now.getDay()];
+-        const currentTime =
+-          `${String(now.getHours()).padStart(2,'0')}:` +
+-          `${String(now.getMinutes()).padStart(2,'0')}:` +
+-          `${String(now.getSeconds()).padStart(2,'0')}`;
+-
+-        const { data: timetable, error: ttErr } = await supabase
+-          .from('timetables').select('*, classes(id, name)')
+-          .eq('teacher_id', teacherId).eq('day_of_week', currentDay)
+-          .lte('start_time', currentTime).gte('end_time', currentTime)
+-          .maybeSingle();
+-
+-        if (ttErr && ttErr.code !== 'PGRST116') throw ttErr;
+-
+-        if (timetable) {
+-          setCurrentClass(timetable);
+-
+-          /* 2. Students */
+-          const { data: sts } = await supabase
+-            .from('students').select('*').eq('class_id', timetable.class_id).order('name');
+-          setStudents(sts || []);
+-
+-          /* 3. Check for existing logbook entry today for this class+subject+teacher
+-           *    Uses today's UTC boundaries so refresh never loses the state */
+-          const todayStart = new Date(); todayStart.setHours(0,0,0,0);
+-          const todayEnd   = new Date(); todayEnd.setHours(23,59,59,999);
+-
+-          const { data: existing } = await supabase
+-            .from('e_logbook_entries').select('*')
+-            .eq('teacher_id', parseInt(teacherId))
+-            .eq('class_id',   timetable.class_id)
+-            .eq('subject',    timetable.subject)
+-            .gte('created_at', todayStart.toISOString())
+-            .lte('created_at', todayEnd.toISOString())
+-            .order('created_at', { ascending: false })
+-            .limit(1)
+-            .maybeSingle();
+-
+-          // maybeSingle() returns null when nothing found, or the row
+-          setExistingEntry(existing ?? false);
+-        } else {
+-          setExistingEntry(false);
+-        }
+-
+-        /* 4. School geo */
+-        const { data: school } = await supabase
+-          .from('schools').select('latitude, longitude, geo_radius_meters')
+-          .eq('id', parseInt(schoolId)).maybeSingle();
+-
+-        const geo = school?.latitude ? school : null;
+-        setSchoolGeo(geo);
+-        if (timetable) checkGeo(geo);
+-
+-      } catch (err) {
+-        console.error(err);
+-      } finally {
+-        setLoading(false);
+-      }
+-    };
+-
+-    init();
+-  }, [teacherId, schoolId, checkGeo]);
+-
+-  const toggleAbsence = (matricule) => {
+-    setAbsentStudents((prev) => {
+-      const next = new Set(prev);
+-      next.has(matricule) ? next.delete(matricule) : next.add(matricule);
+-      return next;
+-    });
+-  };
+-
+-  const geoBlocking =
+-    schoolGeo?.latitude &&
+-    (geoStatus === 'failed' || geoStatus === 'denied' || geoStatus === 'error' || geoStatus === 'checking');
+-
+-  /* ── submit log ─────────────────────────────────────── */
+-  const handleSubmitLog = async (e) => {
+-    e.preventDefault();
+-    if (geoBlocking) {
+-      toast({ variant: 'destructive', title: t('geoRequired') || 'Location required', description: t('geoRequiredDesc') || 'You must be at school to sign the logbook.' });
+-      return;
+-    }
+-    setSubmittingLog(true);
+-    try {
+-      const { data: newEntry, error } = await supabase
+-        .from('e_logbook_entries')
+-        .insert({
+-          teacher_id:   parseInt(teacherId),
+-          class_id:     currentClass.class_id,
+-          subject:      currentClass.subject,
+-          topic:        logData.topic,
+-          sub_topics:   logData.subTopics,
+-          status:       'pending',
+-          school_id:    parseInt(schoolId),
+-          teacher_name: teacherName,
+-          geo_verified: geoStatus === 'verified',
+-          created_at:   new Date().toISOString(),
+-        })
+-        .select()
+-        .single();
+-      if (error) throw error;
+-      toast({ title: `✓ ${t('success')}`, description: t('logSuccess') });
+-      setLogData({ topic: '', subTopics: '' });
+-      // switch to confirmed state immediately — no need to refresh
+-      setExistingEntry(newEntry);
+-    } catch {
+-      toast({ variant: 'destructive', title: t('error'), description: t('logError') });
+-    } finally {
+-      setSubmittingLog(false);
+-    }
+-  };
+-
+-  /* ── submit attendance ──────────────────────────────── */
+-  const handleSubmitAttendance = async () => {
+-    if (geoBlocking) {
+-      toast({ variant: 'destructive', title: t('geoRequired') || 'Location required', description: t('geoRequiredDesc') || 'You must be at school to submit the register.' });
+-      return;
+-    }
+-    setSubmittingAtt(true);
+-    try {
+-      const absentees = Array.from(absentStudents);
+-      if (absentees.length > 0) {
+-        const { error } = await supabase.from('absences').insert(
+-          absentees.map((matricule) => ({
+-            student_matricule: matricule,
+-            class_id:          currentClass.class_id,
+-            teacher_id:        parseInt(teacherId),
+-            date:              new Date().toISOString().split('T')[0],
+-            hours:             1,
+-            status:            'unjustified',
+-            school_id:         parseInt(schoolId),
+-          })),
+-        );
+-        if (error) throw error;
+-      }
+-      toast({ title: `✓ ${t('success')}`, description: t('attendanceSuccess') });
+-      setAbsentStudents(new Set());
+-    } catch (err) {
+-      console.error(err);
+-      toast({ variant: 'destructive', title: t('error'), description: t('error') });
+-    } finally {
+-      setSubmittingAtt(false);
+-    }
+-  };
+-
+-  /* ── loading ────────────────────────────────────────── */
+-  if (loading) {
+-    return (
+-      <PageTransition>
+-        <div className="max-w-3xl mx-auto space-y-4">
+- <div className="h-8 w-48 rounded-xl bg-surface animate-pulse" />
+- <div className="h-14 rounded-2xl bg-surface animate-pulse" />
+- <div className="h-32 rounded-2xl bg-surface animate-pulse" />
+- <div className="h-64 rounded-2xl bg-surface animate-pulse" />
+-        </div>
+-      </PageTransition>
+-    );
+-  }
+-
+-  /* ── no active class ────────────────────────────────── */
+-  if (!currentClass) {
+-    return (
+-      <PageTransition>
+-        <div className="flex flex-col items-center justify-center h-[60vh] text-center gap-5">
+- <div className="p-6 rounded-3xl bg-surface">
+-            <Clock className="h-12 w-12 text-muted-foreground opacity-40" />
+-          </div>
+-          <div>
+-            <h2 className="text-2xl font-bold">{t('noActiveClass')}</h2>
+-            <p className="text-muted-foreground mt-2 max-w-sm">{t('noActiveClassDesc')}</p>
+-          </div>
+-        </div>
+-      </PageTransition>
+-    );
+-  }
+-
+-  /* ── main ───────────────────────────────────────────── */
+-  return (
+-    <>
+-      <Helmet>
+-        <title>{t('liveActivityTitle')} — CloudCampus</title>
+-        <meta name="description" content={t('liveActivityTitle')} />
+-      </Helmet>
+-      <PageTransition>
+-        <div className="max-w-3xl mx-auto space-y-6">
+-
+-          {/* Header */}
+-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
+-            <h1 className="text-3xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-teal-400">
+-              {t('liveActivityTitle')}
+-            </h1>
+-            <div className="flex items-center gap-2 mt-2">
+-              <span className="relative flex h-2.5 w-2.5">
+-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
+-              </span>
+-              <p className="text-sm font-semibold text-emerald-400">
+-                {currentClass.classes?.name} · {currentClass.subject}
+-              </p>
+-              <span className="text-xs text-muted-foreground">
+-                {currentClass.start_time?.slice(0,5)} – {currentClass.end_time?.slice(0,5)}
+-              </span>
+-            </div>
+-          </motion.div>
+-
+-          {/* Geo banner */}
+-          <GeoStatusBanner
+-            status={geoStatus}
+-            distance={geoDistance}
+-            radius={schoolGeo?.geo_radius_meters ?? 300}
+-            onRetry={() => checkGeo(schoolGeo)}
+-            t={t}
+-          />
+-
+-          {/* Tabs */}
+-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}
+-            className="flex gap-2 p-1 bg-white/4 border border-white/8 rounded-2xl w-fit">
+-            {[
+-              { id: 'elog',     label: t('eLogBook'),          icon: BookOpen      },
+-              { id: 'register', label: t('attendanceRegister'), icon: ClipboardList },
+-            ].map((tab) => (
+-              <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+-                className={cn(
+-                  'flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200',
+-                  activeTab === tab.id
+-                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25'
+- : 'text-muted-foreground hover:text-foreground hover:bg-muted',
+-                )}>
+-                <tab.icon className="h-4 w-4" />
+-                {tab.label}
+-                {/* small dot when logbook is already signed */}
+-                {tab.id === 'elog' && existingEntry && (
+-                  <span className="ml-0.5 h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
+-                )}
+-              </button>
+-            ))}
+-          </motion.div>
+-
+-          <AnimatePresence mode="wait">
+-
+-            {/* ── e-Log tab ───────────────────────────── */}
+-            {activeTab === 'elog' && (
+-              <motion.div key="elog"
+-                initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }}
+-                exit={{ opacity: 0, x: 12 }} transition={{ duration: 0.25 }}>
+-
+-                {existingEntry ? (
+-                  /* Already submitted — show card */
+-                  <AlreadySignedCard entry={existingEntry} t={t} />
+-                ) : (
+-                  /* Form */
+-                  <div className="glass rounded-2xl p-6 space-y-5">
+-                    <div className="flex items-center gap-3">
+-                      <div className="p-2.5 rounded-xl bg-emerald-500/15">
+-                        <BookOpen className="h-5 w-5 text-emerald-400" />
+-                      </div>
+-                      <div>
+-                        <h2 className="font-bold text-base">{t('eLogBook')}</h2>
+-                        <p className="text-xs text-muted-foreground">
+-                          {currentClass.classes?.name} · {currentClass.subject}
+-                        </p>
+-                      </div>
+-                      {schoolGeo?.latitude && (
+-                        <div className="ml-auto shrink-0">
+-                          {geoStatus === 'verified'       && <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full"><Navigation className="h-3 w-3" /> {t('geoInRange')}</span>}
+-                          {geoStatus === 'checking'       && <span className="flex items-center gap-1.5 text-xs font-semibold text-blue-400 bg-blue-500/10 border border-blue-500/20 px-2.5 py-1 rounded-full"><Loader2 className="h-3 w-3 animate-spin" /> {t('geoLocating')}</span>}
+-                          {!['verified','checking','not_configured','idle'].includes(geoStatus) && <span className="flex items-center gap-1.5 text-xs font-semibold text-red-400 bg-red-500/10 border border-red-500/20 px-2.5 py-1 rounded-full"><MapPin className="h-3 w-3" /> {t('geoOutOfRange')}</span>}
+-                        </div>
+-                      )}
+-                    </div>
+-
+-                    <form onSubmit={handleSubmitLog} className="space-y-4">
+-                      <div className="space-y-1.5">
+-                        <Label className="text-sm font-medium">{t('topicTaught')}</Label>
+-                        <Input value={logData.topic}
+-                          onChange={e => setLogData(p => ({ ...p, topic: e.target.value }))}
+-                          placeholder="e.g. Newton's Laws of Motion"
+- className="bg-surface border-border focus:border-emerald-500/50 rounded-xl h-11" required />
+-                      </div>
+-                      <div className="space-y-1.5">
+-                        <Label className="text-sm font-medium">{t('subTopics')}</Label>
+-                        <Textarea value={logData.subTopics}
+-                          onChange={e => setLogData(p => ({ ...p, subTopics: e.target.value }))}
+-                          placeholder="e.g. First Law, Inertia, Examples…"
+- className="bg-surface border-border focus:border-emerald-500/50 min-h-[100px] resize-none rounded-xl" />
+-                      </div>
+-
+-                      <button type="submit" disabled={submittingLog || geoBlocking}
+-                        className={cn(
+-                          'w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold shadow-lg transition-all active:scale-[0.98] disabled:opacity-60',
+-                          geoBlocking
+- ? 'bg-surface text-muted-foreground cursor-not-allowed'
+-                            : 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-emerald-500/25',
+-                        )}>
+-                        {submittingLog
+-                          ? <><Loader2 className="h-4 w-4 animate-spin" /> {t('submitting')}</>
+-                          : geoBlocking
+-                            ? <><MapPin className="h-4 w-4" /> {t('geoRequired') || 'Location required'}</>
+-                            : <><Send className="h-4 w-4" /> {t('signSendVP')}</>}
+-                      </button>
+-                    </form>
+-                  </div>
+-                )}
+-              </motion.div>
+-            )}
+-
+-            {/* ── Attendance tab ───────────────────────── */}
+-            {activeTab === 'register' && (
+-              <motion.div key="register"
+-                initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }}
+-                exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.25 }}>
+-                <div className="glass rounded-2xl p-6 space-y-5">
+-                  <div className="flex items-center justify-between">
+-                    <div className="flex items-center gap-3">
+-                      <div className="p-2.5 rounded-xl bg-teal-500/15">
+-                        <ClipboardList className="h-5 w-5 text-teal-400" />
+-                      </div>
+-                      <div>
+-                        <h2 className="font-bold text-base">{t('attendanceRegister')}</h2>
+-                        <p className="text-xs text-muted-foreground">{t('attendanceNote')}</p>
+-                      </div>
+-                    </div>
+-                    {absentStudents.size > 0 && (
+-                      <span className="px-3 py-1 rounded-full bg-red-500/15 text-red-400 text-xs font-bold border border-red-500/25">
+-                        {absentStudents.size} {t('absent_count')}
+-                      </span>
+-                    )}
+-                  </div>
+-
+-                  <div className="space-y-2 max-h-[50vh] overflow-y-auto pr-1">
+-                    {students.map((student, idx) => {
+-                      const isAbsent = absentStudents.has(student.matricule);
+-                      return (
+-                        <motion.div key={student.matricule}
+-                          initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
+-                          transition={{ delay: idx * 0.02 }}
+-                          onClick={() => toggleAbsence(student.matricule)}
+-                          className={cn(
+-                            'flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition-all active:scale-[0.99]',
+- isAbsent ? 'bg-red-500/8 border-red-500/30' : 'bg-white/3 border-white/6 hover:bg-muted hover:border-white/12',
+-                          )}>
+-                          <div className="flex items-center gap-3">
+-                            <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center transition-colors', isAbsent ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/15 text-emerald-400')}>
+-                              {isAbsent ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
+-                            </div>
+-                            <div>
+-                              <p className="font-medium text-sm">{student.name}</p>
+-                              <p className="text-xs text-muted-foreground">{student.matricule}</p>
+-                            </div>
+-                          </div>
+-                          <span className={cn('text-xs font-semibold', isAbsent ? 'text-red-400' : 'text-emerald-400')}>
+-                            {isAbsent ? t('absent') : t('present')}
+-                          </span>
+-                        </motion.div>
+-                      );
+-                    })}
+-                  </div>
+-
+-                  <button onClick={handleSubmitAttendance} disabled={submittingAtt || geoBlocking}
+-                    className={cn(
+-                      'w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold transition-all active:scale-[0.98] disabled:opacity-60',
+-                      geoBlocking
+- ? 'bg-surface text-muted-foreground cursor-not-allowed'
+-                        : absentStudents.size > 0
+-                          ? 'bg-gradient-to-r from-red-500 to-rose-500 text-white shadow-lg shadow-red-500/25'
+-                          : 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25',
+-                    )}>
+-                    {submittingAtt
+-                      ? <><Loader2 className="h-4 w-4 animate-spin" /> {t('submitting')}</>
+-                      : geoBlocking
+-                        ? <><MapPin className="h-4 w-4" /> {t('geoRequired') || 'Location required'}</>
+-                        : <><Send className="h-4 w-4" /> {t('submitAttendance')} ({absentStudents.size} {t('absent_count')})</>}
+-                  </button>
+-                </div>
+-              </motion.div>
+-            )}
+-          </AnimatePresence>
+-        </div>
+-      </PageTransition>
+-    </>
+-  );
+-};
+-
+-export default ActivityPage;
+diff --git a/src/pages/teacher/TeacherHomePage.jsx b/src/pages/teacher/TeacherHomePage.jsx
+deleted file mode 100644
+index 7e384ec..0000000
+--- a/src/pages/teacher/TeacherHomePage.jsx
++++ /dev/null
+@@ -1,247 +0,0 @@
+-import React, { useEffect, useState, useCallback } from 'react';
+-import { motion } from 'framer-motion';
+-import { Calendar, BookOpen, Clock, Bell, ChevronRight, Activity, GraduationCap, Upload } from 'lucide-react';
+-import { supabase } from '@/lib/customSupabaseClient';
+-import { Helmet } from 'react-helmet';
+-import { useNavigate } from 'react-router-dom';
+-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+-import PageTransition from '@/components/PageTransition';
+-import { ChartSkeleton } from '@/components/Skeletons';
+-import { useLanguage } from '@/contexts/LanguageContext';
+-import { cn } from '@/lib/utils';
+-
+-const GlassTooltip = ({ active, payload, label }) => {
+-  if (!active || !payload?.length) return null;
+-  return (
+-    <div className="bg-card border border-border rounded-xl px-3 py-2 text-sm">
+-      <p className="font-medium mb-1">{label}</p>
+-      {payload.map((p, i) => (
+-        <p key={i} className="font-medium text-muted-foreground">{p.name}: {p.value}</p>
+-      ))}
+-    </div>
+-  );
+-};
+-
+-const TeacherHomePage = ({ unreadCount = 0 }) => {
+-  const navigate  = useNavigate();
+-  const { t }     = useLanguage();
+-  const [loading, setLoading]       = useState(true);
+-  const [timetable, setTimetable]   = useState([]);
+-  const [logTrend, setLogTrend]     = useState([]);
+-
+-  const teacherId = localStorage.getItem('userId');
+-  const userName  = localStorage.getItem('userName') || 'Teacher';
+-
+-  const load = useCallback(async () => {
+-    if (!teacherId) return;
+-    setLoading(true);
+-    try {
+-      const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+-      const currentDay = days[new Date().getDay()];
+-
+-      const [{ data: ttData }, { data: logs }] = await Promise.all([
+-        supabase.from('timetables').select('*, classes(name)')
+-          .eq('teacher_id', teacherId).eq('day_of_week', currentDay).order('start_time'),
+-        supabase.from('e_logbook_entries').select('created_at')
+-          .eq('teacher_id', teacherId).order('created_at', { ascending: true }),
+-      ]);
+-
+-      setTimetable(ttData || []);
+-
+-      /* log trend by month */
+-      const monthMap = {};
+-      (logs || []).forEach(l => {
+-        const m = new Date(l.created_at).toLocaleString('default', { month: 'short' });
+-        monthMap[m] = (monthMap[m] || 0) + 1;
+-      });
+-      const trend = Object.entries(monthMap).slice(-6).map(([month, count]) => ({ month, count }));
+-      setLogTrend(trend.length ? trend : [{ month: '—', count: 0 }]);
+-    } catch (err) { console.error(err); }
+-    finally { setLoading(false); }
+-  }, [teacherId]);
+-
+-  useEffect(() => { load(); }, [load]);
+-
+-  const hour     = new Date().getHours();
+-  const greeting = hour < 12 ? t('goodMorning') : hour < 17 ? t('goodAfternoon') : t('goodEvening');
+-
+-  /* current active period */
+-  const now = new Date();
+-  const currentTime = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+-
+-  return (
+-    <>
+-      <Helmet>
+-        <title>{t('teacherDashboard')} · CloudCampus</title>
+-        <meta name="description" content={t('portalTagTeacher')} />
+-      </Helmet>
+-      <PageTransition>
+-        <div className="max-w-3xl mx-auto space-y-4">
+-
+-          {/* ── Greeting ──────────────────────────────── */}
+-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
+-            <div className="flex items-center justify-between gap-3">
+-              <div className="min-w-0">
+-                <h1 className="text-xl font-display font-bold tracking-tight truncate">
+-                  {greeting}!
+-                </h1>
+-                <p className="text-sm text-muted-foreground mt-0.5 truncate">
+-                  <span className="font-medium text-foreground">{userName}</span> · {t('role_teacher')}
+-                </p>
+-              </div>
+-              <div className="flex items-center gap-2 text-xs text-muted-foreground bg-surface border border-border px-3 py-1.5 rounded-full shrink-0">
+-                <Calendar className="h-3.5 w-3.5" />
+-                {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
+-              </div>
+-            </div>
+-          </motion.div>
+-
+-          {/* ── Notification CTA ─────────────────────── */}
+-          <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1 }}>
+-            <button
+-              onClick={() => navigate('/dashboard/teacher/notifications')}
+-              className={cn(
+-                'w-full flex items-center gap-3 rounded-xl border bg-card p-3 transition-all hover:bg-muted active:scale-[0.99]',
+-                unreadCount > 0 ? 'border-primary' : 'border-border'
+-              )}
+-            >
+-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
+-                <Bell className="h-5 w-5" />
+-              </span>
+-              <span className="flex-1 text-left min-w-0">
+-                <span className="flex items-center gap-2">
+-                  <span className="text-sm font-medium leading-tight">{t('adminNotifications')}</span>
+-                  {unreadCount > 0 && (
+-                    <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold">
+-                      {unreadCount}
+-                    </span>
+-                  )}
+-                </span>
+-                <span className="block text-xs text-muted-foreground truncate">{t('adminNotificationsDesc')}</span>
+-              </span>
+-              <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+-            </button>
+-          </motion.div>
+-
+-          {/* ── Timetable ─────────────────────────────── */}
+-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+-            <div className="border border-border bg-card rounded-xl p-3 space-y-3">
+-              <div className="flex items-center justify-between">
+-                <div>
+-                  <h3 className="font-semibold text-sm">{t('todaysTimetable')}</h3>
+-                  <p className="text-xs text-muted-foreground">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+-                </div>
+-                <div className="p-2 rounded-lg bg-primary/10 text-primary">
+-                  <Clock className="h-4 w-4" />
+-                </div>
+-              </div>
+-              {loading ? (
+-                <div className="space-y-2">
+-                  {[0,1,2].map(i => <div key={i} className="h-14 rounded-xl bg-surface animate-pulse" />)}
+-                </div>
+-              ) : timetable.length === 0 ? (
+-                <div className="flex flex-col items-center justify-center py-8 gap-3 text-center">
+-                  <div className="p-3 rounded-xl bg-surface"><Clock className="h-6 w-6 text-muted-foreground opacity-30" /></div>
+-                  <p className="text-sm text-muted-foreground">{t('noClassesScheduled')}</p>
+-                </div>
+-              ) : (
+-                <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+-                  {timetable.map((slot) => {
+-                    const isNow = slot.start_time?.slice(0,5) <= currentTime && slot.end_time?.slice(0,5) >= currentTime;
+-                    return (
+-                      <div key={slot.id} className={cn(
+-                        'flex items-center gap-3 p-3 rounded-xl border transition-all',
+-                        isNow
+-                          ? 'bg-primary/10 border-primary'
+-                          : 'bg-surface border-border'
+-                      )}>
+-                        <div className={cn('p-2 rounded-lg shrink-0', isNow ? 'bg-primary/10 text-primary' : 'bg-card text-muted-foreground')}>
+-                          <Clock className="h-4 w-4" />
+-                        </div>
+-                        <div className="flex-1 min-w-0">
+-                          <p className="font-medium text-sm truncate">{slot.classes?.name}</p>
+-                          <p className="text-xs text-muted-foreground">{slot.subject}</p>
+-                        </div>
+-                        <div className="text-right shrink-0">
+-                          <p className={cn('text-xs font-medium', isNow ? 'text-primary' : 'text-muted-foreground')}>
+-                            {slot.start_time?.slice(0,5)} – {slot.end_time?.slice(0,5)}
+-                          </p>
+-                          {isNow && <p className="text-[10px] text-primary font-semibold">● {t('teacherHomeNow')}</p>}
+-                        </div>
+-                      </div>
+-                    );
+-                  })}
+-                </div>
+-              )}
+-            </div>
+-          </motion.div>
+-
+-          {/* ── Quick actions ─────────────────────────── */}
+-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+-            <div className="border border-border bg-card rounded-xl p-3 space-y-3">
+-              <div>
+-                <h3 className="font-semibold text-sm">{t('quickActions')}</h3>
+-                <p className="text-xs text-muted-foreground">{t('jumpToSection')}</p>
+-              </div>
+-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+-                {[
+-                  { icon: Activity,      label: t('liveActivity'), sub: t('teacherHomeELogRegister'),      path: '/dashboard/teacher/activity' },
+-                  { icon: GraduationCap, label: t('marks'),        sub: t('teacherHomeEnterMarks'),        path: '/dashboard/teacher/marks'    },
+-                  { icon: Upload,        label: t('publish'),      sub: t('teacherHomeDocsNotifications'), path: '/dashboard/teacher/publish'  },
+-                ].map((item) => (
+-                  <button key={item.path} onClick={() => navigate(item.path)}
+-                    className="flex items-center gap-3 p-3 rounded-xl border border-border bg-surface hover:bg-muted transition-all active:scale-[0.99] text-left">
+-                    <span className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
+-                      <item.icon className="h-4 w-4" />
+-                    </span>
+-                    <span className="flex-1 min-w-0">
+-                      <span className="block text-sm font-medium leading-tight truncate">{item.label}</span>
+-                      <span className="block text-xs text-muted-foreground truncate">{item.sub}</span>
+-                    </span>
+-                    <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+-                  </button>
+-                ))}
+-              </div>
+-            </div>
+-          </motion.div>
+-
+-          {/* ── e-Log activity curve ──────────────────── */}
+-          {loading ? <ChartSkeleton /> : (
+-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
+-              <div className="border border-border bg-card rounded-xl p-3 space-y-3 text-primary">
+-                <div className="flex items-center justify-between">
+-                  <div>
+-                    <h3 className="font-semibold text-sm text-foreground">{t('teacherHomeELogActivity')}</h3>
+-                    <p className="text-xs text-muted-foreground">{t('teacherHomeEntriesPerMonth')}</p>
+-                  </div>
+-                  <div className="p-2 rounded-lg bg-primary/10">
+-                    <BookOpen className="h-4 w-4" />
+-                  </div>
+-                </div>
+-                <ResponsiveContainer width="100%" height={140}>
+-                  <AreaChart data={logTrend} margin={{ top: 5, right: 5, bottom: 0, left: -20 }}>
+-                    <defs>
+-                      <linearGradient id="logGrad" x1="0" y1="0" x2="0" y2="1">
+-                        <stop offset="5%"  stopColor="currentColor" stopOpacity={0.25} />
+-                        <stop offset="95%" stopColor="currentColor" stopOpacity={0} />
+-                      </linearGradient>
+-                    </defs>
+-                    <CartesianGrid strokeDasharray="3 3" stroke="currentColor" strokeOpacity={0.1} />
+-                    <XAxis dataKey="month" tick={{ fontSize: 10, fill: 'currentColor' }} axisLine={false} tickLine={false} />
+-                    <YAxis tick={{ fontSize: 10, fill: 'currentColor' }} axisLine={false} tickLine={false} />
+-                    <Tooltip content={<GlassTooltip />} />
+-                    <Area type="monotone" dataKey="count" name={t('teacherHomeLogs')} stroke="currentColor" strokeWidth={2.5}
+-                      fill="url(#logGrad)" dot={{ fill: 'currentColor', r: 3, strokeWidth: 0 }} activeDot={{ r: 5, strokeWidth: 0 }} />
+-                  </AreaChart>
+-                </ResponsiveContainer>
+-              </div>
+-            </motion.div>
+-          )}
+-
+-        </div>
+-      </PageTransition>
+-    </>
+-  );
+-};
+-
+-export default TeacherHomePage;
+diff --git a/src/pages/teacher/home/AcademicPage.jsx b/src/pages/teacher/home/AcademicPage.jsx
+new file mode 100644
+index 0000000..ee6cb12
+--- /dev/null
++++ b/src/pages/teacher/home/AcademicPage.jsx
+@@ -0,0 +1,24 @@
++import React from 'react';
++import { useNavigate } from 'react-router-dom';
++import { Helmet } from 'react-helmet';
++import { GraduationCap, Upload } from 'lucide-react';
++import { useLanguage } from '@/contexts/LanguageContext';
++import { ListCard, ListRow } from '@/components/ui/kit';
++
++/* Holding page until the Academic tab is designed: keeps marks and publishing reachable. */
++const AcademicPage = () => {
++  const { t } = useLanguage();
++  const navigate = useNavigate();
++  return (
++    <>
++      <Helmet><title>{t('th_academic')} · CloudCampus</title></Helmet>
++      <h1 className="mb-4 text-xl font-bold">{t('th_academic')}</h1>
++      <ListCard>
++        <ListRow icon={GraduationCap} title={t('marks')} onClick={() => navigate('/dashboard/teacher/marks')} />
++        <ListRow icon={Upload} title={t('publish')} onClick={() => navigate('/dashboard/teacher/publish')} />
++      </ListCard>
++    </>
++  );
++};
++
++export default AcademicPage;
+diff --git a/src/pages/teacher/home/CalendarPage.jsx b/src/pages/teacher/home/CalendarPage.jsx
+new file mode 100644
+index 0000000..fda85c9
+--- /dev/null
++++ b/src/pages/teacher/home/CalendarPage.jsx
+@@ -0,0 +1,65 @@
++import React, { useState } from 'react';
++import { Helmet } from 'react-helmet';
++import { useLanguage } from '@/contexts/LanguageContext';
++import useTeacherSchedule, { useNow } from '@/hooks/useTeacherSchedule';
++import { DAY_NAMES, hhmm, isRunning, slotsForDay } from '@/lib/teacherLessons';
++import { ListSkeleton } from '@/components/ui/kit';
++import { cn } from '@/lib/utils';
++import { LoadError } from './shared';
++
++const CalendarPage = () => {
++  const { t } = useLanguage();
++  const now = useNow();
++  const today = DAY_NAMES[now.getDay()];
++  const { timetable, loading, error, reload } = useTeacherSchedule(now);
++  const [day, setDay] = useState(today);
++
++  /* Monday to Friday, plus a weekend day only if it is today or has lessons. */
++  const days = [...DAY_NAMES.slice(1), DAY_NAMES[0]].filter(
++    (d, i) => i < 5 || d === today || timetable.some((s) => s.day_of_week === d),
++  );
++  const slots = slotsForDay(timetable, day);
++
++  return (
++    <>
++      <Helmet><title>{t('th_calendar')} · CloudCampus</title></Helmet>
++      <h1 className="mb-4 text-xl font-bold">{t('th_myTimetable')}</h1>
++      <div role="group" className="mb-4 flex gap-2 overflow-x-auto pb-1">
++        {days.map((d) => (
++          <button key={d} type="button" aria-pressed={d === day} onClick={() => setDay(d)}
++            className={cn('min-h-[56px] min-w-[52px] flex-1 rounded-2xl text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
++              d === day ? 'bg-board text-white' : 'bg-card text-muted-foreground')}>
++            {t(`day_${d.toLowerCase()}`).slice(0, 3)}
++            <span className={cn('mx-auto mt-1 block h-1.5 w-1.5 rounded-full', d === today ? 'bg-leaf' : 'bg-transparent')} />
++          </button>
++        ))}
++      </div>
++
++      {loading ? <ListSkeleton rows={4} /> : error ? <LoadError onRetry={reload} /> : slots.length === 0 ? (
++        <p className="rounded-2xl bg-card p-5 text-sm text-muted-foreground">{t('th_noClassThatDay')}</p>
++      ) : (
++        <ol className="space-y-3">
++          {slots.map((slot) => {
++            const running = day === today && isRunning(slot, now);
++            return (
++              <li key={slot.id} className={cn('flex gap-4 rounded-2xl p-4', running ? 'bg-board text-white' : 'bg-card')}>
++                <div className="w-14 shrink-0 text-sm font-bold">
++                  <p>{hhmm(slot.start_time)}</p>
++                  <p className={running ? 'text-white/60' : 'text-muted-foreground'}>{hhmm(slot.end_time)}</p>
++                </div>
++                <div className={cn('min-w-0 flex-1 border-l-2 pl-4', running ? 'border-leaf' : 'border-primary')}>
++                  <p className="truncate font-bold">{slot.subject}</p>
++                  <p className={cn('truncate text-sm', running ? 'text-leaf' : 'text-muted-foreground')}>
++                    {slot.classes?.name}{running ? ` · ${t('th_now')}` : ''}
++                  </p>
++                </div>
++              </li>
++            );
++          })}
++        </ol>
++      )}
++    </>
++  );
++};
++
++export default CalendarPage;
+diff --git a/src/pages/teacher/home/LessonPage.jsx b/src/pages/teacher/home/LessonPage.jsx
+new file mode 100644
+index 0000000..2d3913c
+--- /dev/null
++++ b/src/pages/teacher/home/LessonPage.jsx
+@@ -0,0 +1,248 @@
++import React, { useEffect, useState } from 'react';
++import { useSearchParams } from 'react-router-dom';
++import { Helmet } from 'react-helmet';
++import { Check, Loader2, MapPin, UserX } from 'lucide-react';
++import { supabase } from '@/lib/customSupabaseClient';
++import { useLanguage } from '@/contexts/LanguageContext';
++import { useToast } from '@/components/ui/use-toast';
++import useTeacherSchedule, { useNow } from '@/hooks/useTeacherSchedule';
++import useCampusCheck from '@/hooks/useCampusCheck';
++import { hhmm, localDate, todayLessons } from '@/lib/teacherLessons';
++import { ListSkeleton, Segmented } from '@/components/ui/kit';
++import { cn } from '@/lib/utils';
++import { BackHeader, LoadError } from './shared';
++
++const field = 'w-full rounded-xl border border-input bg-card px-3 py-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
++const submit = 'flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-board text-sm font-bold text-white disabled:opacity-40';
++
++const Done = ({ text }) => (
++  <div className="flex items-center gap-3 rounded-2xl bg-primary-soft p-4 text-sm font-bold text-primary">
++    <Check className="h-5 w-5 shrink-0" />{text}
++  </div>
++);
++
++/* ── logbook ───────────────────────────────────────────── */
++const Logbook = ({ lesson, campus, onSaved }) => {
++  const { t } = useLanguage();
++  const { toast } = useToast();
++  const [topic, setTopic] = useState('');
++  const [subTopics, setSubTopics] = useState('');
++  const [planned, setPlanned] = useState([]);
++  const [plannedId, setPlannedId] = useState('');
++  const [saving, setSaving] = useState(false);
++  const teacherId = parseInt(localStorage.getItem('userId'), 10);
++  const schoolId = parseInt(localStorage.getItem('schoolId'), 10);
++
++  /* Lessons still to teach in the syllabus, if the teacher built one. */
++  useEffect(() => {
++    supabase.from('syllabus_chapters').select('title, position, syllabus_lessons(id, title, position, taught_at)')
++      .eq('teacher_id', teacherId).eq('class_id', lesson.class_id).eq('subject', lesson.subject).order('position')
++      .then(({ data }) => setPlanned((data || []).flatMap((c) =>
++        [...c.syllabus_lessons].sort((a, b) => a.position - b.position)
++          .filter((l) => !l.taught_at).map((l) => ({ ...l, chapter: c.title })))));
++  }, [teacherId, lesson.class_id, lesson.subject]);
++
++  const pick = (id) => {
++    setPlannedId(id);
++    const item = planned.find((p) => p.id === id);
++    if (item) { setTopic(item.chapter); setSubTopics(item.title); }
++  };
++
++  const save = async (e) => {
++    e.preventDefault();
++    if (!campus.allowed || !topic.trim()) return;
++    setSaving(true);
++    const { error } = await supabase.from('e_logbook_entries').insert({
++      teacher_id: teacherId,
++      class_id: lesson.class_id,
++      subject: lesson.subject,
++      topic: topic.trim(),
++      sub_topics: subTopics.trim(),
++      status: 'pending',
++      school_id: schoolId,
++      teacher_name: localStorage.getItem('userName'),
++      geo_verified: campus.verified,
++      created_at: new Date().toISOString(),
++    });
++    if (error) {
++      toast({ variant: 'destructive', title: t('error'), description: t('logError') });
++    } else {
++      if (plannedId) {
++        const { error: markError } = await supabase.from('syllabus_lessons')
++          .update({ taught_at: new Date().toISOString() }).eq('id', plannedId);
++        if (markError) toast({ variant: 'destructive', title: t('error'), description: t('th_syllabusNotTicked') });
++      }
++      toast({ title: t('success'), description: t('logSuccess') });
++      await onSaved();
++    }
++    setSaving(false);
++  };
++
++  if (lesson.logged) return <Done text={t('th_logbookSigned')} />;
++
++  return (
++    <form onSubmit={save} className="space-y-4">
++      {planned.length > 0 && (
++        <label className="block space-y-1.5 text-sm font-semibold">
++          {t('th_fromSyllabus')}
++          <select className={field} value={plannedId} onChange={(e) => pick(e.target.value)}>
++            <option value="">{t('th_chooseLesson')}</option>
++            {planned.map((p) => <option key={p.id} value={p.id}>{p.chapter}: {p.title}</option>)}
++          </select>
++        </label>
++      )}
++      <label className="block space-y-1.5 text-sm font-semibold">
++        {t('th_topic')}
++        <input className={field} value={topic} onChange={(e) => setTopic(e.target.value)} required />
++      </label>
++      <label className="block space-y-1.5 text-sm font-semibold">
++        {t('th_subtopics')}
++        <textarea className={field} rows={4} value={subTopics} onChange={(e) => setSubTopics(e.target.value)} />
++      </label>
++      <button type="submit" className={submit} disabled={saving || !campus.allowed}>
++        {saving && <Loader2 className="h-4 w-4 animate-spin" />}{t('th_signLogbook')}
++      </button>
++    </form>
++  );
++};
++
++/* ── register ──────────────────────────────────────────── */
++const Register = ({ lesson, campus, trackable, now, onSaved }) => {
++  const { t } = useLanguage();
++  const { toast } = useToast();
++  const [students, setStudents] = useState(null);
++  const [failed, setFailed] = useState(false);
++  const [absent, setAbsent] = useState(() => new Set());
++  const [saving, setSaving] = useState(false);
++  const [savedHere, setSavedHere] = useState(false);
++  const teacherId = parseInt(localStorage.getItem('userId'), 10);
++  const schoolId = parseInt(localStorage.getItem('schoolId'), 10);
++
++  useEffect(() => {
++    supabase.from('students').select('matricule, name').eq('class_id', lesson.class_id).order('name')
++      .then(({ data, error }) => { if (error) setFailed(true); else setStudents(data || []); });
++  }, [lesson.class_id]);
++
++  const toggle = (id) => setAbsent((prev) => {
++    const next = new Set(prev);
++    if (next.has(id)) next.delete(id); else next.add(id);
++    return next;
++  });
++
++  const save = async () => {
++    if (!campus.allowed || saving) return;
++    setSaving(true);
++    let claimed = null;
++    try {
++      /* Claim the lesson first: the unique key stops a second save. */
++      if (trackable) {
++        const { data, error } = await supabase.from('register_submissions').insert({
++          school_id: schoolId, teacher_id: teacherId, class_id: lesson.class_id,
++          timetable_id: String(lesson.id), lesson_date: localDate(now), absent_count: absent.size,
++        }).select('id').single();
++        if (error?.code === '23505') { await onSaved(); return; }
++        if (error) throw error;
++        claimed = data.id;
++      }
++      if (absent.size > 0) {
++        const { error } = await supabase.from('absences').insert([...absent].map((matricule) => ({
++          student_matricule: matricule,
++          class_id: lesson.class_id,
++          teacher_id: teacherId,
++          date: new Date().toISOString().split('T')[0],
++          hours: 1,
++          status: 'unjustified',
++          school_id: schoolId,
++        })));
++        if (error) throw error;
++      }
++      setSavedHere(true);
++      toast({ title: t('success'), description: t('attendanceSuccess') });
++      await onSaved();
++    } catch (err) {
++      console.error(err);
++      if (claimed) await supabase.from('register_submissions').delete().eq('id', claimed);
++      toast({ variant: 'destructive', title: t('error'), description: t('th_registerError') });
++    } finally {
++      setSaving(false);
++    }
++  };
++
++  if (lesson.registered || savedHere) return <Done text={t('th_registerSaved')} />;
++  if (failed) return <p role="alert" className="rounded-2xl bg-card p-4 text-sm">{t('th_loadError')}</p>;
++  if (students === null) return <ListSkeleton rows={6} />;
++  if (students.length === 0) return <p className="rounded-2xl bg-card p-4 text-sm">{t('noStudentsEnrolled')}</p>;
++
++  return (
++    <div>
++      <p className="mb-3 text-sm text-muted-foreground">{t('th_tapAbsent')}</p>
++      <ul className="space-y-2">
++        {students.map((s) => {
++          const away = absent.has(s.matricule);
++          return (
++            <li key={s.matricule}>
++              <button type="button" aria-pressed={away} onClick={() => toggle(s.matricule)}
++                className={cn('flex min-h-[52px] w-full items-center gap-3 rounded-2xl border px-4 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
++                  away ? 'border-bad bg-bad-soft' : 'border-transparent bg-card')}>
++                <span className="min-w-0 flex-1 truncate font-semibold">{s.name}</span>
++                {away
++                  ? <span className="flex items-center gap-1 text-sm font-bold text-bad"><UserX className="h-4 w-4" />{t('th_absent')}</span>
++                  : <span className="text-sm text-muted-foreground">{t('th_present')}</span>}
++              </button>
++            </li>
++          );
++        })}
++      </ul>
++      <div className="sticky bottom-[88px] mt-4 bg-background py-2">
++        <button type="button" onClick={save} className={submit} disabled={saving || !campus.allowed}>
++          {saving && <Loader2 className="h-4 w-4 animate-spin" />}
++          {t('th_saveRegister').replace('{n}', absent.size)}
++        </button>
++      </div>
++    </div>
++  );
++};
++
++const LessonPage = () => {
++  const { t } = useLanguage();
++  const now = useNow();
++  const [params, setParams] = useSearchParams();
++  const tab = params.get('tab') === 'register' ? 'register' : 'elog';
++  const { timetable, logs, registers, loading, error, reload } = useTeacherSchedule(now);
++  const lesson = todayLessons(timetable, logs, registers, now).find((l) => l.running);
++  const campus = useCampusCheck(Boolean(lesson));
++  const blocked = {
++    checking: t('th_checkingLocation'), outside: t('th_notOnCampus'),
++    denied: t('th_locationDenied'), error: t('th_locationError'),
++  }[campus.status];
++
++  return (
++    <>
++      <Helmet><title>{t('th_currentClass')} · CloudCampus</title></Helmet>
++      <BackHeader to="/dashboard/teacher"
++        title={lesson ? lesson.subject : t('th_currentClass')}
++        subtitle={lesson && `${lesson.classes?.name} · ${t('th_till')} ${hhmm(lesson.end_time)}`} />
++      {loading ? <ListSkeleton rows={4} /> : error ? <LoadError onRetry={reload} /> : !lesson ? (
++        <p className="rounded-2xl bg-card p-5 text-sm text-muted-foreground">{t('noActiveClassDesc')}</p>
++      ) : (
++        <div className="space-y-4">
++          <Segmented value={tab} onChange={(v) => setParams({ tab: v }, { replace: true })}
++            options={[{ value: 'elog', label: t('th_logbook') }, { value: 'register', label: t('th_register') }]} />
++          {blocked && (
++            <div role="status" className="flex items-center gap-2 rounded-2xl bg-bad-soft p-3 text-sm">
++              <MapPin className="h-4 w-4 shrink-0" /><span className="flex-1">{blocked}</span>
++              {campus.status !== 'checking' && <button type="button" onClick={campus.retry} className="min-h-[32px] font-bold underline">{t('th_retry')}</button>}
++            </div>
++          )}
++          {/* Both stay mounted so typed text and ticked names survive a tab switch. */}
++          <div hidden={tab !== 'elog'}><Logbook key={lesson.id} lesson={lesson} campus={campus} onSaved={reload} /></div>
++          <div hidden={tab !== 'register'}>
++            <Register key={lesson.id} lesson={lesson} campus={campus} trackable={registers !== null} now={now} onSaved={reload} />
++          </div>
++        </div>
++      )}
++    </>
++  );
++};
++
++export default LessonPage;
+diff --git a/src/pages/teacher/home/SyllabusPage.jsx b/src/pages/teacher/home/SyllabusPage.jsx
+new file mode 100644
+index 0000000..ebcd31e
+--- /dev/null
++++ b/src/pages/teacher/home/SyllabusPage.jsx
+@@ -0,0 +1,178 @@
++import React, { useCallback, useEffect, useState } from 'react';
++import { useSearchParams } from 'react-router-dom';
++import { Helmet } from 'react-helmet';
++import { CheckCircle2, ChevronDown, Circle, Plus, Trash2 } from 'lucide-react';
++import { supabase } from '@/lib/customSupabaseClient';
++import { useLanguage } from '@/contexts/LanguageContext';
++import { useToast } from '@/components/ui/use-toast';
++import { ListSkeleton } from '@/components/ui/kit';
++import { cn } from '@/lib/utils';
++import { BackHeader, LoadError } from './shared';
++
++const field = 'w-full min-w-0 rounded-xl border border-input bg-card px-3 py-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
++const addButton = 'flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl bg-board px-4 text-sm font-bold text-white disabled:opacity-40';
++
++const SyllabusPage = () => {
++  const { t, formatDate } = useLanguage();
++  const { toast } = useToast();
++  const [params] = useSearchParams();
++  const classId = parseInt(params.get('classId'), 10);
++  const subject = params.get('subject') || '';
++  const teacherId = parseInt(localStorage.getItem('userId'), 10);
++  const schoolId = parseInt(localStorage.getItem('schoolId'), 10);
++
++  const [className, setClassName] = useState('');
++  const [chapters, setChapters] = useState(null);
++  const [problem, setProblem] = useState(null); // 'setup' | 'load'
++  const [open, setOpen] = useState(null);
++  const [chapterTitle, setChapterTitle] = useState('');
++  const [lessonText, setLessonText] = useState('');
++  const [busy, setBusy] = useState(false);
++
++  const load = useCallback(async () => {
++    const { data, error } = await supabase.from('syllabus_chapters')
++      .select('id, title, position, syllabus_lessons(id, title, position, taught_at)')
++      .eq('teacher_id', teacherId).eq('class_id', classId).eq('subject', subject).order('position');
++    if (error) { setProblem(['42P01', 'PGRST205', 'PGRST200'].includes(error.code) ? 'setup' : 'load'); return; }
++    setProblem(null);
++    setChapters(data.map((c) => ({ ...c, lessons: [...c.syllabus_lessons].sort((a, b) => a.position - b.position) })));
++  }, [teacherId, classId, subject]);
++
++  useEffect(() => { load(); }, [load]);
++  useEffect(() => {
++    supabase.from('classes').select('name').eq('id', classId).maybeSingle()
++      .then(({ data }) => setClassName(data?.name || ''));
++  }, [classId]);
++
++  /* Runs one write, reports failure, then refreshes. */
++  const write = async (request) => {
++    setBusy(true);
++    const { error } = await request;
++    if (error) toast({ variant: 'destructive', title: t('error'), description: t('th_saveError') });
++    else await load();
++    setBusy(false);
++    return !error;
++  };
++
++  const nextPosition = (items) => items.reduce((max, i) => Math.max(max, i.position + 1), 0);
++
++  const addChapter = async (e) => {
++    e.preventDefault();
++    if (!chapterTitle.trim()) return;
++    const ok = await write(supabase.from('syllabus_chapters').insert({
++      school_id: schoolId, teacher_id: teacherId, class_id: classId, subject,
++      title: chapterTitle.trim(), position: nextPosition(chapters),
++    }));
++    if (ok) setChapterTitle('');
++  };
++
++  /* One lesson per line, so a whole list can be pasted at once. */
++  const addLessons = async (e, chapter) => {
++    e.preventDefault();
++    const titles = lessonText.split('\n').map((s) => s.trim()).filter(Boolean);
++    if (!titles.length) return;
++    const start = nextPosition(chapter.lessons);
++    const ok = await write(supabase.from('syllabus_lessons').insert(
++      titles.map((title, i) => ({ school_id: schoolId, chapter_id: chapter.id, title, position: start + i })),
++    ));
++    if (ok) setLessonText('');
++  };
++
++  const remove = (table, id, label) => {
++    if (window.confirm(t('th_confirmDelete').replace('{name}', label))) write(supabase.from(table).delete().eq('id', id));
++  };
++
++  const all = (chapters || []).flatMap((c) => c.lessons);
++  const done = all.filter((l) => l.taught_at).length;
++  const percent = all.length ? Math.round((done / all.length) * 100) : 0;
++  const next = all.find((l) => !l.taught_at);
++
++  return (
++    <>
++      <Helmet><title>{t('th_syllabusOf').replace('{subject}', subject)} · CloudCampus</title></Helmet>
++      <BackHeader to="/dashboard/teacher" title={subject} subtitle={className} />
++      {problem === 'setup' && <p role="alert" className="rounded-2xl bg-card p-5 text-sm">{t('th_setupNeeded')}</p>}
++      {problem === 'load' && <LoadError onRetry={load} />}
++      {!problem && chapters === null && <ListSkeleton rows={4} />}
++      {!problem && chapters !== null && (
++        <div className="space-y-3">
++          <div className="rounded-2xl bg-board p-4 text-white">
++            <p className="flex justify-between text-sm font-bold">
++              <span>{t('th_lessonsDone').replace('{done}', done).replace('{n}', all.length)}</span>
++              <span className="text-leaf">{percent}%</span>
++            </p>
++            <div className="mt-2 h-2 rounded-full" style={{ background: 'rgb(255 255 255 / 0.15)' }}><div className="h-2 rounded-full bg-leaf" style={{ width: `${percent}%` }} /></div>
++          </div>
++
++          {chapters.length === 0 && <p className="px-1 text-sm text-muted-foreground">{t('th_emptySyllabus')}</p>}
++
++          {chapters.map((chapter, index) => {
++            const expanded = open === chapter.id;
++            return (
++              <section key={chapter.id} className="rounded-2xl bg-card">
++                <button type="button" aria-expanded={expanded}
++                  onClick={() => { setOpen(expanded ? null : chapter.id); setLessonText(''); }}
++                  className="flex min-h-[56px] w-full items-center gap-3 rounded-2xl px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
++                  <span className="min-w-0 flex-1 font-bold">{index + 1}. {chapter.title}</span>
++                  <span className="text-sm text-muted-foreground">{chapter.lessons.filter((l) => l.taught_at).length}/{chapter.lessons.length}</span>
++                  <ChevronDown className={cn('h-4 w-4 shrink-0 transition-transform', expanded && 'rotate-180')} />
++                </button>
++                {expanded && (
++                  <div className="border-t border-border px-2 pb-3">
++                    <ul>
++                      {chapter.lessons.map((lesson) => (
++                        <li key={lesson.id} className="flex items-center gap-1 border-b border-border">
++                          <button type="button" aria-pressed={Boolean(lesson.taught_at)} disabled={busy}
++                            onClick={() => write(supabase.from('syllabus_lessons')
++                              .update({ taught_at: lesson.taught_at ? null : new Date().toISOString() }).eq('id', lesson.id))}
++                            className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 px-2 py-2 text-left">
++                            {lesson.taught_at
++                              ? <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
++                              : <Circle className="h-5 w-5 shrink-0 text-muted-foreground" />}
++                            <span className="min-w-0">
++                              <span className="block text-sm font-semibold">{lesson.title}</span>
++                              <span className="block text-xs text-muted-foreground">
++                                {lesson.taught_at ? `${t('th_taughtOn')} ${formatDate(lesson.taught_at)}`
++                                  : lesson.id === next?.id ? t('th_nextLesson') : ''}
++                              </span>
++                            </span>
++                          </button>
++                          <button type="button" aria-label={`${t('delete')} ${lesson.title}`} disabled={busy}
++                            onClick={() => remove('syllabus_lessons', lesson.id, lesson.title)}
++                            className="grid h-11 w-11 shrink-0 place-items-center text-muted-foreground">
++                            <Trash2 className="h-4 w-4" />
++                          </button>
++                        </li>
++                      ))}
++                    </ul>
++                    <form onSubmit={(e) => addLessons(e, chapter)} className="mt-3 space-y-2 px-2">
++                      <textarea className={field} rows={2} value={lessonText} onChange={(e) => setLessonText(e.target.value)}
++                        aria-label={t('th_addLessons')} placeholder={t('th_onePerLine')} />
++                      <div className="flex justify-between gap-2">
++                        <button type="button" disabled={busy} onClick={() => remove('syllabus_chapters', chapter.id, chapter.title)}
++                          className="min-h-[44px] text-sm font-semibold text-bad">{t('th_deleteChapter')}</button>
++                        <button type="submit" disabled={busy || !lessonText.trim()} className={addButton}>
++                          <Plus className="h-4 w-4" />{t('th_addLessons')}
++                        </button>
++                      </div>
++                    </form>
++                  </div>
++                )}
++              </section>
++            );
++          })}
++
++          <form onSubmit={addChapter} className="flex gap-2">
++            <input className={field} value={chapterTitle} onChange={(e) => setChapterTitle(e.target.value)}
++              aria-label={t('th_newChapter')} placeholder={t('th_newChapter')} />
++            <button type="submit" disabled={busy || !chapterTitle.trim()} className={addButton}>
++              <Plus className="h-4 w-4" />{t('add')}
++            </button>
++          </form>
++        </div>
++      )}
++    </>
++  );
++};
++
++export default SyllabusPage;
+diff --git a/src/pages/teacher/home/TeacherHome.jsx b/src/pages/teacher/home/TeacherHome.jsx
+new file mode 100644
+index 0000000..2eff175
+--- /dev/null
++++ b/src/pages/teacher/home/TeacherHome.jsx
+@@ -0,0 +1,261 @@
++import React, { useCallback, useEffect, useState } from 'react';
++import { Link, useNavigate } from 'react-router-dom';
++import { Helmet } from 'react-helmet';
++import { ArrowRight, Bell, BookOpen, Check, ChevronDown, Clock, X } from 'lucide-react';
++import { supabase } from '@/lib/customSupabaseClient';
++import { useLanguage } from '@/contexts/LanguageContext';
++import useTeacherSchedule, { useNow } from '@/hooks/useTeacherSchedule';
++import useCampusCheck from '@/hooks/useCampusCheck';
++import { hhmm, nextLesson, teachingList, todayLessons } from '@/lib/teacherLessons';
++import { ListSkeleton } from '@/components/ui/kit';
++import { cn } from '@/lib/utils';
++import { LessonActions, LoadError } from './shared';
++
++const initials = (name) => name.split(' ').filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'T';
++
++/* ── one circle per lesson today ───────────────────────── */
++const Circle = ({ lesson, index }) => {
++  const { t } = useLanguage();
++  const { state } = lesson;
++  return (
++    <span aria-label={`${index + 1}: ${t(`th_state_${state}`)}`}
++      className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 text-xs font-bold', {
++        'border-leaf bg-leaf text-board': state === 'done',
++        'border-red-500 bg-red-500 text-white': state === 'missed',
++        'border-amber-400 bg-amber-400 text-board': state === 'partial',
++        'border-white text-white ring-2 ring-white/30': state === 'current',
++        'border-white/25 text-white/70': state === 'upcoming',
++      })}>
++      {state === 'done' ? <Check className="h-4 w-4" strokeWidth={3} />
++        : state === 'missed' ? <X className="h-4 w-4" strokeWidth={3} />
++        : index + 1}
++    </span>
++  );
++};
++
++const DayCard = ({ lessons }) => {
++  const { t } = useLanguage();
++  const done = lessons.filter((l) => l.state === 'done').length;
++  const count = lessons.length;
++  const title = count === 0 ? t('th_noClassToday')
++    : (count === 1 ? t('th_oneClass') : t('th_manyClasses')).replace('{n}', count);
++  return (
++    <Link to="/dashboard/teacher/calendar"
++      className="flex items-center gap-4 rounded-2xl bg-board p-4 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
++      <BookOpen className="h-10 w-10 shrink-0 text-leaf" strokeWidth={1.75} />
++      <span className="min-w-0 flex-1">
++        <span className="block text-base font-bold">{title}</span>
++        <span className="block text-xs text-leaf">
++          {count === 0 ? t('th_seeTimetable') : t('th_progress').replace('{done}', done).replace('{n}', count)}
++        </span>
++        {count > 0 && (
++          <span className="mt-3 flex flex-wrap gap-2">
++            {lessons.map((lesson, i) => <Circle key={lesson.id} lesson={lesson} index={i} />)}
++          </span>
++        )}
++      </span>
++    </Link>
++  );
++};
++
++/* ── the lesson happening now ──────────────────────────── */
++const CurrentClass = ({ lesson, campus }) => {
++  const { t } = useLanguage();
++  return (
++    <section aria-label={t('th_currentClass')} className="rounded-3xl border-2 border-leaf bg-board p-5 text-white">
++      <p className="flex items-center gap-2 text-xs font-bold text-leaf">
++        <span className="relative flex h-2.5 w-2.5">
++          <span className="absolute inline-flex h-full w-full rounded-full bg-leaf opacity-75 motion-safe:animate-ping" />
++          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-leaf" />
++        </span>
++        {t('th_currentClass')}
++      </p>
++      <h2 className="mt-2 text-2xl font-bold leading-tight">{lesson.subject}</h2>
++      <p className="mb-4 mt-1 text-sm text-white/80">
++        {lesson.classes?.name} · {t('th_till')} {hhmm(lesson.end_time)}
++      </p>
++      <LessonActions lesson={lesson} campus={campus} />
++    </section>
++  );
++};
++
++/* ── upcoming class tab ────────────────────────────────── */
++const Upcoming = ({ lesson }) => {
++  const { t, formatDate } = useLanguage();
++  const teacherId = localStorage.getItem('userId');
++  const [logs, setLogs] = useState(null);
++  const [failed, setFailed] = useState(false);
++  const [open, setOpen] = useState(null);
++  const classId = lesson?.class_id;
++  const subject = lesson?.subject;
++
++  const load = useCallback(async () => {
++    if (!classId) return undefined;
++    setFailed(false);
++    const { data, error } = await supabase.from('e_logbook_entries')
++      .select('id, topic, sub_topics, created_at')
++      .eq('teacher_id', teacherId).eq('class_id', classId).eq('subject', subject)
++      .order('created_at', { ascending: false }).limit(10);
++    return { data, error };
++  }, [teacherId, classId, subject]);
++
++  const run = useCallback((stillCurrent = () => true) => {
++    setLogs(null); setOpen(null);
++    load().then((res) => {
++      if (!res || !stillCurrent()) return;
++      if (res.error) setFailed(true); else setLogs(res.data || []);
++    });
++  }, [load]);
++
++  useEffect(() => {
++    let alive = true;
++    run(() => alive);
++    return () => { alive = false; };
++  }, [run]);
++
++  if (!lesson) return <p className="rounded-2xl bg-card p-5 text-sm text-muted-foreground">{t('th_noUpcoming')}</p>;
++
++  const when = lesson.offset === 0 ? t('th_today')
++    : lesson.offset === 1 ? t('th_tomorrow')
++    : formatDate(lesson.date, { weekday: 'long', day: 'numeric', month: 'short' });
++
++  return (
++    <div className="space-y-4">
++      <div className="space-y-3 rounded-2xl bg-board p-4 text-white">
++        <div className="flex items-center gap-3">
++          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-leaf text-board"><Clock className="h-5 w-5" /></span>
++          <span className="min-w-0">
++            <span className="block truncate font-semibold">{lesson.classes?.name}</span>
++            <span className="block text-sm text-leaf">{when} · {hhmm(lesson.start_time)} - {hhmm(lesson.end_time)}</span>
++          </span>
++        </div>
++        <div className="flex items-center gap-3">
++          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-leaf text-board"><BookOpen className="h-5 w-5" /></span>
++          <span className="min-w-0">
++            <span className="block truncate font-semibold">{lesson.subject}</span>
++            <span className="block truncate text-sm text-leaf">
++              {logs === null ? '…' : logs[0] ? `${t('th_previous')}: ${logs[0].topic}` : t('th_noPrevious')}
++            </span>
++          </span>
++        </div>
++      </div>
++
++      <section>
++        <h2 className="mb-2 text-base font-bold">{t('th_recentLogs')}</h2>
++        {failed && <LoadError onRetry={() => run()} />}
++        {!failed && logs === null && <ListSkeleton rows={3} />}
++        {!failed && logs?.length === 0 && <p className="rounded-2xl bg-card p-4 text-sm text-muted-foreground">{t('th_noLogs')}</p>}
++        <div className="space-y-2">
++          {logs?.map((log) => (
++            <div key={log.id} className="rounded-2xl bg-card">
++              <button type="button" aria-expanded={open === log.id} onClick={() => setOpen(open === log.id ? null : log.id)}
++                className="flex min-h-[56px] w-full items-center gap-3 rounded-2xl px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
++                <span className="min-w-0 flex-1">
++                  <span className="block font-semibold">{log.topic}</span>
++                  <span className="block text-xs text-muted-foreground">{formatDate(log.created_at)}</span>
++                </span>
++                <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform', open === log.id && 'rotate-180')} />
++              </button>
++              {open === log.id && (
++                <p className="whitespace-pre-line border-t border-border px-4 py-3 text-sm">{log.sub_topics || t('th_noSubtopics')}</p>
++              )}
++            </div>
++          ))}
++        </div>
++      </section>
++    </div>
++  );
++};
++
++/* ── my syllabus tab ───────────────────────────────────── */
++const SyllabusList = ({ items }) => {
++  const { t } = useLanguage();
++  const navigate = useNavigate();
++  if (!items.length) return <p className="rounded-2xl bg-card p-5 text-sm text-muted-foreground">{t('th_noSubjects')}</p>;
++  return (
++    <div className="space-y-3">
++      {items.map((item) => (
++        <button key={`${item.classId}|${item.subject}`} type="button"
++          onClick={() => navigate(`/dashboard/teacher/syllabus?${new URLSearchParams({ classId: item.classId, subject: item.subject })}`)}
++          className="flex w-full items-center gap-3 rounded-2xl bg-card p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
++          <span className="min-w-0 flex-1">
++            <span className="block truncate font-bold">{t('th_syllabusOf').replace('{subject}', item.subject)}</span>
++            <span className="block truncate text-sm text-muted-foreground">{t('th_class')}: {item.className}</span>
++          </span>
++          <ArrowRight className="h-5 w-5 shrink-0" />
++        </button>
++      ))}
++    </div>
++  );
++};
++
++const TeacherHome = ({ unreadCount = 0, onProfileClick }) => {
++  const { t } = useLanguage();
++  const navigate = useNavigate();
++  const now = useNow();
++  const { timetable, logs, registers, loading, error, reload } = useTeacherSchedule(now);
++  const [tab, setTab] = useState(() => sessionStorage.getItem('th_homeTab') || 'upcoming');
++  const lessons = todayLessons(timetable, logs, registers, now);
++  const current = lessons.find((l) => l.running);
++  const campus = useCampusCheck(Boolean(current));
++  const name = localStorage.getItem('userName') || t('role_teacher');
++  const hour = now.getHours();
++  const greeting = hour < 12 ? t('goodMorning') : hour < 17 ? t('goodAfternoon') : t('goodEvening');
++
++  const choose = (value) => { setTab(value); sessionStorage.setItem('th_homeTab', value); };
++
++  return (
++    <>
++      <Helmet>
++        <title>{t('teacherDashboard')} · CloudCampus</title>
++        <meta name="description" content={t('portalTagTeacher')} />
++      </Helmet>
++      <div className="space-y-4">
++        <header className="flex items-center gap-3">
++          <button type="button" onClick={onProfileClick} aria-label={t('profile')}
++            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-board font-bold text-leaf focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
++            {initials(name)}
++          </button>
++          <div className="min-w-0 flex-1">
++            <p className="text-sm text-muted-foreground">{greeting}</p>
++            <h1 className="truncate text-xl font-bold leading-tight">{name}</h1>
++          </div>
++          <button type="button" onClick={() => navigate('/dashboard/teacher/notifications')}
++            aria-label={unreadCount ? `${t('notifications')} (${unreadCount})` : t('notifications')}
++            className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
++            <Bell className="h-6 w-6" />
++            {unreadCount > 0 && (
++              <span className="absolute right-2 top-2 flex h-2.5 w-2.5">
++                <span className="absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75 motion-safe:animate-ping" />
++                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500" />
++              </span>
++            )}
++          </button>
++        </header>
++
++        {loading ? <ListSkeleton rows={4} /> : error ? <LoadError onRetry={reload} /> : (
++          <>
++            {current && <CurrentClass lesson={current} campus={campus} />}
++            <DayCard lessons={lessons} />
++
++            <div role="group" className="grid grid-cols-2 gap-2">
++              {[['upcoming', t('th_upcoming')], ['syllabus', t('th_mySyllabus')]].map(([value, label]) => (
++                <button key={value} type="button" aria-pressed={tab === value} onClick={() => choose(value)}
++                  className={cn('min-h-[44px] rounded-full border px-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
++                    tab === value ? 'border-primary bg-primary-soft text-primary' : 'border-transparent bg-card text-muted-foreground')}>
++                  {label}
++                </button>
++              ))}
++            </div>
++
++            {tab === 'upcoming'
++              ? <Upcoming lesson={nextLesson(timetable, now)} />
++              : <SyllabusList items={teachingList(timetable)} />}
++          </>
++        )}
++      </div>
++    </>
++  );
++};
++
++export default TeacherHome;
+diff --git a/src/pages/teacher/home/shared.jsx b/src/pages/teacher/home/shared.jsx
+new file mode 100644
+index 0000000..c02d9ec
+--- /dev/null
++++ b/src/pages/teacher/home/shared.jsx
+@@ -0,0 +1,80 @@
++import React from 'react';
++import { useNavigate } from 'react-router-dom';
++import { ArrowLeft, BookOpen, Check, ClipboardList, MapPin, RefreshCw } from 'lucide-react';
++import { useLanguage } from '@/contexts/LanguageContext';
++import { cn } from '@/lib/utils';
++
++export const BackHeader = ({ title, subtitle, to }) => {
++  const navigate = useNavigate();
++  const { t } = useLanguage();
++  return (
++    <div className="mb-4 flex items-center gap-3">
++      <button type="button" aria-label={t('back')} onClick={() => (to ? navigate(to) : navigate(-1))}
++        className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
++        <ArrowLeft className="h-5 w-5" />
++      </button>
++      <div className="min-w-0">
++        <h1 className="truncate text-xl font-bold leading-tight">{title}</h1>
++        {subtitle && <p className="truncate text-sm text-muted-foreground">{subtitle}</p>}
++      </div>
++    </div>
++  );
++};
++
++export const LoadError = ({ onRetry }) => {
++  const { t } = useLanguage();
++  return (
++    <div role="alert" className="rounded-2xl bg-card p-5 text-center">
++      <p className="text-sm font-semibold">{t('th_loadError')}</p>
++      <button type="button" onClick={onRetry}
++        className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary-soft px-5 text-sm font-bold text-primary">
++        <RefreshCw className="h-4 w-4" />{t('th_retry')}
++      </button>
++    </div>
++  );
++};
++
++/* Log book and register: always side by side, faded when off campus. */
++export const LessonActions = ({ lesson, campus }) => {
++  const navigate = useNavigate();
++  const { t } = useLanguage();
++  const actions = [
++    { id: 'elog', icon: BookOpen, label: t('th_logbook'), done: lesson.logged },
++    { id: 'register', icon: ClipboardList, label: t('th_register'), done: lesson.registered === true },
++  ];
++  const message = {
++    checking: t('th_checkingLocation'),
++    outside: t('th_notOnCampus'),
++    denied: t('th_locationDenied'),
++    error: t('th_locationError'),
++  }[campus.status];
++
++  return (
++    <>
++      <div className="grid grid-cols-2 gap-2">
++        {actions.map(({ id, icon: Icon, label, done }) => (
++          <button key={id} type="button" disabled={!campus.allowed}
++            onClick={() => navigate(`/dashboard/teacher/lesson?tab=${id}`)}
++            className={cn(
++              'flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-2 text-sm font-bold',
++              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-40',
++              done ? 'border border-leaf text-leaf' : 'bg-leaf text-board',
++            )}>
++            {done ? <Check className="h-4 w-4 shrink-0" aria-label={t('th_state_done')} /> : <Icon className="h-4 w-4 shrink-0" />}
++            <span className="truncate">{label}</span>
++          </button>
++        ))}
++      </div>
++      {message && (
++        <div role="status" className="mt-2 flex items-center justify-between gap-2 text-xs text-white/80">
++          <span className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 shrink-0" />{message}</span>
++          {campus.status !== 'checking' && (
++            <button type="button" onClick={campus.retry} className="min-h-[32px] shrink-0 font-bold text-leaf underline">
++              {t('th_retry')}
++            </button>
++          )}
++        </div>
++      )}
++    </>
++  );
++};
+diff --git a/supabase/migrations/002_teacher_lessons_and_syllabus.sql b/supabase/migrations/002_teacher_lessons_and_syllabus.sql
+new file mode 100644
+index 0000000..671179c
+--- /dev/null
++++ b/supabase/migrations/002_teacher_lessons_and_syllabus.sql
+@@ -0,0 +1,59 @@
++-- CloudCampus - Migration 002: register proof + teacher syllabus
++-- Run once in Supabase Dashboard > SQL Editor.
++--
++-- SECURITY NOTE: these policies separate schools the same way 001 does, using
++-- user_metadata, which a signed-in user can edit. They must move to
++-- app_metadata together with the 001 policies.
++
++-- One row per register saved, even when nobody was absent.
++create table if not exists public.register_submissions (
++  id            uuid primary key default gen_random_uuid(),
++  school_id     int  not null,
++  teacher_id    int  not null,
++  class_id      int  not null,
++  timetable_id  text not null,
++  lesson_date   date not null,
++  absent_count  int  not null default 0,
++  created_at    timestamptz not null default now(),
++  unique (timetable_id, lesson_date)
++);
++
++create table if not exists public.syllabus_chapters (
++  id          uuid primary key default gen_random_uuid(),
++  school_id   int  not null,
++  teacher_id  int  not null,
++  class_id    int  not null,
++  subject     text not null,
++  title       text not null,
++  position    int  not null default 0,
++  created_at  timestamptz not null default now()
++);
++
++create table if not exists public.syllabus_lessons (
++  id          uuid primary key default gen_random_uuid(),
++  school_id   int  not null,
++  chapter_id  uuid not null references public.syllabus_chapters(id) on delete cascade,
++  title       text not null,
++  position    int  not null default 0,
++  taught_at   timestamptz,
++  created_at  timestamptz not null default now()
++);
++
++alter table public.register_submissions enable row level security;
++alter table public.syllabus_chapters    enable row level security;
++alter table public.syllabus_lessons     enable row level security;
++
++do $$
++declare t text;
++begin
++  foreach t in array array['register_submissions','syllabus_chapters','syllabus_lessons'] loop
++    execute format('drop policy if exists %I on public.%I', t || '_own_school', t);
++    execute format(
++      'create policy %I on public.%I for all to authenticated
++         using (school_id = (auth.jwt() -> ''user_metadata'' ->> ''school_id'')::int
++             or school_id = (auth.jwt() -> ''user_metadata'' ->> ''schoolId'')::int)
++         with check (school_id = (auth.jwt() -> ''user_metadata'' ->> ''school_id'')::int
++             or school_id = (auth.jwt() -> ''user_metadata'' ->> ''schoolId'')::int)',
++      t || '_own_school', t);
++  end loop;
++end $$;
+diff --git a/tailwind.config.js b/tailwind.config.js
+index 8a73d0d..f2f9c5c 100644
+--- a/tailwind.config.js
++++ b/tailwind.config.js
+@@ -123,6 +123,8 @@ module.exports = {
+ 					soft: c('bad-soft'),
+ 				},
+ 				'ink-soft': c('ink-soft'),
++				board: c('board'),
++				leaf: c('leaf'),
+ 				destructive: status('destructive'),
+ 				success: status('success'),
+ 				warning: status('warning'),
