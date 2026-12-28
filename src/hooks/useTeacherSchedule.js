@@ -29,10 +29,11 @@ export default function useTeacherSchedule(now) {
 
     const [tt, logs, regs] = await Promise.all([
       supabase.from('timetables').select('*, classes(name)').eq('teacher_id', teacherId).order('start_time'),
-      supabase.from('e_logbook_entries').select('class_id, subject, created_at')
+      supabase.from('e_logbook_entries').select('id, class_id, subject, created_at')
         .eq('teacher_id', teacherId)
-        .gte('created_at', start.toISOString()).lt('created_at', end.toISOString()),
-      supabase.from('register_submissions').select('timetable_id')
+        .gte('created_at', start.toISOString()).lt('created_at', end.toISOString())
+        .order('created_at'),
+      supabase.from('register_submissions').select('*')
         .eq('teacher_id', teacherId).eq('lesson_date', date),
     ]);
 

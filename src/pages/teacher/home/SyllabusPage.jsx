@@ -8,6 +8,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { ListSkeleton } from '@/components/ui/kit';
 import { cn } from '@/lib/utils';
 import { BackHeader, LoadError } from './shared';
+import Popup, { PopupButtons } from '@/components/ui/sheet-dialog';
 
 const field = 'w-full min-w-0 rounded-xl border border-input bg-card px-3 py-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const addButton = 'flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl bg-board px-4 text-sm font-bold text-white disabled:opacity-40';
@@ -28,6 +29,7 @@ const SyllabusPage = () => {
   const [chapterTitle, setChapterTitle] = useState('');
   const [lessonText, setLessonText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [doomed, setDoomed] = useState(null);
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('syllabus_chapters')
@@ -78,8 +80,10 @@ const SyllabusPage = () => {
     if (ok) setLessonText('');
   };
 
-  const remove = (table, id, label) => {
-    if (window.confirm(t('th_confirmDelete').replace('{name}', label))) write(supabase.from(table).delete().eq('id', id));
+  const remove = (table, id, label) => setDoomed({ table, id, label });
+  const confirmRemove = () => {
+    write(supabase.from(doomed.table).delete().eq('id', doomed.id));
+    setDoomed(null);
   };
 
   const all = (chapters || []).flatMap((c) => c.lessons);
@@ -91,6 +95,11 @@ const SyllabusPage = () => {
     <>
       <Helmet><title>{t('th_syllabusOf').replace('{subject}', subject)} · CloudCampus</title></Helmet>
       <BackHeader to="/dashboard/teacher" title={subject} subtitle={className} />
+      <Popup open={Boolean(doomed)} onClose={() => setDoomed(null)} icon={Trash2} tone="danger"
+        title={doomed ? t('th_confirmDelete').replace('{name}', doomed.label) : ''}>
+        <PopupButtons tone="danger" cancelLabel={t('th_cancel')} onCancel={() => setDoomed(null)}
+          confirmLabel={t('th_delete')} onConfirm={confirmRemove} />
+      </Popup>
       {problem === 'setup' && <p role="alert" className="rounded-2xl bg-card p-5 text-sm">{t('th_setupNeeded')}</p>}
       {problem === 'load' && <LoadError onRetry={load} />}
       {!problem && chapters === null && <ListSkeleton rows={4} />}

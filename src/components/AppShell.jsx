@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
+import FloatingNav from '@/components/nav/FloatingNav';
 import { NavLink } from 'react-router-dom';
-import { Bell, Cloud, LogOut, MoreHorizontal, X } from 'lucide-react';
+import { Bell, Cloud, LogOut } from 'lucide-react';
 import { LogoDropdown } from '@/components/LogoDropdown';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -21,11 +22,6 @@ const AppShell = ({
   children,
 }) => {
   const { t } = useLanguage();
-  const [moreOpen, setMoreOpen] = useState(false);
-
-  const hasExtras = navItems.length > 5;
-  const visibleItems = hasExtras ? navItems.slice(0, 4) : navItems.slice(0, 5);
-  const extraItems = hasExtras ? navItems.slice(4) : [];
   const initials = getInitials(user.name);
 
   const bellButton = (
@@ -148,7 +144,7 @@ const AppShell = ({
             {avatarButton}
           </header>
 
-          <main className="flex-1 pb-24 lg:pb-0">
+          <main className="flex-1 pb-28 lg:pb-0">
             <div className="mx-auto w-full max-w-6xl px-4 py-4 lg:px-7 lg:py-6">
               {children}
             </div>
@@ -157,92 +153,7 @@ const AppShell = ({
       </div>
 
       {/* Mobile bottom nav */}
-      <nav
-        className="fixed inset-x-0 bottom-0 z-50 flex border-t border-border bg-card px-1.5 pt-1.5 lg:hidden"
-        style={{ paddingBottom: 'calc(0.375rem + env(safe-area-inset-bottom))' }}
-      >
-        {visibleItems.map(item => {
-          const Icon = item.icon;
-          return (
-            <NavLink key={item.to} to={item.to} end={item.end} className="min-w-0 flex-1">
-              {({ isActive }) => (
-                <div className={cn(
-                  'flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-semibold',
-                  isActive ? 'text-primary' : 'text-muted-foreground'
-                )}>
-                  <span className={cn('rounded-full px-4 py-0.5 transition-colors', isActive && 'bg-primary-soft')}>
-                    <Icon className="h-[18px] w-[18px]" />
-                  </span>
-                  <span className="w-full truncate text-center">{item.label}</span>
-                </div>
-              )}
-            </NavLink>
-          );
-        })}
-        {hasExtras && (
-          <button type="button" onClick={() => setMoreOpen(true)} className="min-w-0 flex-1">
-            <div className={cn(
-              'flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-semibold',
-              moreOpen ? 'text-primary' : 'text-muted-foreground'
-            )}>
-              <span className={cn('rounded-full px-4 py-0.5 transition-colors', moreOpen && 'bg-primary-soft')}>
-                <MoreHorizontal className="h-[18px] w-[18px]" />
-              </span>
-              <span className="w-full truncate text-center">{t('appShellMore')}</span>
-            </div>
-          </button>
-        )}
-      </nav>
-
-      {/* More sheet */}
-      {hasExtras && moreOpen && (
-        <div className="fixed inset-0 z-[60] lg:hidden">
-          <button
-            type="button"
-            aria-label={t('close')}
-            onClick={() => setMoreOpen(false)}
-            className="absolute inset-0 bg-black/40"
-          />
-          <div
-            className="absolute inset-x-0 bottom-0 rounded-t-2xl border border-border bg-card p-3"
-            style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
-          >
-            <div className="mb-2 flex items-center justify-between px-1">
-              <p className="text-sm font-semibold">{t('appShellMore')}</p>
-              <button
-                type="button"
-                onClick={() => setMoreOpen(false)}
-                aria-label={t('close')}
-                className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="grid gap-1">
-              {extraItems.map(item => {
-                const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    onClick={() => setMoreOpen(false)}
-                    className={({ isActive }) => cn(
-                      'flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition-colors',
-                      isActive
-                        ? 'bg-primary text-primary-foreground'
-                        : 'text-foreground hover:bg-muted'
-                    )}
-                  >
-                    <Icon className="h-[18px] w-[18px] shrink-0" />
-                    <span className="truncate">{item.label}</span>
-                  </NavLink>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
+      <FloatingNav className="lg:hidden" items={navItems} />
     </div>
   );
 };

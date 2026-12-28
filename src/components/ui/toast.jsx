@@ -18,20 +18,19 @@ const ToastViewport = React.forwardRef(({ className, ...props }, ref) => (
 ));
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
 
-// Flat sheet with a 3px accent on the leading edge. No shadow: a stronger
-// hairline separates it from the page. The variant names (`destructive`,
-// `success`) double as group hooks for the child styles.
+// Rounded floating card. The variant names (`destructive`, `success`) double
+// as group hooks for the child styles.
 const toastVariants = cva(
-	'data-[swipe=move]:transition-none group relative pointer-events-auto flex w-full items-start justify-between gap-3 overflow-hidden border border-l-[3px] p-4 pr-10 transition-all data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full data-[state=closed]:slide-out-to-right-full',
+	'data-[swipe=move]:transition-none group relative pointer-events-auto flex w-full items-start justify-between gap-3 overflow-hidden rounded-3xl border p-4 pr-12 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.35)] transition-all data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full data-[state=closed]:slide-out-to-right-full',
 	{
 		variants: {
 			variant: {
 				default:
-					'border-border-strong/60 border-l-primary bg-card text-card-foreground',
+					'border-border bg-card text-card-foreground',
 				destructive:
-					'destructive border-destructive-border border-l-destructive bg-destructive-soft text-destructive',
+					'destructive border-destructive-border bg-destructive-soft text-destructive',
 				success:
-					'success border-success-border border-l-success bg-success-soft text-success',
+					'success border-success-border bg-success-soft text-success',
 			},
 		},
 		defaultVariants: {

@@ -1,4 +1,5 @@
 
+import FloatingNav from '@/components/nav/FloatingNav';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -291,30 +292,7 @@ const VicePrincipalDashboard = () => {
       </main>
 
       {/* ── Mobile bottom nav ── */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 px-3 pb-3">
- <div className="bg-card border border-border rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.35)]">
-          <div className="flex items-stretch px-1 py-1">
-            {navItems.map((item) => {
-              const active = isActive(item.path);
-              return (
-                <Link key={item.path} to={item.path} className="flex-1 min-w-0">
-                  <div className={cn(
-                    'flex flex-col items-center justify-center py-2 px-1 rounded-xl transition-all duration-300 gap-0.5',
- active ? ACCENT.mobileActive : 'hover:bg-muted'
-                  )}>
-                    <item.icon className={cn('h-[18px] w-[18px] transition-all duration-300',
-                      active ? `${ACCENT.text} ${ACCENT.iconGlow} scale-110` : 'text-muted-foreground'
-                    )} />
-                    <span className={cn('text-[9px] font-semibold leading-none truncate w-full text-center',
-                      active ? ACCENT.text : 'text-muted-foreground'
-                    )}>{item.shortLabel}</span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </nav>
+      <FloatingNav className="md:hidden" items={navItems.map((i) => ({ to: i.path, icon: i.icon, label: i.shortLabel, badge: i.badge, end: i.path.split('/').filter(Boolean).length === 2 }))} />
 
       <ProfileSheet
         open={profileOpen} onClose={() => setProfileOpen(false)}

@@ -1,4 +1,5 @@
 
+import FloatingNav from '@/components/nav/FloatingNav';
 import React, { useState, useEffect } from 'react';
 import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
 import { Home, Users, LogOut, Menu, Cloud, CalendarClock, MessageSquare, School, BookMarked, MapPin, FileText } from 'lucide-react';
@@ -110,16 +111,7 @@ const AdminDashboard = () => {
         </div>
       </main>
 
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] overflow-x-auto">
-        <div className="flex items-stretch">{navItems.map((item) => { const active = isActive(item.path); return (
-          <Link key={item.path} to={item.path} className="flex-1 min-w-[72px] min-h-[56px]">
-            <div className={cn('flex flex-col items-center justify-center h-full gap-1 px-2 transition-colors', active ? 'text-primary border-t-2 border-primary' : 'text-muted-foreground hover:bg-muted')}>
-              <item.icon className="h-[18px] w-[18px]" />
-              <span className="text-[11px] leading-none truncate w-full text-center">{item.shortLabel}</span>
-            </div>
-          </Link>
-        ); })}</div>
-      </nav>
+      <FloatingNav className="md:hidden" items={navItems.map((i) => ({ to: i.path, icon: i.icon, label: i.shortLabel, badge: i.badge, end: i.path.split('/').filter(Boolean).length === 2 }))} />
 
       <ProfileSheet open={profileOpen} onClose={() => setProfileOpen(false)} userName={userName} roleLabel={t('administratorLabel')} onSignOut={handleSignOut} />
     </div>

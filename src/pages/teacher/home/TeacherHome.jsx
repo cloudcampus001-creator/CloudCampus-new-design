@@ -10,6 +10,7 @@ import { hhmm, nextLesson, teachingList, todayLessons } from '@/lib/teacherLesso
 import { ListSkeleton } from '@/components/ui/kit';
 import { cn } from '@/lib/utils';
 import { LessonActions, LoadError } from './shared';
+import useTeacherProfile from '@/hooks/useTeacherProfile';
 
 const initials = (name) => name.split(' ').filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'T';
 
@@ -19,7 +20,7 @@ const Circle = ({ lesson, index }) => {
   const { state } = lesson;
   return (
     <span aria-label={`${index + 1}: ${t(`th_state_${state}`)}`}
-      className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 text-xs font-bold', {
+      className={cn('grid h-7 w-7 min-[360px]:h-8 min-[360px]:w-8 shrink-0 place-items-center rounded-full border-2 text-xs font-bold', {
         'border-leaf bg-leaf text-board': state === 'done',
         'border-red-500 bg-red-500 text-white': state === 'missed',
         'border-amber-400 bg-amber-400 text-board': state === 'partial',
@@ -49,7 +50,7 @@ const DayCard = ({ lessons }) => {
           {count === 0 ? t('th_seeTimetable') : t('th_progress').replace('{done}', done).replace('{n}', count)}
         </span>
         {count > 0 && (
-          <span className="mt-3 flex flex-wrap gap-2">
+          <span className="mt-3 flex flex-wrap gap-1.5 min-[360px]:gap-2">
             {lessons.map((lesson, i) => <Circle key={lesson.id} lesson={lesson} index={i} />)}
           </span>
         )}
@@ -192,6 +193,7 @@ const SyllabusList = ({ items }) => {
 const TeacherHome = ({ unreadCount = 0, onProfileClick }) => {
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const { profile } = useTeacherProfile();
   const now = useNow();
   const { timetable, logs, registers, loading, error, reload } = useTeacherSchedule(now);
   const [tab, setTab] = useState(() => sessionStorage.getItem('th_homeTab') || 'upcoming');
@@ -213,8 +215,8 @@ const TeacherHome = ({ unreadCount = 0, onProfileClick }) => {
       <div className="space-y-4">
         <header className="flex items-center gap-3">
           <button type="button" onClick={onProfileClick} aria-label={t('profile')}
-            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-board font-bold text-leaf focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            {initials(name)}
+            className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-board font-bold text-leaf focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            {profile?.avatar ? <img src={profile.avatar} alt="" className="h-full w-full object-cover" /> : initials(name)}
           </button>
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted-foreground">{greeting}</p>

@@ -1,8 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Check, ClipboardList, MapPin, RefreshCw } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/lib/utils';
+import Popup, { PopupButtons } from '@/components/ui/sheet-dialog';
+
+/* Shown when a teacher opens a section that already has an entry. */
+export const ExistsPopup = ({ section, onModify, onExit }) => {
+  const { t } = useLanguage();
+  return (
+    <Popup open={Boolean(section)} onClose={onExit} icon={section === 'register' ? ClipboardList : BookOpen}
+      title={t('th_existsTitle')}
+      description={section ? t(section === 'register' ? 'th_registerExists' : 'th_logbookExists') : undefined}>
+      <PopupButtons cancelLabel={t('th_exit')} onCancel={onExit} confirmLabel={t('th_modify')} onConfirm={onModify} />
+    </Popup>
+  );
+};
 
 export const BackHeader = ({ title, subtitle, to }) => {
   const navigate = useNavigate();
@@ -38,6 +51,8 @@ export const LoadError = ({ onRetry }) => {
 export const LessonActions = ({ lesson, campus }) => {
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const [exists, setExists] = useState(null);
+  const open = (id, edit) => navigate(`/dashboard/teacher/lesson?tab=${id}`, { state: edit ? { edit: id } : null });
   const actions = [
     { id: 'elog', icon: BookOpen, label: t('th_logbook'), done: lesson.logged },
     { id: 'register', icon: ClipboardList, label: t('th_register'), done: lesson.registered === true },
@@ -54,7 +69,7 @@ export const LessonActions = ({ lesson, campus }) => {
       <div className="grid grid-cols-2 gap-2">
         {actions.map(({ id, icon: Icon, label, done }) => (
           <button key={id} type="button" disabled={!campus.allowed}
-            onClick={() => navigate(`/dashboard/teacher/lesson?tab=${id}`)}
+            onClick={() => (done ? setExists(id) : open(id))}
             className={cn(
               'flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-2 text-sm font-bold',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-40',
@@ -65,6 +80,7 @@ export const LessonActions = ({ lesson, campus }) => {
           </button>
         ))}
       </div>
+      <ExistsPopup section={exists} onExit={() => setExists(null)} onModify={() => open(exists, true)} />
       {message && (
         <div role="status" className="mt-2 flex items-center justify-between gap-2 text-xs text-white/80">
           <span className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 shrink-0" />{message}</span>

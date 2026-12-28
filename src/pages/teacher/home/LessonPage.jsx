@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { Check, Loader2, MapPin, UserX } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
@@ -10,7 +10,7 @@ import useCampusCheck from '@/hooks/useCampusCheck';
 import { hhmm, localDate, todayLessons } from '@/lib/teacherLessons';
 import { ListSkeleton, Segmented } from '@/components/ui/kit';
 import { cn } from '@/lib/utils';
-import { BackHeader, LoadError } from './shared';
+import { BackHeader, ExistsPopup, LoadError } from './shared';
 
 const field = 'w-full rounded-xl border border-input bg-card px-3 py-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const submit = 'flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-board text-sm font-bold text-white disabled:opacity-40';
@@ -22,7 +22,7 @@ const Done = ({ text }) => (
 );
 
 /* ── logbook ───────────────────────────────────────────── */
-const Logbook = ({ lesson, campus, onSaved }) => {
+const Logbook = ({ lesson, campus, editing, onSaved }) => {
   const { t } = useLanguage();
   const { toast } = useToast();
   const [topic, setTopic] = useState('');
@@ -32,6 +32,13 @@ const Logbook = ({ lesson, campus, onSaved }) => {
   const [saving, setSaving] = useState(false);
   const teacherId = parseInt(localStorage.getItem('userId'), 10);
   const schoolId = parseInt(localStorage.getItem('schoolId'), 10);
+
+  /* When modifying, start from what was written. */
+  useEffect(() => {
+    if (!editing || !lesson.logId) return;
+    supabase.from('e_logbook_entries').select('topic, sub_topics').eq('id', lesson.logId).maybeSingle()
+      .then(({ data }) => { if (data) { setTopic(data.topic || ''); setSubTopics(data.sub_topics || ''); } });
+  }, [editing, lesson.logId]);
 
   /* Lessons still to teach in the syllabus, if the teacher built one. */
   useEffect(() => {
@@ -52,7 +59,21 @@ const Logbook = ({ lesson, campus, onSaved }) => {
     e.preventDefault();
     if (!campus.allowed || !topic.trim()) return;
     setSaving(true);
-    const { error } = await supabase.from('e_logbook_entries').insert({
+    if (editing) {
+      /* A changed entry goes back to "pending" so it is reviewed again. */
+      const { data, error } = await supabase.from('e_logbook_entries')
+        .update({ topic: topic.trim(), sub_topics: subTopics.trim(), status: 'pending' })
+        .eq('id', lesson.logId).select('id');
+      if (error || !data?.length) {
+        toast({ variant: 'destructive', title: t('error'), description: t('th_saveError') });
+      } else {
+        toast({ title: t('success'), description: t('th_logbookUpdated') });
+        await onSaved();
+      }
+      setSaving(false);
+      return;
+    }
+    const entry = {
       teacher_id: teacherId,
       class_id: lesson.class_id,
       subject: lesson.subject,
@@ -61,11 +82,16 @@ const Logbook = ({ lesson, campus, onSaved }) => {
       status: 'pending',
       school_id: schoolId,
       teacher_name: localStorage.getItem('userName'),
-      geo_verified: campus.verified,
       created_at: new Date().toISOString(),
-    });
+    };
+    let { error } = await supabase.from('e_logbook_entries').insert({ ...entry, geo_verified: campus.verified });
+    /* Database without the geo_verified column (migration 003 not run yet). */
+    if (error?.code === 'PGRST204' && error.message?.includes('geo_verified')) {
+      ({ error } = await supabase.from('e_logbook_entries').insert(entry));
+    }
     if (error) {
-      toast({ variant: 'destructive', title: t('error'), description: t('logError') });
+      console.error(error);
+      toast({ variant: 'destructive', title: t('error'), description: `${t('logError')} ${error.message || ''}` });
     } else {
       if (plannedId) {
         const { error: markError } = await supabase.from('syllabus_lessons')
@@ -78,11 +104,11 @@ const Logbook = ({ lesson, campus, onSaved }) => {
     setSaving(false);
   };
 
-  if (lesson.logged) return <Done text={t('th_logbookSigned')} />;
+  if (lesson.logged && !editing) return <Done text={t('th_logbookSigned')} />;
 
   return (
     <form onSubmit={save} className="space-y-4">
-      {planned.length > 0 && (
+      {!editing && planned.length > 0 && (
         <label className="block space-y-1.5 text-sm font-semibold">
           {t('th_fromSyllabus')}
           <select className={field} value={plannedId} onChange={(e) => pick(e.target.value)}>
@@ -100,14 +126,14 @@ const Logbook = ({ lesson, campus, onSaved }) => {
         <textarea className={field} rows={4} value={subTopics} onChange={(e) => setSubTopics(e.target.value)} />
       </label>
       <button type="submit" className={submit} disabled={saving || !campus.allowed}>
-        {saving && <Loader2 className="h-4 w-4 animate-spin" />}{t('th_signLogbook')}
+        {saving && <Loader2 className="h-4 w-4 animate-spin" />}{t(editing ? 'th_updateLogbook' : 'th_signLogbook')}
       </button>
     </form>
   );
 };
 
 /* ── register ──────────────────────────────────────────── */
-const Register = ({ lesson, campus, trackable, now, onSaved }) => {
+const Register = ({ lesson, campus, editing, trackable, now, onSaved, reload }) => {
   const { t } = useLanguage();
   const { toast } = useToast();
   const [students, setStudents] = useState(null);
@@ -122,6 +148,64 @@ const Register = ({ lesson, campus, trackable, now, onSaved }) => {
     supabase.from('students').select('matricule, name').eq('class_id', lesson.class_id).order('name')
       .then(({ data, error }) => { if (error) setFailed(true); else setStudents(data || []); });
   }, [lesson.class_id]);
+
+  /* When modifying, tick the students who were marked absent. */
+  const previous = lesson.submission?.absences;
+  const submissionId = lesson.submission?.id;
+  useEffect(() => {
+    if (editing) setAbsent(new Set((previous || []).map((a) => a.matricule)));
+  }, [editing, submissionId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const absenceRow = (matricule) => ({
+    student_matricule: matricule,
+    class_id: lesson.class_id,
+    teacher_id: teacherId,
+    date: new Date().toISOString().split('T')[0],
+    hours: 1,
+    status: 'unjustified',
+    school_id: schoolId,
+  });
+  const asList = (rows) => rows.map((r) => ({ id: r.id, matricule: r.student_matricule }));
+
+  /* Adds the newly absent, removes those now present, keeps the rest untouched. */
+  const update = async () => {
+    if (!campus.allowed || saving) return;
+    setSaving(true);
+    try {
+      const before = previous || [];
+      const removed = before.filter((a) => !absent.has(a.matricule));
+      const added = [...absent].filter((m) => !before.some((a) => a.matricule === m));
+      let list = before.filter((a) => absent.has(a.matricule));
+      if (added.length) {
+        const { data, error } = await supabase.from('absences').insert(added.map(absenceRow)).select('id, student_matricule');
+        if (error) throw error;
+        list = [...list, ...asList(data)];
+        /* Record the new rows at once, so a retry cannot add them twice. */
+        const { error: noteError } = await supabase.from('register_submissions')
+          .update({ absences: [...before, ...asList(data)] }).eq('id', submissionId);
+        if (noteError) throw noteError;
+      }
+      if (removed.length) {
+        const ids = removed.map((a) => a.id);
+        const { error } = await supabase.from('absences').delete().in('id', ids);
+        if (error) throw error;
+        const { data: left, error: checkError } = await supabase.from('absences').select('id').in('id', ids);
+        if (checkError || left.length) throw checkError || new Error('delete refused');
+      }
+      const { data, error } = await supabase.from('register_submissions')
+        .update({ absences: list, absent_count: list.length }).eq('id', submissionId).select('id');
+      if (error || !data?.length) throw error || new Error('update refused');
+      toast({ title: t('success'), description: t('th_registerUpdated') });
+      await onSaved();
+      setSavedHere(true);
+    } catch (err) {
+      console.error(err);
+      toast({ variant: 'destructive', title: t('error'), description: t('th_saveError') });
+      await reload();
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const toggle = (id) => setAbsent((prev) => {
     const next = new Set(prev);
@@ -145,16 +229,13 @@ const Register = ({ lesson, campus, trackable, now, onSaved }) => {
         claimed = data.id;
       }
       if (absent.size > 0) {
-        const { error } = await supabase.from('absences').insert([...absent].map((matricule) => ({
-          student_matricule: matricule,
-          class_id: lesson.class_id,
-          teacher_id: teacherId,
-          date: new Date().toISOString().split('T')[0],
-          hours: 1,
-          status: 'unjustified',
-          school_id: schoolId,
-        })));
+        const { data, error } = await supabase.from('absences')
+          .insert([...absent].map(absenceRow)).select('id, student_matricule');
         if (error) throw error;
+        /* Remember the rows for later editing (needs migration 003). */
+        if (claimed) await supabase.from('register_submissions').update({ absences: asList(data) }).eq('id', claimed);
+      } else if (claimed) {
+        await supabase.from('register_submissions').update({ absences: [] }).eq('id', claimed);
       }
       setSavedHere(true);
       toast({ title: t('success'), description: t('attendanceSuccess') });
@@ -168,7 +249,8 @@ const Register = ({ lesson, campus, trackable, now, onSaved }) => {
     }
   };
 
-  if (lesson.registered || savedHere) return <Done text={t('th_registerSaved')} />;
+  if (!editing && (lesson.registered || savedHere)) return <Done text={t('th_registerSaved')} />;
+  if (editing && !previous) return <p className="rounded-2xl bg-card p-4 text-sm">{t('th_cannotEditRegister')}</p>;
   if (failed) return <p role="alert" className="rounded-2xl bg-card p-4 text-sm">{t('th_loadError')}</p>;
   if (students === null) return <ListSkeleton rows={6} />;
   if (students.length === 0) return <p className="rounded-2xl bg-card p-4 text-sm">{t('noStudentsEnrolled')}</p>;
@@ -194,9 +276,9 @@ const Register = ({ lesson, campus, trackable, now, onSaved }) => {
         })}
       </ul>
       <div className="sticky bottom-[88px] mt-4 bg-background py-2">
-        <button type="button" onClick={save} className={submit} disabled={saving || !campus.allowed}>
+        <button type="button" onClick={editing ? update : save} className={submit} disabled={saving || !campus.allowed}>
           {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-          {t('th_saveRegister').replace('{n}', absent.size)}
+          {t(editing ? 'th_updateRegister' : 'th_saveRegister').replace('{n}', absent.size)}
         </button>
       </div>
     </div>
@@ -211,6 +293,18 @@ const LessonPage = () => {
   const { timetable, logs, registers, loading, error, reload } = useTeacherSchedule(now);
   const lesson = todayLessons(timetable, logs, registers, now).find((l) => l.running);
   const campus = useCampusCheck(Boolean(lesson));
+  const navigate = useNavigate();
+  const location = useLocation();
+  /* Sections the teacher chose to modify. */
+  const [editing, setEditing] = useState(() => new Set(location.state?.edit ? [location.state.edit] : []));
+  const done = tab === 'register' ? lesson?.registered === true : lesson?.logged;
+  const [justSaved, setJustSaved] = useState(() => new Set());
+  const ask = done && !editing.has(tab) && !justSaved.has(tab) ? tab : null;
+  const saved = async () => {
+    setJustSaved((s) => new Set(s).add(tab));
+    setEditing((s) => { const next = new Set(s); next.delete(tab); return next; });
+    await reload();
+  };
   const blocked = {
     checking: t('th_checkingLocation'), outside: t('th_notOnCampus'),
     denied: t('th_locationDenied'), error: t('th_locationError'),
@@ -228,6 +322,8 @@ const LessonPage = () => {
         <div className="space-y-4">
           <Segmented value={tab} onChange={(v) => setParams({ tab: v }, { replace: true })}
             options={[{ value: 'elog', label: t('th_logbook') }, { value: 'register', label: t('th_register') }]} />
+          <ExistsPopup section={ask} onExit={() => navigate('/dashboard/teacher')}
+            onModify={() => setEditing((s) => new Set(s).add(tab))} />
           {blocked && (
             <div role="status" className="flex items-center gap-2 rounded-2xl bg-bad-soft p-3 text-sm">
               <MapPin className="h-4 w-4 shrink-0" /><span className="flex-1">{blocked}</span>
@@ -235,9 +331,9 @@ const LessonPage = () => {
             </div>
           )}
           {/* Both stay mounted so typed text and ticked names survive a tab switch. */}
-          <div hidden={tab !== 'elog'}><Logbook key={lesson.id} lesson={lesson} campus={campus} onSaved={reload} /></div>
+          <div hidden={tab !== 'elog'}><Logbook key={lesson.id} lesson={lesson} campus={campus} editing={editing.has('elog')} onSaved={saved} /></div>
           <div hidden={tab !== 'register'}>
-            <Register key={lesson.id} lesson={lesson} campus={campus} trackable={registers !== null} now={now} onSaved={reload} />
+            <Register key={lesson.id} lesson={lesson} campus={campus} editing={editing.has('register')} trackable={registers !== null} now={now} onSaved={saved} reload={reload} />
           </div>
         </div>
       )}

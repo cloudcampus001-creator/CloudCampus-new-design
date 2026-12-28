@@ -28,10 +28,10 @@ export function todayLessons(timetable, logs, registers, now) {
     const key = lessonKey(slot);
     const nth = seen[key] || 0;
     seen[key] = nth + 1;
-    const logged = logs.filter((l) => `${l.class_id}|${l.subject}` === key).length > nth;
-    const registered = registers === null
-      ? null
-      : registers.some((r) => String(r.timetable_id) === String(slot.id));
+    const log = logs.filter((l) => `${l.class_id}|${l.subject}` === key)[nth];
+    const logged = Boolean(log);
+    const submission = registers?.find((r) => String(r.timetable_id) === String(slot.id));
+    const registered = registers === null ? null : Boolean(submission);
 
     const running = isRunning(slot, now);
     const over = clock(now) >= hhmm(slot.end_time);
@@ -43,7 +43,7 @@ export function todayLessons(timetable, logs, registers, now) {
     else if (running) state = 'current';
     else if (over) state = partial ? 'partial' : 'missed';
 
-    return { ...slot, logged, registered, running, state };
+    return { ...slot, logged, logId: log?.id, registered, submission, running, state };
   });
 }
 

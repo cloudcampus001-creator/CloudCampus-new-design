@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { translations } from '@/lib/translations';
+import { extra } from '@/lib/translationsExtra';
 import { fr, enGB } from 'date-fns/locale';
 
 let currentLocale = 'en-GB';
@@ -47,7 +48,7 @@ export const LanguageProvider = ({ children }) => {
   };
 
   const t = (key) => {
-    return translations[language][key] || key;
+    return translations[language][key] || extra[language][key] || key;
   };
 
   const locale = language === 'fr' ? 'fr-FR' : 'en-GB';

@@ -251,6 +251,7 @@ export default defineConfig({
 		extensions: ['.jsx', '.js', '.tsx', '.ts', '.json', ],
 		alias: {
 			'@': path.resolve(__dirname, './src'),
+			'lucide-react': path.resolve(__dirname, './src/components/icons.jsx'),
 		},
 	},
 	build: {
