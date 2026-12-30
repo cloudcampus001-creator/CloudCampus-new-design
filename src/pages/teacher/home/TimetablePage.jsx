@@ -5,9 +5,9 @@ import useTeacherSchedule, { useNow } from '@/hooks/useTeacherSchedule';
 import { DAY_NAMES, hhmm, isRunning, slotsForDay } from '@/lib/teacherLessons';
 import { ListSkeleton } from '@/components/ui/kit';
 import { cn } from '@/lib/utils';
-import { LoadError } from './shared';
+import { BackHeader, LoadError } from './shared';
 
-const CalendarPage = () => {
+const TimetablePage = () => {
   const { t } = useLanguage();
   const now = useNow();
   const today = DAY_NAMES[now.getDay()];
@@ -22,8 +22,8 @@ const CalendarPage = () => {
 
   return (
     <>
-      <Helmet><title>{t('th_calendar')} · CloudCampus</title></Helmet>
-      <h1 className="mb-4 text-xl font-bold">{t('th_myTimetable')}</h1>
+      <Helmet><title>{t('th_myTimetable')} · CloudCampus</title></Helmet>
+      <BackHeader title={t('th_myTimetable')} />
       <div role="group" className="mb-4 flex gap-2 overflow-x-auto pb-1">
         {days.map((d) => (
           <button key={d} type="button" aria-pressed={d === day} onClick={() => setDay(d)}
@@ -62,4 +62,4 @@ const CalendarPage = () => {
   );
 };
 
-export default CalendarPage;
+export default TimetablePage;

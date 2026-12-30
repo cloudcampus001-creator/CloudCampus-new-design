@@ -5,7 +5,7 @@ import { clearDeviceData } from '@/lib/remember';
 import FloatingNav from '@/components/nav/FloatingNav';
 import React, { useState, useEffect } from 'react';
 import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Users, LogOut, Menu, Cloud, CalendarClock, MessageSquare, School, BookMarked, MapPin, FileText, UsersRound } from 'lucide-react';
+import { Home, Users, LogOut, Menu, Cloud, CalendarClock, MessageSquare, School, BookMarked, MapPin, FileText, UsersRound , CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDeviceNotifications } from '@/hooks/useDeviceNotifications';
 import ProfileSheet from '@/components/ProfileSheet';
+import CalendarScreen from '@/components/calendar/CalendarScreen';
 import AdminHome from '@/pages/admin/AdminHome';
 import AdminUsersPage from '@/pages/admin/AdminUsersPage';
 import AdminTimetablePage from '@/pages/admin/AdminTimetablePage';
@@ -40,6 +41,7 @@ const AdminDashboard = () => {
   const userName = localStorage.getItem('userName') || t('administratorLabel');
   const navItems = [
     { icon: Home,         label: t('overview'),       path: '/dashboard/administrator',              shortLabel: t('adminShortHome') },
+    { icon: CalendarDays, label: t('cal_calendar'), path: '/dashboard/administrator/calendar', shortLabel: t('cal_calendar') },
     { icon: Users,        label: t('users'),           path: '/dashboard/administrator/users',        shortLabel: t('adminShortUsers') },
     { icon: School,       label: t('adminClasses'),    path: '/dashboard/administrator/classes',      shortLabel: t('adminShortClasses') },
     { icon: BookMarked,   label: t('adminSubjects'),   path: '/dashboard/administrator/subjects',     shortLabel: t('adminShortSubjects') },
@@ -101,6 +103,7 @@ const AdminDashboard = () => {
         <div className="mx-auto w-full max-w-6xl px-4 py-6 pb-24 md:px-8 md:py-8 md:pb-8">
         <Routes>
           <Route index element={!yearLoading && yearIsClosed ? <AdminYearClosedPage closedYear={yearStatus.year} /> : <AdminHome />} />
+          <Route path="/calendar" element={<CalendarScreen role="administrator" />} />
           <Route path="/users"      element={<AdminUsersPage />} />
           <Route path="/classes"    element={<AdminClassesPage />} />
           <Route path="/timetables" element={<AdminTimetablePage />} />

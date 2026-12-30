@@ -47,11 +47,15 @@ export function todayLessons(timetable, logs, registers, now) {
   });
 }
 
-/** The next lesson that has not started yet, looking up to one week ahead. */
-export function nextLesson(timetable, now) {
-  for (let offset = 0; offset <= 7; offset += 1) {
+/**
+ * The next lesson that has not started yet. Days the school has closed
+ * (holidays on the calendar) are skipped, so it may look several weeks ahead.
+ */
+export function nextLesson(timetable, now, isClosed = () => false) {
+  for (let offset = 0; offset <= 70; offset += 1) {
     const date = new Date(now);
     date.setDate(now.getDate() + offset);
+    if (isClosed(localDate(date))) continue;
     const slot = slotsForDay(timetable, DAY_NAMES[date.getDay()])
       .find((s) => offset > 0 || hhmm(s.start_time) > clock(now));
     if (slot) return { ...slot, date, offset };

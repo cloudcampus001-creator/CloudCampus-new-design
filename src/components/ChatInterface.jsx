@@ -11,6 +11,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { Input } from '@/components/ui/input';
 import UserAvatar from '@/components/UserAvatar';
 import { userKey } from '@/lib/avatars';
+import { loadPreviews, loadReads, saveRead, previewText } from '@/lib/chatPreview';
 import { useToast } from '@/components/ui/use-toast';
 import { format } from 'date-fns';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -55,9 +56,10 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
   const chatChannelRef = useRef(null);
   const inputRef = useRef(null);
 
-  // -- UNREAD COUNTS + PHONE VIEWPORT (WhatsApp-style extras) --
-  const unreadKey = `cc_chat_unread_${currentUserRole}_${currentUserId}`;
-  const unreadKeyRef = useRef(unreadKey);
+  // -- UNREAD COUNTS (from the messages themselves) + PHONE VIEWPORT --
+  const readKey = `cc_chat_read_${currentUserRole}_${currentUserId}`;
+  const meKey = `${currentUserRole}:${currentUserId}`;
+  const mySchool = parseInt(relatedContext?.schoolId || localStorage.getItem('schoolId'), 10);
   const [unread, setUnread] = useState({});
   const activeConvRef = useRef(null);
   const conversationsRef = useRef([]);
@@ -66,27 +68,18 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
     top: window.visualViewport ? window.visualViewport.offsetTop : 0,
   }));
 
-  const updateUnread = (fn) => {
-    setUnread(prev => {
-      const next = fn(prev);
-      try { localStorage.setItem(unreadKeyRef.current, JSON.stringify(next)); } catch (e) { /* ignore */ }
-      return next;
-    });
-  };
-
-  useEffect(() => {
-    unreadKeyRef.current = unreadKey;
-    try { setUnread(JSON.parse(localStorage.getItem(unreadKey) || '{}')); } catch (e) { setUnread({}); }
-  }, [unreadKey]);
-
   useEffect(() => { activeConvRef.current = activeConv; }, [activeConv]);
   useEffect(() => { conversationsRef.current = conversations; }, [conversations]);
 
+  /* The open conversation counts as read, including messages arriving while open. */
   useEffect(() => {
     const id = activeConv?.id;
-    if (id) updateUnread(u => (u[id] ? { ...u, [id]: 0 } : u));
+    const last = messages[messages.length - 1];
+    if (!id || (last && last.conversation_id && last.conversation_id !== id)) return;
+    saveRead(mySchool, meKey, readKey, id, new Date().toISOString());
+    setUnread((u) => (u[id] ? { ...u, [id]: 0 } : u));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeConv?.id]);
+  }, [activeConv?.id, messages.length]);
 
   useEffect(() => {
     const v = window.visualViewport;
@@ -131,7 +124,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
       activeConvRef.current?.id !== newMsg.conversation_id &&
       conversationsRef.current.some(c => c.id === newMsg.conversation_id)
     ) {
-      updateUnread(u => ({ ...u, [newMsg.conversation_id]: (u[newMsg.conversation_id] || 0) + 1 }));
+      setUnread(u => ({ ...u, [newMsg.conversation_id]: (u[newMsg.conversation_id] || 0) + 1 }));
     }
     setActiveConv(current => {
       if (current && current.id === newMsg.conversation_id) {
@@ -148,7 +141,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
     setConversations(prev => {
       const idx = prev.findIndex(c => c.id === newMsg.conversation_id);
       if (idx === -1) { fetchConversations(); return prev; }
-      const updated = { ...prev[idx], last_message_at: newMsg.created_at, last_message_preview: newMsg.content };
+      const updated = { ...prev[idx], last_message_at: newMsg.created_at, preview: previewText(newMsg, meKey, t) };
       const newList = [...prev];
       newList.splice(idx, 1);
       return [updated, ...newList];
@@ -192,7 +185,12 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
         };
       }));
 
-      setConversations(enriched);
+      const previews = await loadPreviews(enriched.map((c) => c.id), userIdentifier, await loadReads(mySchool, meKey, readKey));
+      setUnread(Object.fromEntries(Object.entries(previews).map(([id, p]) => [id, p.unread])));
+      setConversations(enriched.map((c) => {
+        const last = previews[c.id]?.last;
+        return { ...c, preview: previewText(last, userIdentifier, t), last_message_at: last?.created_at || c.last_message_at };
+      }).sort((a, b) => new Date(b.last_message_at || 0) - new Date(a.last_message_at || 0)));
     } catch (err) {
       console.error('Fetch convos error:', err);
     } finally {
@@ -372,6 +370,11 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
       if (error) throw error;
       setMessages(prev => (prev.some(m => m.id === msg.id) ? prev : [...prev, { ...msg, chat_attachments: [] }]));
       setTimeout(scrollToBottom, 100);
+      const preview = previewText({ ...msg, chat_attachments: file ? [{ file_type: file.type }] : [] }, meKey, t);
+      setConversations((prev) => {
+        const found = prev.find((c) => c.id === msg.conversation_id);
+        return found ? [{ ...found, preview, last_message_at: msg.created_at }, ...prev.filter((c) => c !== found)] : prev;
+      });
 
       if (file) {
         const fileExt = file.name.split('.').pop();
@@ -596,7 +599,9 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
                 className={cn('flex h-10 items-center justify-center gap-2 rounded-full text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   tab === value ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground')}>
                 {label}
-                {value === 'chats' && tab !== 'chats' && totalUnread > 0 && <span className="h-2 w-2 rounded-full bg-red-500" />}
+                {value === 'chats' && totalUnread > 0 && (
+                  <span className={cn('grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px]', tab === value ? 'bg-primary-foreground text-primary' : 'bg-primary text-primary-foreground')}>{totalUnread > 99 ? '99+' : totalUnread}</span>
+                )}
               </button>
             ))}
           </div>
@@ -641,7 +646,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
                         <span className="block truncate text-[15px] font-bold">{conv.display_name}</span>
                         <span className={cn('mt-0.5 line-clamp-2 min-h-[2.5rem] break-words text-[13px] leading-5',
                           count ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
-                          {conv.last_message_preview || t('chatStartConversation')}
+                          {conv.preview || t('chatStartConversation')}
                         </span>
                       </span>
                       <span className="flex shrink-0 flex-col items-end gap-1.5">

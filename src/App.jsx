@@ -24,6 +24,7 @@ import {
 import { Helmet } from 'react-helmet';
 import { AuthProvider, useAuth } from '@/contexts/SupabaseAuthContext';
 import { Toaster } from '@/components/ui/toaster';
+import Reminders from '@/components/calendar/Reminders';
 import { FullPageLoader } from '@/components/ui/loading-spinner';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -155,6 +156,7 @@ const AppContent = () => {
       </Routes>
 
       <Toaster />
+      <Reminders />
     </div>
   );
 };

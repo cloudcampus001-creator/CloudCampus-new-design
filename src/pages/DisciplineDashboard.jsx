@@ -5,7 +5,7 @@ import { clearDeviceData } from '@/lib/remember';
 import FloatingNav from '@/components/nav/FloatingNav';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, FileText, LogOut, Menu, Cloud, CheckSquare, Scale, MessageSquare, UsersRound } from 'lucide-react';
+import { Home, FileText, LogOut, Menu, Cloud, CheckSquare, Scale, MessageSquare, UsersRound , CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDeviceNotifications } from '@/hooks/useDeviceNotifications';
 import ProfileSheet from '@/components/ProfileSheet';
+import CalendarScreen from '@/components/calendar/CalendarScreen';
 import { supabase } from '@/lib/customSupabaseClient';
 
 import DisciplineHome           from '@/pages/discipline/DisciplineHome';
@@ -111,6 +112,7 @@ const DisciplineDashboard = () => {
   /* ── nav items ──────────────────────────────────────── */
   const navItems = [
     { icon: Home,         label: t('overview'),       path: '/dashboard/discipline',               shortLabel: 'Home'     },
+    { icon: CalendarDays, label: t('cal_calendar'), path: '/dashboard/discipline/calendar', shortLabel: t('cal_calendar') },
     { icon: CheckSquare,  label: t('registerReview'),  path: '/dashboard/discipline/registers',     shortLabel: 'Register' },
     { icon: Scale,        label: t('punishments'),     path: '/dashboard/discipline/punishments',   shortLabel: 'Punish'   },
     { icon: FileText,     label: t('justifications'),  path: '/dashboard/discipline/justifications',shortLabel: 'Justify'  },
@@ -262,6 +264,7 @@ const DisciplineDashboard = () => {
         ) : (
           <Routes>
             <Route path="/"              element={<DisciplineHome unreadCount={unreadCount} />} />
+            <Route path="/calendar" element={<CalendarScreen role="discipline" />} />
             <Route path="/registers"     element={<RegisterReviewPage />} />
             <Route path="/punishments"   element={<PunishPage />} />
             <Route path="/justifications"element={<JustificationsPage />} />

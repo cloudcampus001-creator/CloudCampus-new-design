@@ -25,7 +25,7 @@ export const LanguageSwitcher = () => {
  <Languages className="h-5 w-5 md:h-6 md:w-6 text-primary " />
         </motion.button>
       </DropdownMenuTrigger>
- <DropdownMenuContent align="end" className="bg-background/90 border-primary/20 min-w-[150px]">
+ <DropdownMenuContent align="end" className="bg-popover border-primary/20 min-w-[150px]">
         <DropdownMenuItem 
           onClick={() => setLanguage('en')} 
           className={`cursor-pointer flex items-center justify-between p-3 ${language === 'en' ? 'bg-primary/10 text-primary font-bold' : ''}`}
@@ -48,5 +48,20 @@ export const LanguageSwitcher = () => {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+};
+
+/* Two visible choices, for settings screens. */
+export const LanguageToggle = () => {
+  const { language, setLanguage } = useLanguage();
+  return (
+    <div role="group" aria-label="Language / Langue" className="grid grid-cols-2 gap-1 rounded-full bg-card p-1">
+      {[['en', 'English'], ['fr', 'Français']].map(([code, label]) => (
+        <button key={code} type="button" aria-pressed={language === code} onClick={() => setLanguage(code)}
+          className={`min-h-[36px] rounded-full px-3 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${language === code ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}>
+          {label}
+        </button>
+      ))}
+    </div>
   );
 };

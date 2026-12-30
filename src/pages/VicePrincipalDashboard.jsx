@@ -8,7 +8,7 @@ import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   Home, BookOpen, BookMarked, GraduationCap, MessageSquare,
   LogOut, Menu, Cloud, Trophy, FileText, UsersRound
-} from 'lucide-react';
+, CalendarDays } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { LogoDropdown } from '@/components/LogoDropdown';
@@ -20,6 +20,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useDeviceNotifications } from '@/hooks/useDeviceNotifications';
 import ProfileSheet from '@/components/ProfileSheet';
+import CalendarScreen from '@/components/calendar/CalendarScreen';
 
 import VPHome                from '@/pages/vice_principal/VPHome';
 import VPLogbookPage         from '@/pages/vice_principal/VPLogbookPage';
@@ -133,6 +134,7 @@ const VicePrincipalDashboard = () => {
 
   const navItems = [
     { icon: Home,          label: t('overview'),          path: '/dashboard/vice-principal',                    shortLabel: 'Home'    },
+    { icon: CalendarDays, label: t('cal_calendar'), path: '/dashboard/vice-principal/calendar', shortLabel: t('cal_calendar') },
     { icon: BookOpen,      label: t('logbookReview'),     path: '/dashboard/vice-principal/logbooks',           shortLabel: 'Logbook' },
     { icon: BookMarked,    label: t('attributeSubjects'), path: '/dashboard/vice-principal/attribute-subjects', shortLabel: 'Subjects'},
     { icon: GraduationCap, label: t('marksheetReview'),   path: '/dashboard/vice-principal/marks',              shortLabel: 'Marks'   },
@@ -281,6 +283,7 @@ const VicePrincipalDashboard = () => {
           <AnimatePresence mode="wait">
             <Routes location={location} key={location.pathname}>
               <Route path="/"                   element={<VPHome            selectedClass={selectedClassId} unreadCount={unreadCount} />} />
+              <Route path="/calendar" element={<CalendarScreen role="vice_principal" />} />
               <Route path="/logbooks"           element={<VPLogbookPage     selectedClass={selectedClassId} />} />
               <Route path="/attribute-subjects" element={<AttributeSubjectsPage selectedClass={selectedClassId} />} />
               <Route path="/marks"              element={<VPMarksPage       selectedClass={selectedClassId} />} />
