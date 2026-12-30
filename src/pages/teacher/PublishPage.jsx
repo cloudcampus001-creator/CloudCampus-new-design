@@ -31,7 +31,7 @@ const PublishPage = () => {
   const schoolId = localStorage.getItem('schoolId');
   const teacherName = localStorage.getItem('userName') || t('role_teacher');
 
-  const [mode, setMode] = useState('message');
+  const [mode, setMode] = useState(() => (new URLSearchParams(window.location.search).get('mode') === 'file' ? 'file' : 'message'));
   const [classes, setClasses] = useState([]);
   const [target, setTarget] = useState(''); // class id, or 'all' (messages only)
   const [students, setStudents] = useState([]);

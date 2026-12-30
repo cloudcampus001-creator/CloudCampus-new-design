@@ -8,7 +8,8 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { useLanguage } from '@/contexts/LanguageContext';
 import useTeacherSchedule, { useNow } from '@/hooks/useTeacherSchedule';
 import useCampusCheck from '@/hooks/useCampusCheck';
-import { hhmm, nextLesson, teachingList, todayLessons } from '@/lib/teacherLessons';
+import useCalendar from '@/lib/calendar/useCalendar';
+import { hhmm, localDate, nextLesson, teachingList, todayLessons } from '@/lib/teacherLessons';
 import { ListSkeleton } from '@/components/ui/kit';
 import { cn } from '@/lib/utils';
 import { LessonActions, LoadError } from './shared';
@@ -34,20 +35,21 @@ const Circle = ({ lesson, index }) => {
   );
 };
 
-const DayCard = ({ lessons }) => {
+const DayCard = ({ lessons, closed }) => {
   const { t } = useLanguage();
   const done = lessons.filter((l) => l.state === 'done').length;
   const count = lessons.length;
-  const title = count === 0 ? t('th_noClassToday')
+  const title = closed ? closed.title
+    : count === 0 ? t('th_noClassToday')
     : (count === 1 ? t('th_oneClass') : t('th_manyClasses')).replace('{n}', count);
   return (
-    <Link to="/dashboard/teacher/calendar"
+    <Link to="/dashboard/teacher/timetable"
       className="flex items-center gap-4 rounded-2xl bg-board p-4 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
       <BookOpen className="h-10 w-10 shrink-0 text-leaf" strokeWidth={1.75} />
       <span className="min-w-0 flex-1">
         <span className="block text-base font-bold">{title}</span>
         <span className="block text-xs text-leaf">
-          {count === 0 ? t('th_seeTimetable') : t('th_progress').replace('{done}', done).replace('{n}', count)}
+          {closed ? t(`cal_l_${closed.kind}`) : count === 0 ? t('th_seeTimetable') : t('th_progress').replace('{done}', done).replace('{n}', count)}
         </span>
         {count > 0 && (
           <span className="mt-3 flex flex-wrap gap-1.5 min-[360px]:gap-2">
@@ -196,7 +198,15 @@ const TeacherHome = ({ unreadCount = 0, onProfileClick }) => {
   const now = useNow();
   const { timetable, logs, registers, loading, error, reload } = useTeacherSchedule(now);
   const [tab, setTab] = useState(() => sessionStorage.getItem('th_homeTab') || 'upcoming');
-  const lessons = todayLessons(timetable, logs, registers, now);
+  /* A holiday set by the principal cancels the day's lessons. */
+  const { build } = useCalendar('teacher');
+  const today = localDate(now);
+  const ahead = new Date(now);
+  ahead.setDate(now.getDate() + 70);
+  const dayOf = build(today, localDate(ahead), { classes: false });
+  const closedOn = (date) => dayOf(date).status.off || null;
+  const closed = closedOn(today);
+  const lessons = closed ? [] : todayLessons(timetable, logs, registers, now);
   const current = lessons.find((l) => l.running);
   const campus = useCampusCheck(Boolean(current));
   const name = localStorage.getItem('userName') || t('role_teacher');
@@ -237,7 +247,7 @@ const TeacherHome = ({ unreadCount = 0, onProfileClick }) => {
         {loading ? <ListSkeleton rows={4} /> : error ? <LoadError onRetry={reload} /> : (
           <>
             {current && <CurrentClass lesson={current} campus={campus} />}
-            <DayCard lessons={lessons} />
+            <DayCard lessons={lessons} closed={closed} />
 
             <div role="group" className="grid grid-cols-2 gap-2">
               {[['upcoming', t('th_upcoming')], ['syllabus', t('th_mySyllabus')]].map(([value, label]) => (
@@ -250,7 +260,7 @@ const TeacherHome = ({ unreadCount = 0, onProfileClick }) => {
             </div>
 
             {tab === 'upcoming'
-              ? <Upcoming lesson={nextLesson(timetable, now)} />
+              ? <Upcoming lesson={nextLesson(timetable, now, (date) => Boolean(closedOn(date)))} />
               : <SyllabusList items={teachingList(timetable)} />}
           </>
         )}

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { clearDeviceData } from '@/lib/remember';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
-import { Home, FileText, Shield, BookOpen, UsersRound } from 'lucide-react';
+import { Home, FileText, Shield, BookOpen, UsersRound, CalendarDays } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -9,6 +9,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { useDeviceNotifications } from '@/hooks/useDeviceNotifications';
 import AppShell from '@/components/AppShell';
 import ProfileSheet from '@/components/ProfileSheet';
+import CalendarScreen from '@/components/calendar/CalendarScreen';
 
 import OverviewPage            from '@/pages/parent/OverviewPage';
 import DocsPage                from '@/pages/parent/DocsPage';
@@ -100,6 +101,7 @@ const ParentDashboard = () => {
 
   const navItems = [
     { icon: Home,          label: t('overview'),   to: '/dashboard/parent',            end: true },
+    { icon: CalendarDays,  label: t('cal_calendar'), to: '/dashboard/parent/calendar' },
     { icon: FileText,      label: t('documents'),  to: '/dashboard/parent/docs'       },
     { icon: Shield,        label: t('discipline'), to: '/dashboard/parent/discipline' },
     { icon: BookOpen,      label: t('library'),    to: '/dashboard/parent/library'    },
@@ -123,6 +125,7 @@ const ParentDashboard = () => {
           <AnimatePresence mode="wait">
             <Routes location={location} key={location.pathname}>
               <Route path="/"              element={<OverviewPage unreadCount={unreadCount} />} />
+              <Route path="/calendar"      element={<CalendarScreen role="parent" />} />
               <Route path="/docs"          element={<DocsPage />} />
               <Route path="/discipline"    element={<DisciplinePage />} />
               <Route path="/library"       element={<LibraryPage />} />

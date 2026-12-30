@@ -11,6 +11,26 @@
     <link rel="icon" type="image/png" href="/logo.png" />
     <meta name="generator" content="CloudCampus" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      /* Every phone lays the app out at least 412px wide, so a larger "Display size"
+         setting or a narrow screen shrinks the whole interface instead of zooming it. */
+      (function () {
+        var DESIGN = 412;
+        function fit() {
+          var meta = document.querySelector('meta[name="viewport"]');
+          var width = window.screen.width;
+          var portrait = !window.matchMedia || window.matchMedia('(orientation: portrait)').matches;
+          var content = 'width=device-width, initial-scale=1.0';
+          if (portrait && width >= 240 && width < DESIGN) {
+            var scale = (width / DESIGN).toFixed(4);
+            content = 'width=' + DESIGN + ', initial-scale=' + scale + ', minimum-scale=' + scale;
+          }
+          if (meta.getAttribute('content') !== content) meta.setAttribute('content', content);
+        }
+        fit();
+        window.addEventListener('orientationchange', function () { setTimeout(fit, 250); });
+      })();
+    </script>
 
     <!-- ── Fonts ─────────────────────────────────────────────────── -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

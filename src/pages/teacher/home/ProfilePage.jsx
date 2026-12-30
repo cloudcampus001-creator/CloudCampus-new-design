@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import DisplayInfo from '@/components/DisplayInfo';
 import { AvatarEditor } from '@/components/UserAvatar';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
@@ -6,7 +7,7 @@ import { ArrowLeft, Bell, BookOpen, Bot, CalendarDays, ChevronRight, ClipboardLi
 import { supabase } from '@/lib/customSupabaseClient';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/components/ui/use-toast';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { LanguageToggle } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import Popup from '@/components/ui/sheet-dialog';
 import useTeacherSchedule, { useNow } from '@/hooks/useTeacherSchedule';
@@ -124,7 +125,7 @@ const ProfilePage = ({ onSignOut }) => {
           sub={covered === null ? t('th_syllabusEmpty') : t('th_syllabusCardSub').replace('{n}', covered)}
           onClick={() => { sessionStorage.setItem('th_homeTab', 'syllabus'); navigate('/dashboard/teacher'); }} />
         <Tile icon={CalendarDays} title={t('th_todayCard')} sub={t('th_todayCardSub').replace('{n}', todayCount)}
-          onClick={() => navigate('/dashboard/teacher/calendar')} />
+          onClick={() => navigate('/dashboard/teacher/timetable')} />
       </div>
 
       <h2 className="mb-2 mt-6 text-base font-bold">{t('th_recentActivity')}</h2>
@@ -165,7 +166,11 @@ const ProfilePage = ({ onSignOut }) => {
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-3 rounded-2xl bg-muted px-4 py-2">
             <span className="text-sm font-semibold">{t('th_appearance')}</span>
-            <span className="flex gap-2"><LanguageSwitcher /><ThemeToggle /></span>
+            <ThemeToggle />
+          </div>
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-muted px-4 py-2">
+            <span className="text-sm font-semibold">{t('cal_language')}</span>
+            <LanguageToggle />
           </div>
           {[[Bot, t('landingAITitle'), '/cloud-ai'], [Info, t('profileSheetAboutLabel'), '/about'], [Mail, t('contactUs'), '/contact']].map(([Icon, label, path]) => (
             <button key={path} type="button" onClick={() => navigate(path)}
@@ -177,6 +182,7 @@ const ProfilePage = ({ onSignOut }) => {
             className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-bad-soft text-sm font-bold text-bad">
             <LogOut className="h-4 w-4" />{t('profileSheetSignOut')}
           </button>
+          <DisplayInfo />
         </div>
       </Popup>
     </>

@@ -541,3 +541,6 @@ h4.font-extrabold {
 /* Story progress bar */
 @keyframes story-fill { from { width: 0; } to { width: 100%; } }
 .story-fill { animation: story-fill 6s linear forwards; }
+
+/* Stop browsers inflating text on their own. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

@@ -10,7 +10,8 @@ import { useDeviceNotifications } from '@/hooks/useDeviceNotifications';
 import FloatingNav from '@/components/nav/FloatingNav';
 
 import TeacherHome             from '@/pages/teacher/home/TeacherHome';
-import CalendarPage            from '@/pages/teacher/home/CalendarPage';
+import CalendarScreen from '@/components/calendar/CalendarScreen';
+import TimetablePage           from '@/pages/teacher/home/TimetablePage';
 import LessonPage              from '@/pages/teacher/home/LessonPage';
 import SyllabusPage            from '@/pages/teacher/home/SyllabusPage';
 import AcademicPage            from '@/pages/teacher/home/AcademicPage';
@@ -84,8 +85,8 @@ const TeacherDashboard = () => {
   }, []);
 
   const tabs = [
-    { icon: House,         label: t('th_home'),      to: ROOT, end: true, also: [`${ROOT}/profile`] },
-    { icon: CalendarDays,  label: t('th_calendar'),  to: `${ROOT}/calendar` },
+    { icon: House,         label: t('th_home'),      to: ROOT, end: true, also: [`${ROOT}/profile`, `${ROOT}/timetable`] },
+    { icon: CalendarDays,  label: t('cal_calendar'),  to: `${ROOT}/calendar` },
     { icon: BookOpen, label: t('th_academic'),  to: `${ROOT}/academic`, also: [`${ROOT}/marks`, `${ROOT}/publish`] },
     { icon: UsersRound,    label: t('th_community'), to: `${ROOT}/community` },
   ];
@@ -113,7 +114,8 @@ const TeacherDashboard = () => {
           <Routes>
             <Route path="/"              element={<TeacherHome unreadCount={unreadCount} onProfileClick={() => navigate(`${ROOT}/profile`)} />} />
             <Route path="/profile"       element={<ProfilePage onSignOut={handleSignOut} />} />
-            <Route path="/calendar"      element={<CalendarPage />} />
+            <Route path="/calendar"      element={<CalendarScreen role="teacher" />} />
+            <Route path="/timetable"     element={<TimetablePage />} />
             <Route path="/academic"      element={<AcademicPage />} />
             <Route path="/community"     element={<TeacherChatPage />} />
             <Route path="/lesson"        element={<LessonPage />} />

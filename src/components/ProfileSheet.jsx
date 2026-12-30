@@ -19,13 +19,14 @@
  *   studentClass="Form 5 Science A"
  */
 
+import DisplayInfo from '@/components/DisplayInfo';
 import { AvatarEditor } from '@/components/UserAvatar';
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LogOut, Bot, Info, Mail, X, GraduationCap, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { LanguageToggle } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 /* ── quick-link row ──────────────────────────────────────── */
@@ -57,7 +58,7 @@ const ProfileSheet = ({
   isParent = false,
   studentName = '',
   studentClass = '',
-  showPreferences = false,  /* language + theme, for shells without a top bar */
+  showPreferences = true,   /* language + theme */
 }) => {
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -142,7 +143,7 @@ const ProfileSheet = ({
 
                 {showPreferences && (
                   <div className="flex items-center justify-center gap-3 py-3">
-                    <LanguageSwitcher />
+                    <LanguageToggle />
                     <ThemeToggle />
                   </div>
                 )}
@@ -179,6 +180,7 @@ const ProfileSheet = ({
                     <LogOut className="h-4 w-4" />
                     {t('profileSheetSignOut')}
                   </button>
+                  <DisplayInfo />
                 </div>
 
               </div>
