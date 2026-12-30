@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AvatarEditor } from '@/components/UserAvatar';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
-import { ArrowLeft, Bell, BookOpen, Bot, CalendarDays, Camera, ChevronRight, ClipboardList, Info, LogOut, Mail, Settings } from 'lucide-react';
+import { ArrowLeft, Bell, BookOpen, Bot, CalendarDays, ChevronRight, ClipboardList, Info, LogOut, Mail, Settings } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/components/ui/use-toast';
@@ -13,25 +14,10 @@ import useTeacherProfile from '@/hooks/useTeacherProfile';
 import { slotsForDay, DAY_NAMES, teachingList } from '@/lib/teacherLessons';
 import { ListSkeleton } from '@/components/ui/kit';
 
-const initials = (name) => name.split(' ').filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'T';
 const round = 'grid h-11 w-11 place-items-center rounded-full bg-card shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const field = 'w-full rounded-2xl border border-input bg-background px-4 py-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 /* Square-crops a chosen picture to 256px so it stays small in the database. */
-const shrink = (file) => new Promise((resolve, reject) => {
-  const url = URL.createObjectURL(file);
-  const img = new Image();
-  img.onload = () => {
-    const side = Math.min(img.width, img.height);
-    const canvas = document.createElement('canvas');
-    canvas.width = 256; canvas.height = 256;
-    canvas.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
-    URL.revokeObjectURL(url);
-    resolve(canvas.toDataURL('image/jpeg', 0.82));
-  };
-  img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
-  img.src = url;
-});
 
 const Stat = ({ value, label }) => (
   <div className="px-2 text-center">
@@ -61,7 +47,6 @@ const ProfilePage = ({ onSignOut }) => {
   const [saving, setSaving] = useState(false);
   const [activity, setActivity] = useState(null);
   const [covered, setCovered] = useState(null);
-  const fileInput = useRef(null);
   const teacherId = localStorage.getItem('userId');
   const name = localStorage.getItem('userName') || t('role_teacher');
 
@@ -102,14 +87,6 @@ const ProfilePage = ({ onSignOut }) => {
     return ok;
   };
 
-  const choosePhoto = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    try { await persist({ avatar: await shrink(file) }); }
-    catch { toast({ variant: 'destructive', title: t('error'), description: t('th_photoError') }); }
-  };
-
   return (
     <>
       <Helmet><title>{t('profile')} · CloudCampus</title></Helmet>
@@ -119,17 +96,7 @@ const ProfilePage = ({ onSignOut }) => {
       </div>
 
       <div className="mt-2 flex flex-col items-center text-center">
-        <div className="relative">
-          <div className="grid h-28 w-28 place-items-center overflow-hidden rounded-full border-4 border-card bg-board text-3xl font-bold text-leaf shadow-md">
-            {profile?.avatar ? <img src={profile.avatar} alt="" className="h-full w-full object-cover" /> : initials(name)}
-          </div>
-          <button type="button" aria-label={t('th_changePhoto')} disabled={saving}
-            onClick={() => (missing ? openEdit() : fileInput.current.click())}
-            className="absolute bottom-0 right-0 grid h-9 w-9 place-items-center rounded-full border-2 border-card bg-board text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <Camera className="h-4 w-4" />
-          </button>
-          <input ref={fileInput} type="file" accept="image/*" hidden onChange={choosePhoto} />
-        </div>
+        <AvatarEditor name={name} className="h-28 w-28 border-4 border-card text-3xl shadow-md" fallbackClassName="bg-board text-leaf" />
         <h1 className="mt-4 text-2xl font-bold">{name}</h1>
         <p className="mt-1 max-w-xs whitespace-pre-line text-sm text-muted-foreground">
           {profile?.bio || [t('role_teacher'), ...new Set(teaching.map((x) => x.subject))].join(' · ')}

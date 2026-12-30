@@ -1,4 +1,7 @@
 
+import { myKey } from '@/lib/avatars';
+import UserAvatar from '@/components/UserAvatar';
+import { clearDeviceData } from '@/lib/remember';
 import FloatingNav from '@/components/nav/FloatingNav';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
@@ -114,7 +117,7 @@ const DisciplineDashboard = () => {
     { icon: UsersRound,label: t('cm_community'),            path: '/dashboard/discipline/chat',          shortLabel: t('cm_community')     },
   ];
 
-  const handleSignOut = async () => { await signOut(); localStorage.clear(); navigate('/'); };
+  const handleSignOut = async () => { await signOut(); clearDeviceData(); navigate('/'); };
   const isActive = (p) =>
     p === '/dashboard/discipline'
       ? location.pathname === p
@@ -212,7 +215,7 @@ const DisciplineDashboard = () => {
               <button onClick={() => setProfileOpen(true)}
  className={`ml-auto flex items-center gap-2.5 ring-1 ${ACCENT.ring} rounded-xl px-2.5 py-1.5 hover:bg-muted transition-all active:scale-95`}>
                 <div className={`h-7 w-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-primary-foreground text-xs font-bold shrink-0`}>
-                  {getInitials(userName)}
+                  <UserAvatar userKey={myKey()} name={userName} fallbackClassName="" className="h-full w-full" />
                 </div>
                 <div className="text-sm overflow-hidden text-left">
                   <p className="font-semibold leading-none truncate max-w-[90px]">{userName}</p>
@@ -222,7 +225,7 @@ const DisciplineDashboard = () => {
             ) : (
               <button onClick={() => setProfileOpen(true)}
                 className={`h-9 w-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-primary-foreground text-xs font-bold hover:opacity-80 active:scale-95`}>
-                {getInitials(userName)}
+                <UserAvatar userKey={myKey()} name={userName} fallbackClassName="" className="h-full w-full" />
               </button>
             )}
           </div>
@@ -247,7 +250,7 @@ const DisciplineDashboard = () => {
           <ThemeToggle />
           <button onClick={() => setProfileOpen(true)}
             className={`h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-primary-foreground text-xs font-bold`}>
-            {getInitials(userName)}
+            <UserAvatar userKey={myKey()} name={userName} fallbackClassName="" className="h-full w-full" />
           </button>
         </div>
       </div>

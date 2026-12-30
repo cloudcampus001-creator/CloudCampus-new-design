@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import UserAvatar from '@/components/UserAvatar';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { Check, Loader2, MapPin, UserX } from 'lucide-react';
@@ -266,6 +267,7 @@ const Register = ({ lesson, campus, editing, trackable, now, onSaved, reload }) 
               <button type="button" aria-pressed={away} onClick={() => toggle(s.matricule)}
                 className={cn('flex min-h-[52px] w-full items-center gap-3 rounded-2xl border px-4 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   away ? 'border-bad bg-bad-soft' : 'border-transparent bg-card')}>
+                <UserAvatar userKey={`parent:${s.matricule}`} name={s.name} className="h-9 w-9 text-xs" />
                 <span className="min-w-0 flex-1 truncate font-semibold">{s.name}</span>
                 {away
                   ? <span className="flex items-center gap-1 text-sm font-bold text-bad"><UserX className="h-4 w-4" />{t('th_absent')}</span>

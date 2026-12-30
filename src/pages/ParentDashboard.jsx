@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { clearDeviceData } from '@/lib/remember';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { Home, FileText, Shield, BookOpen, UsersRound } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
@@ -60,13 +61,14 @@ const ParentDashboard = () => {
     const key    = `notif_read_at_${schoolId}_${studentMatricule}`;
     const readAt = localStorage.getItem(key) || '1970-01-01';
     const { data } = await supabase
-      .from('notifications').select('id, target_type, target_id')
+      .from('notifications').select('id, target_type, target_id, audience_type, student_matricule')
       .eq('school_id', parseInt(schoolId)).gt('created_at', readAt);
     if (!data) return;
     const count = data.filter(n =>
+      (n.audience_type !== 'student' || String(n.student_matricule) === String(studentMatricule)) && (
       n.target_type === 'school' ||
       (n.target_type === 'class'  && String(n.target_id) === String(classId)) ||
-      (n.target_type === 'parent' && String(n.target_id) === String(studentMatricule))
+      (n.target_type === 'parent' && String(n.target_id) === String(studentMatricule)))
     ).length;
     setUnreadCount(count);
   }, [schoolId, classId, studentMatricule]);
@@ -94,7 +96,7 @@ const ParentDashboard = () => {
     }
   }, [location.pathname, schoolId, studentMatricule]);
 
-  const handleSignOut = async () => { await signOut(); localStorage.clear(); navigate('/'); };
+  const handleSignOut = async () => { await signOut(); clearDeviceData(); navigate('/'); };
 
   const navItems = [
     { icon: Home,          label: t('overview'),   to: '/dashboard/parent',            end: true },

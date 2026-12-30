@@ -2,6 +2,7 @@
  * AdminUsersPage.jsx
  * User management with per-role ID format configuration and auto-generation
  */
+import UserAvatar from '@/components/UserAvatar';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Helmet } from 'react-helmet';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -573,7 +574,7 @@ const AdminUsersPage = () => {
  className="group glass rounded-2xl px-5 py-4 border border-white/8 hover:border-primary/30 flex items-center gap-4 transition-all">
                 <div className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0 font-black text-sm"
                   style={{ background: 'linear-gradient(135deg,#6366f115,#8b5cf615)', border: '1px solid #6366f128', color: '#818cf8' }}>
-                  {(user.name || '?').charAt(0).toUpperCase()}
+                  <UserAvatar userKey={`${{ students: 'parent', teachers: 'teacher', dm: 'discipline', vp: 'vice_principal', admin: 'administrator' }[activeTab] || activeTab}:${user.matricule || user.id}`} name={user.name} fallbackClassName="" className="h-full w-full rounded-xl" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-sm truncate">{user.name || '—'}</p>

@@ -9,7 +9,8 @@ import Feed from '@/components/community/Feed';
 import useVoiceRecorder from '@/hooks/useVoiceRecorder';
 import { supabase } from '@/lib/customSupabaseClient';
 import { Input } from '@/components/ui/input';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import UserAvatar from '@/components/UserAvatar';
+import { userKey } from '@/lib/avatars';
 import { useToast } from '@/components/ui/use-toast';
 import { format } from 'date-fns';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -186,6 +187,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
           ...conv,
           display_name: participantData?.user_name || t('chatUnknownUser'),
           other_role: otherRole,
+          other_key: userKey(otherRole, otherId),
           initial: (participantData?.user_name || '?')[0]
         };
       }));
@@ -557,11 +559,8 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
     c.display_name?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const bubbleAvatar = (name, mine) => (
-    <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold',
-      mine ? 'bg-primary text-primary-foreground' : getAvatarTone(name))}>
-      {(name || '?').trim().charAt(0).toUpperCase()}
-    </span>
+  const bubbleAvatar = (key, name, mine) => (
+    <UserAvatar userKey={key} name={name} className="h-9 w-9 text-xs" fallbackClassName={mine ? 'bg-primary text-primary-foreground' : getAvatarTone(name)} />
   );
   const totalUnread = Object.values(unread).reduce((sum, n) => sum + n, 0);
   const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -612,7 +611,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
 
         <div className="min-h-0 flex-1 overflow-y-auto pt-1">
           {tab === 'feeds' ? (
-            <div className="mx-auto max-w-xl"><Feed role={currentUserRole} displayName={currentUserName} /></div>
+            <Feed role={currentUserRole} displayName={currentUserName} />
           ) : (
             <div className="pb-20">
               {loading && <div className="p-3"><ListSkeleton rows={6} /></div>}
@@ -636,11 +635,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
                       isActive ? 'bg-muted' : 'hover:bg-muted/60 active:bg-muted'
                     )}
                   >
-                    <Avatar className="mt-3 h-12 w-12 shrink-0">
-                      <AvatarFallback className={cn(getAvatarTone(conv.display_name), 'text-lg font-bold')}>
-                        {conv.initial}
-                      </AvatarFallback>
-                    </Avatar>
+                    <UserAvatar userKey={conv.is_group ? null : conv.other_key} name={conv.display_name} className="mt-3 h-12 w-12 text-base" fallbackClassName={getAvatarTone(conv.display_name)} />
                     <span className="flex min-w-0 flex-1 gap-3 border-b border-border py-3">
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[15px] font-bold">{conv.display_name}</span>
@@ -685,7 +680,8 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
                   className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden">
                   <ChevronLeft className="h-5 w-5" />
                 </button>
-                <h2 className="truncate text-lg font-bold md:pl-3">{activeConv.display_name}</h2>
+                <UserAvatar userKey={activeConv.is_group ? null : activeConv.other_key} name={activeConv.display_name} className="ml-1 h-10 w-10 md:ml-2" fallbackClassName={getAvatarTone(activeConv.display_name)} />
+                <h2 className="ml-2 truncate text-lg font-bold">{activeConv.display_name}</h2>
               </header>
 
               <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-8">
@@ -704,7 +700,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
                   const attachments = msg.chat_attachments || [];
                   return (
                     <div key={msg.id} className={cn('flex items-start gap-2', isMe && 'flex-row-reverse', sameGroup ? 'mt-1' : 'mt-3')}>
-                      {sameGroup ? <span className="w-9 shrink-0" /> : bubbleAvatar(isMe ? currentUserName : activeConv.is_group ? msg.sender_name : activeConv.display_name, isMe)}
+                      {sameGroup ? <span className="w-9 shrink-0" /> : bubbleAvatar(userKey(msg.sender_role, msg.sender_id), isMe ? currentUserName : activeConv.is_group ? msg.sender_name : activeConv.display_name, isMe)}
                       <div
                         className={cn(
                           'max-w-[75%] rounded-2xl px-3.5 py-2.5 text-[15px] leading-snug sm:max-w-[65%]',
@@ -873,11 +869,7 @@ const ChatInterface = ({ currentUserRole, currentUserId, currentUserName, relate
                           disabled={startingChat}
                           className="flex w-full items-center gap-3 border-b border-border px-4 py-3 text-left transition-colors last:border-0 hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          <Avatar className="h-10 w-10 shrink-0">
-                            <AvatarFallback className={tone + ' font-bold'}>
-                              {contact.display_name[0]}
-                            </AvatarFallback>
-                          </Avatar>
+                          <UserAvatar userKey={userKey(contact.contact_role, contact.contact_id)} name={contact.display_name} fallbackClassName={tone} />
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center gap-2">
                               <span className="truncate text-sm font-bold">{contact.display_name}</span>

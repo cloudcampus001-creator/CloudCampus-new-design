@@ -2,6 +2,7 @@
    so every existing import picks these up. Add new names to the list below. */
 import React from 'react';
 import {
+  faArrowUp, faBookmark, faEarthAfrica, faThumbsUp,
   faCommentDots, faHeart, faMicrophone, faShare, faShieldHalved, faThumbtack,
   faArrowLeft,
   faArrowRight,
@@ -52,6 +53,7 @@ import {
   faEllipsis,
   faEnvelope,
   faEye,
+  faEyeSlash,
   faFileCircleCheck,
   faFileLines,
   faFilter,
@@ -249,3 +251,9 @@ export const Mic = make(faMicrophone);
 export const Pin = make(faThumbtack);
 export const Share2 = make(faShare);
 export const ShieldCheck = make(faShieldHalved);
+export const ThumbsUp = make(faThumbsUp);
+export const ArrowUp = make(faArrowUp);
+export const Bookmark = make(faBookmark);
+export const Globe = make(faEarthAfrica);
+export const ImagePlus = make(faImage);
+export const EyeOff = make(faEyeSlash);

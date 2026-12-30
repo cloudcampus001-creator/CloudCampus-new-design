@@ -31,14 +31,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { touchActivity } from '@/lib/sessionPersistence';
 
 // Pages
-import LandingPage              from '@/pages/LandingPage';
-import SchoolSelectionPage      from '@/pages/SchoolSelectionPage';
-import RoleSelectionPage        from '@/pages/RoleSelectionPage';
-import ParentLoginPage          from '@/pages/ParentLoginPage';
-import TeacherLoginPage         from '@/pages/TeacherLoginPage';
-import DisciplineMasterLoginPage from '@/pages/DisciplineMasterLoginPage';
-import VicePrincipalLoginPage   from '@/pages/VicePrincipalLoginPage';
-import AdministratorLoginPage   from '@/pages/AdministratorLoginPage';
+import LoginPage                from '@/pages/LoginPage';
 import ParentDashboard          from '@/pages/ParentDashboard';
 import TeacherDashboard         from '@/pages/TeacherDashboard';
 import DisciplineDashboard      from '@/pages/DisciplineDashboard';
@@ -137,18 +130,10 @@ const AppContent = () => {
 
       <Routes>
         {/* ── Public ──────────────────────────────────────────── */}
-        <Route path="/"              element={<LandingPage />} />
-        <Route path="/select-school" element={<SchoolSelectionPage />} />
+        <Route path="/"              element={<LoginPage />} />
         <Route path="/about"         element={<AboutUsPage />} />
         <Route path="/contact"       element={<ContactUsPage />} />
         <Route path="/cloud-ai"      element={<CloudAIPage />} />
-
-        <Route path="/role-selection/:schoolId"       element={<RoleSelectionPage />} />
-        <Route path="/login/parent/:schoolId"         element={<ParentLoginPage />} />
-        <Route path="/login/teacher/:schoolId"        element={<TeacherLoginPage />} />
-        <Route path="/login/discipline/:schoolId"     element={<DisciplineMasterLoginPage />} />
-        <Route path="/login/vice-principal/:schoolId" element={<VicePrincipalLoginPage />} />
-        <Route path="/login/administrator/:schoolId"  element={<AdministratorLoginPage />} />
 
         {/* ── Protected dashboards ────────────────────────────── */}
         <Route path="/dashboard/parent/*"

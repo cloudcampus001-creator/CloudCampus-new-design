@@ -530,3 +530,14 @@ h4.font-extrabold {
 @media (prefers-reduced-motion: reduce) {
   .popup-overlay, .popup-card { animation: none !important; }
 }
+
+/* iOS zooms the page when a field with text under 16px is focused. */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']), textarea, select {
+    font-size: 16px !important;
+  }
+}
+
+/* Story progress bar */
+@keyframes story-fill { from { width: 0; } to { width: 100%; } }
+.story-fill { animation: story-fill 6s linear forwards; }

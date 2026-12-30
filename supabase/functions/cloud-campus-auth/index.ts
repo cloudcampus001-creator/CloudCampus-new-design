@@ -42,6 +42,8 @@ const CORS = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const literal = (text: string) => text.replace(/[\\%_]/g, '\\$&');
+
 // ─── Derive a deterministic synthetic password ────────────────────────────────
 // The password is HMAC-SHA256(userId:role:schoolId, AUTH_SECRET).
 // It is NEVER stored anywhere — recomputed on every login.
@@ -113,18 +115,6 @@ async function getOrCreateAuthUser(
   const syntheticEmail = `${role}.${userId}@${schoolId}.cloudcampus.local`;
   const syntheticPwd   = await deriveSyntheticPassword(userId, role, schoolId);
 
-  // Check if Auth user already exists
-  const { data: { users } } = await adminClient.auth.admin.listUsers();
-  const existing = users.find((u) => u.email === syntheticEmail);
-
-  if (existing) {
-    // Update metadata to keep it fresh (e.g., after a name change)
-    await adminClient.auth.admin.updateUserById(existing.id, {
-      user_metadata: userMeta,
-    });
-    return syntheticEmail;
-  }
-
   // Create new Auth user — email_confirm: true skips the confirmation email
   const { error } = await adminClient.auth.admin.createUser({
     email:          syntheticEmail,
@@ -133,7 +123,16 @@ async function getOrCreateAuthUser(
     user_metadata:  userMeta,
   });
 
-  if (error) throw new Error(`Failed to create auth user: ${error.message}`);
+  if (!error) return syntheticEmail;
+
+  // Already registered. (Searching listUsers() only saw the first 50 accounts,
+  // so sign in instead, then refresh the metadata.)
+  const { data, error: signInError } = await anonClient.auth.signInWithPassword({
+    email:    syntheticEmail,
+    password: syntheticPwd,
+  });
+  if (signInError || !data.user) throw new Error(`Failed to create auth user: ${error.message}`);
+  await adminClient.auth.admin.updateUserById(data.user.id, { user_metadata: userMeta });
   return syntheticEmail;
 }
 
@@ -205,7 +204,7 @@ async function loginTeacher(body: Record<string, string>) {
   const { data: teacher, error } = await adminClient
     .from('teachers')
     .select('id, name, school_id, subjects, classes_teaching')
-    .ilike('name', name)
+    .ilike('name', literal(name))
     .eq('id', parseInt(id))
     .eq('school_id', parseInt(schoolId))
     .single();
@@ -233,7 +232,7 @@ async function loginDiscipline(body: Record<string, string>) {
     .from('discipline_masters')
     .select('id, name, school_id')
     .eq('id', parseInt(dmId))
-    .ilike('name', name)
+    .ilike('name', literal(name))
     .eq('school_id', parseInt(schoolId))
     .single();
 
@@ -258,7 +257,7 @@ async function loginVicePrincipal(body: Record<string, string>) {
     .from('vice_principals')
     .select('id, name, school_id, classes_managing')
     .eq('id', parseInt(vpId))
-    .ilike('name', name)
+    .ilike('name', literal(name))
     .eq('school_id', parseInt(schoolId))
     .single();
 
@@ -283,7 +282,7 @@ async function loginParent(body: Record<string, string>) {
   const { data: student, error } = await adminClient
     .from('students')
     .select('name, matricule, school_id, class_id')
-    .ilike('name', studentName)
+    .ilike('name', literal(studentName))
     .eq('matricule', matricule)
     .eq('school_id', parseInt(schoolId))
     .single();

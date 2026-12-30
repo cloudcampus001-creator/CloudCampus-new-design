@@ -17,12 +17,12 @@ export const ExistsPopup = ({ section, onModify, onExit }) => {
   );
 };
 
-export const BackHeader = ({ title, subtitle, to }) => {
+export const BackHeader = ({ title, subtitle, to, onBack }) => {
   const navigate = useNavigate();
   const { t } = useLanguage();
   return (
     <div className="mb-4 flex items-center gap-3">
-      <button type="button" aria-label={t('back')} onClick={() => (to ? navigate(to) : navigate(-1))}
+      <button type="button" aria-label={t('back')} onClick={() => (onBack ? onBack() : to ? navigate(to) : navigate(-1))}
         className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <ArrowLeft className="h-5 w-5" />
       </button>

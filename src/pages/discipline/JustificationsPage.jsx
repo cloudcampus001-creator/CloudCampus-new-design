@@ -9,6 +9,7 @@
  *  • Full translation via t()
  *  • All original Supabase logic preserved exactly
  */
+import UserAvatar from '@/components/UserAvatar';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -198,7 +199,7 @@ const JustificationsPage = () => {
                   {/* Student info */}
                   <div className="flex items-center gap-3">
                     <div className="h-10 w-10 rounded-xl bg-orange-500/15 border border-orange-500/20 flex items-center justify-center shrink-0 font-black text-orange-400">
-                      {(item.students?.name || 'S').charAt(0).toUpperCase()}
+                      <UserAvatar userKey={`parent:${item.students?.matricule || item.student_matricule}`} name={item.students?.name} fallbackClassName="" className="h-full w-full rounded-xl" />
                     </div>
                     <div className="min-w-0">
                       <p className="font-bold truncate">{item.students?.name}</p>
@@ -270,7 +271,7 @@ const JustificationsPage = () => {
                   {/* Student */}
  <div className="flex items-center gap-3 p-4 rounded-2xl bg-surface border border-white/8">
                     <div className="h-12 w-12 rounded-2xl bg-orange-500/15 border border-orange-500/20 flex items-center justify-center font-black text-xl text-orange-400">
-                      {(selectedJust.students?.name || 'S').charAt(0).toUpperCase()}
+                      <UserAvatar userKey={`parent:${selectedJust.students?.matricule || selectedJust.student_matricule}`} name={selectedJust.students?.name} fallbackClassName="" className="h-full w-full rounded-2xl" />
                     </div>
                     <div>
                       <p className="font-bold">{selectedJust.students?.name}</p>

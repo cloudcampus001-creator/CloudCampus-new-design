@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { clearDeviceData } from '@/lib/remember';
 import { Routes, Route, NavLink, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { House, CalendarDays, BookOpen, UsersRound } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -75,7 +76,7 @@ const TeacherDashboard = () => {
     }
   }, [location.pathname, schoolId, teacherId]);
 
-  const handleSignOut = async () => { await signOut(); localStorage.clear(); navigate('/'); };
+  const handleSignOut = async () => { await signOut(); clearDeviceData(); navigate('/'); };
   /* The class goes on <html> so dialogs and toasts get the theme too. */
   useEffect(() => {
     document.documentElement.classList.add('teacher-theme');
@@ -117,8 +118,8 @@ const TeacherDashboard = () => {
             <Route path="/community"     element={<TeacherChatPage />} />
             <Route path="/lesson"        element={<LessonPage />} />
             <Route path="/syllabus"      element={<SyllabusPage />} />
-            <Route path="/marks"         element={back(<MarksPage />)} />
-            <Route path="/publish"       element={back(<PublishPage />)} />
+            <Route path="/marks"         element={<MarksPage />} />
+            <Route path="/publish"       element={<PublishPage />} />
             <Route path="/notifications" element={back(<TeacherNotificationsPage />)} />
             <Route path="/activity"      element={<Navigate to={`${ROOT}/lesson`} replace />} />
             <Route path="/chat"          element={<Navigate to={`${ROOT}/community`} replace />} />

@@ -1,4 +1,6 @@
 import React from 'react';
+import { myKey } from '@/lib/avatars';
+import UserAvatar from '@/components/UserAvatar';
 import FloatingNav from '@/components/nav/FloatingNav';
 import { NavLink } from 'react-router-dom';
 import { Bell, Cloud, LogOut } from 'lucide-react';
@@ -22,7 +24,6 @@ const AppShell = ({
   children,
 }) => {
   const { t } = useLanguage();
-  const initials = getInitials(user.name);
 
   const bellButton = (
     <button
@@ -47,7 +48,7 @@ const AppShell = ({
       aria-label={t('profile')}
       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-sm font-bold text-accent-foreground transition-opacity hover:opacity-90"
     >
-      {initials}
+      <UserAvatar userKey={myKey()} name={user.name} fallbackClassName="" className="h-full w-full rounded-xl" />
     </button>
   );
 
@@ -102,7 +103,7 @@ const AppShell = ({
             </div>
             <div className="flex items-center gap-3 rounded-xl bg-sidebar-accent p-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-sm font-bold text-accent-foreground">
-                {initials}
+                <UserAvatar userKey={myKey()} name={user.name} fallbackClassName="" className="h-full w-full rounded-xl" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{user.name}</p>
