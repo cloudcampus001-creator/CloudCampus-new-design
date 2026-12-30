@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 const FloatingNav = ({ items, className, activeClassName = 'bg-primary text-primary-foreground' }) => {
   const { pathname } = useLocation();
   const scroller = useRef(null);
+  const tight = items.length > 4; // five or more tabs must still fit a phone
 
   /* Fade whichever edge has more tabs hidden behind it, so it reads as scrollable. */
   const [more, setMore] = useState({ left: false, right: false });
@@ -46,9 +47,10 @@ const FloatingNav = ({ items, className, activeClassName = 'bg-primary text-prim
             <NavLink key={to} to={to} end={end} aria-label={label} data-active={extra || undefined}
               className={({ isActive }) => cn(
                 'relative flex h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-bold max-[359px]:min-w-11 max-[359px]:px-2.5',
+                tight && 'max-sm:min-w-11 max-sm:px-2.5',
                 'transition-all duration-300 ease-out motion-reduce:transition-none',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white',
-                isActive || extra ? cn('px-5 max-[359px]:px-3', activeClassName) : 'text-white/60 hover:text-white',
+                isActive || extra ? cn('px-5 max-[359px]:px-3', tight && 'max-sm:px-3.5', activeClassName) : 'text-white/60 hover:text-white',
               )}>
               {({ isActive }) => (
                 <>

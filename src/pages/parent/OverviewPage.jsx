@@ -55,7 +55,7 @@ const OverviewPage = () => {
           .eq('school_id', schoolId)
           .or(notificationFilter)
           .order('created_at', { ascending: false })
-          .limit(3),
+          .limit(20),
       ]);
 
       const today = new Date();
@@ -73,9 +73,10 @@ const OverviewPage = () => {
       ));
       setAbsenceHours((absData || []).reduce((sum, a) => sum + (Number(a.hours) || 0), 0));
       const isRelevant = (n) =>
+        (n.audience_type !== 'student' || String(n.student_matricule) === String(studentMatricule)) && (
         n.target_type === 'school' ||
         (n.target_type === 'class' && String(n.target_id) === String(classId)) ||
-        (n.target_type === 'parent' && String(n.target_id) === String(studentMatricule));
+        (n.target_type === 'parent' && String(n.target_id) === String(studentMatricule)));
       setRecentNotifications((notifData || []).filter(isRelevant).slice(0, 3));
     } catch (err) { console.error(err); }
     finally { setLoading(false); }

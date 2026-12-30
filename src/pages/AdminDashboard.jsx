@@ -1,4 +1,7 @@
 
+import { myKey } from '@/lib/avatars';
+import UserAvatar from '@/components/UserAvatar';
+import { clearDeviceData } from '@/lib/remember';
 import FloatingNav from '@/components/nav/FloatingNav';
 import React, { useState, useEffect } from 'react';
 import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
@@ -46,7 +49,7 @@ const AdminDashboard = () => {
     { icon: FileText,     label: t('reportTemplateNav') || 'Report Template',  path: '/dashboard/administrator/report-template', shortLabel: t('reportTemplateNav') ? t('reportTemplateNav').slice(0,8) : 'Template' },
     { icon: UsersRound,label: t('cm_community'),      path: '/dashboard/administrator/chat',         shortLabel: t('cm_community') },
   ];
-  const handleSignOut = async () => { await signOut(); localStorage.clear(); navigate('/'); };
+  const handleSignOut = async () => { await signOut(); clearDeviceData(); navigate('/'); };
   const isActive = (p) => p === '/dashboard/administrator' ? location.pathname === p : location.pathname.startsWith(p);
 
   return (
@@ -76,11 +79,11 @@ const AdminDashboard = () => {
             <ThemeToggle /><LanguageSwitcher />
             {isSidebarOpen ? (
  <button onClick={() => setProfileOpen(true)} className="ml-auto flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 hover:bg-muted transition-colors active:scale-95">
-                <div className="h-7 w-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold shrink-0">{getInitials(userName)}</div>
+                <div className="h-7 w-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold shrink-0"><UserAvatar userKey={myKey()} name={userName} fallbackClassName="" className="h-full w-full" /></div>
                 <div className="text-sm overflow-hidden text-left"><p className="font-semibold leading-none truncate max-w-[90px]">{userName}</p><p className="text-[10px] text-muted-foreground mt-0.5">{t('administratorLabel')}</p></div>
               </button>
             ) : (
-              <button onClick={() => setProfileOpen(true)} className="h-9 w-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold hover:opacity-80 transition-opacity active:scale-95">{getInitials(userName)}</button>
+              <button onClick={() => setProfileOpen(true)} className="h-9 w-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold hover:opacity-80 transition-opacity active:scale-95"><UserAvatar userKey={myKey()} name={userName} fallbackClassName="" className="h-full w-full" /></button>
             )}
           </div>
           <Button variant="destructive" onClick={handleSignOut} className={cn('w-full', isSidebarOpen ? 'justify-start' : 'justify-center px-2')}><LogOut className={cn('h-4 w-4', isSidebarOpen && 'mr-2')} />{isSidebarOpen && <span className="text-sm">{t('logout')}</span>}</Button>
@@ -90,7 +93,7 @@ const AdminDashboard = () => {
  <div className="md:hidden flex items-center justify-between px-4 h-14 border-b border-border bg-card sticky top-0 z-50">
         <LogoDropdown><div className="flex items-center gap-2 font-display text-base text-foreground"><Cloud className="h-5 w-5 text-primary" /><span>CloudCampus</span></div></LogoDropdown>
         <div className="flex items-center gap-1.5"><LanguageSwitcher /><ThemeToggle />
-          <button onClick={() => setProfileOpen(true)} className="h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">{getInitials(userName)}</button>
+          <button onClick={() => setProfileOpen(true)} className="h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold"><UserAvatar userKey={myKey()} name={userName} fallbackClassName="" className="h-full w-full" /></button>
         </div>
       </div>
 

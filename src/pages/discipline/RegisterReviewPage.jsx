@@ -4,6 +4,7 @@
  * attendance rows with +1h and Reset controls, summary strip.
  * Full translation via t(). All Supabase logic preserved.
  */
+import UserAvatar from '@/components/UserAvatar';
 import React, { useState, useEffect, useRef } from 'react';
 import { Helmet } from 'react-helmet';
 import { motion } from 'framer-motion';
@@ -259,7 +260,7 @@ const RegisterReviewPage = () => {
                     <div className="flex items-center gap-3 min-w-0">
                       <div className={cn('h-10 w-10 rounded-full flex items-center justify-center font-bold text-sm shrink-0',
                         isAbsent ? 'bg-primary/10 text-primary' : 'bg-card text-muted-foreground')}>
-                        {student.name.charAt(0).toUpperCase()}
+                        <UserAvatar userKey={`parent:${student.matricule}`} name={student.name} fallbackClassName="" className="h-full w-full" />
                       </div>
                       <div className="min-w-0">
                         <p className="font-medium text-sm truncate">{student.name}</p>

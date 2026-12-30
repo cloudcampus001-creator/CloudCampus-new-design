@@ -112,7 +112,7 @@ const VPHome = ({ selectedClass, unreadCount = 0 }) => {
                   <div className={cn(
                     'p-4 rounded-2xl transition-transform duration-300 group-hover:scale-110',
                     unreadCount > 0
- ? 'bg-gradient-to-br shadow-lg '
+ ? 'bg-primary shadow-lg'
                       : 'bg-white/8'
                   )}>
                     <Bell className={cn('h-7 w-7', unreadCount > 0 ? 'text-white' : 'text-muted-foreground')} />
@@ -125,7 +125,7 @@ const VPHome = ({ selectedClass, unreadCount = 0 }) => {
                   <div className="flex items-center gap-3 flex-wrap">
                     <p className="font-bold text-lg">{t('notifications')}</p>
                     {unreadCount > 0 && (
- <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r text-white text-xs font-bold shadow-md ">
+ <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-bold shadow-md">
                         <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                         {unreadCount} {t('unreadNotifications')}
                       </span>

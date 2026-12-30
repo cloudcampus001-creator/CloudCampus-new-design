@@ -19,6 +19,7 @@
  *   studentClass="Form 5 Science A"
  */
 
+import { AvatarEditor } from '@/components/UserAvatar';
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LogOut, Bot, Info, Mail, X, GraduationCap, User } from 'lucide-react';
@@ -26,10 +27,6 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
-
-/* ── tiny helper ─────────────────────────────────────────── */
-const getInitials = (name = '') =>
-  name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?';
 
 /* ── quick-link row ──────────────────────────────────────── */
 const QuickLink = ({ icon: Icon, label, onClick, accent = false }) => (
@@ -118,13 +115,7 @@ const ProfileSheet = ({
                 <div className="flex flex-col items-center pt-3 pb-6 px-6">
                   {/* Avatar */}
                   <div className="relative mb-4">
-                    <div className="h-20 w-20 rounded-3xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xl">
-                      <span className="text-2xl font-bold tracking-tight">
-                        {getInitials(displayName)}
-                      </span>
-                    </div>
-                    {/* online dot */}
-                    <span className="absolute bottom-1 right-1 h-3.5 w-3.5 rounded-full bg-green-500 border-2 border-card shadow" />
+                    <AvatarEditor name={displayName} className="h-20 w-20 rounded-full text-2xl" fallbackClassName="bg-primary text-primary-foreground" />
                   </div>
 
                   {/* Name */}

@@ -20,40 +20,4 @@
     <changefreq>daily</changefreq>
     <priority>1</priority>
   </url>
-  <url>
-    <loc>https://cloudcampus237.com/role-selection/:schoolId</loc>
-    <lastmod>2026-01-04T10:01:07.409484+00:00</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1</priority>
-  </url>
-  <url>
-    <loc>https://cloudcampus237.com/login/parent/:schoolId</loc>
-    <lastmod>2026-01-04T10:01:07.409484+00:00</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1</priority>
-  </url>
-  <url>
-    <loc>https://cloudcampus237.com/login/teacher/:schoolId</loc>
-    <lastmod>2026-01-04T10:01:07.409484+00:00</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1</priority>
-  </url>
-  <url>
-    <loc>https://cloudcampus237.com/login/discipline/:schoolId</loc>
-    <lastmod>2026-01-04T10:01:07.409484+00:00</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1</priority>
-  </url>
-  <url>
-    <loc>https://cloudcampus237.com/login/vice-principal/:schoolId</loc>
-    <lastmod>2026-01-04T10:01:07.409484+00:00</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1</priority>
-  </url>
-  <url>
-    <loc>https://cloudcampus237.com/login/administrator/:schoolId</loc>
-    <lastmod>2026-01-04T10:01:07.409484+00:00</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1</priority>
-  </url>
 </urlset>

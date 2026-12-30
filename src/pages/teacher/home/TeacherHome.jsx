@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { myKey } from '@/lib/avatars';
+import UserAvatar from '@/components/UserAvatar';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { ArrowRight, Bell, BookOpen, Check, ChevronDown, Clock, X } from 'lucide-react';
@@ -10,9 +12,7 @@ import { hhmm, nextLesson, teachingList, todayLessons } from '@/lib/teacherLesso
 import { ListSkeleton } from '@/components/ui/kit';
 import { cn } from '@/lib/utils';
 import { LessonActions, LoadError } from './shared';
-import useTeacherProfile from '@/hooks/useTeacherProfile';
 
-const initials = (name) => name.split(' ').filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'T';
 
 /* ── one circle per lesson today ───────────────────────── */
 const Circle = ({ lesson, index }) => {
@@ -193,7 +193,6 @@ const SyllabusList = ({ items }) => {
 const TeacherHome = ({ unreadCount = 0, onProfileClick }) => {
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const { profile } = useTeacherProfile();
   const now = useNow();
   const { timetable, logs, registers, loading, error, reload } = useTeacherSchedule(now);
   const [tab, setTab] = useState(() => sessionStorage.getItem('th_homeTab') || 'upcoming');
@@ -216,7 +215,7 @@ const TeacherHome = ({ unreadCount = 0, onProfileClick }) => {
         <header className="flex items-center gap-3">
           <button type="button" onClick={onProfileClick} aria-label={t('profile')}
             className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-board font-bold text-leaf focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            {profile?.avatar ? <img src={profile.avatar} alt="" className="h-full w-full object-cover" /> : initials(name)}
+            <UserAvatar userKey={myKey()} name={name} fallbackClassName="" className="h-full w-full" />
           </button>
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted-foreground">{greeting}</p>
